@@ -294,5 +294,17 @@ globalThis.FS_ART={
     "7": "art/eras/7.webp",
     "8": "art/eras/8.webp",
     "9": "art/eras/9.webp"
+  },
+  "crises": {
+    "疫病": "art/crises/epidemic.webp",
+    "寒波": "art/crises/cold.webp",
+    "襲来": "art/crises/raid.webp",
+    "干ばつ": "art/crises/drought.webp",
+    "反乱": "art/crises/revolt.webp",
+    "土砂崩れ": "art/crises/landslide.webp"
+  },
+  "scenes": {
+    "win": "art/scenes/win.webp",
+    "ruin": "art/scenes/ruin.webp"
   }
 };
