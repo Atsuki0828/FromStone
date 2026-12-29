@@ -127,7 +127,7 @@ function choose(s,i){
 /* ---- engine への割り込み ---- */
 F.X={
  init(s){s.gov='寄り合い';s.govAt=0;newCivs(s);s.event=null;s.evs=[];s.evNext=4},
- migrate(s){if(!s.gov){const l=s.seed;F.X.init(s);s.seed=l;s.evNext=s.turn+2;for(const c of s.civs)c.era=Math.max(0,s.era-.5+rnd(s)*.8)}},
+ migrate(s){if(!s.gov){const l=s.seed;s.eraTurn=s.turn;F.X.init(s);s.seed=l;s.evNext=s.turn+2;for(const c of s.civs)c.era=Math.max(0,s.era-.5+rnd(s)*.8)}},
  mult(s,n){const g=GOV[s.gov];if(!g)return 0;let m=0;for(const t of N[n].tags)m+=g.tag[t]||0;return m},
  rates(s,t){const g=GOV[s.gov];if(g)for(const k in g.stat)t[k]*=1+g.stat[k];const k=SC[s.era];for(const c of met(s))if(c.pact){t.mat+=2.2*k;t.food+=1.2*k}return g?g.lvl:{}},
  raid(s){const a=met(s),h=a.filter(c=>c.rel<-30);return {need:1+.14*h.length,help:a.filter(c=>c.ally).length*.3,by:h.sort((x,y)=>x.rel-y.rel)[0]}},

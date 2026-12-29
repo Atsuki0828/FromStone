@@ -16,5 +16,5 @@ console.log(names.length,cnt,nr,'recipes');console.log(bad.join('\n')||'OK');
 require('../src/notes.js');for(const n in N)if(!FS_NOTE[n])bad.push('史実メモが無い '+n);for(const n in FS_NOTE)if(!N[n])bad.push('史実メモの名前違い '+n);
 const fs=require('fs'),path=require('path');require('../art/manifest.js');
 for(const n in FS_ART.tokens)if(!N[n])bad.push('manifest: 知らない発明 '+n);
-for(const u of [...Object.values(FS_ART.tokens),...Object.values(FS_ART.eras)])if(!fs.existsSync(path.join(__dirname,'..',u)))bad.push('manifest: 画像が無い '+u);
+for(const u of Object.values(FS_ART).flatMap(o=>Object.values(o)))if(!fs.existsSync(path.join(__dirname,'..',u)))bad.push('manifest: 画像が無い '+u);
 if(bad.length){console.log(bad.join('\n'));process.exit(1)}
