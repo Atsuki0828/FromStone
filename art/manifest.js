@@ -301,7 +301,14 @@ globalThis.FS_ART={
     "星図": "art/tokens/298.webp",
     "異星の便り": "art/tokens/299.webp",
     "世代の船": "art/tokens/300.webp",
-    "種の方舟": "art/tokens/301.webp"
+    "種の方舟": "art/tokens/301.webp",
+    "恒星炉": "art/tokens/302.webp",
+    "星の議会": "art/tokens/303.webp",
+    "宇宙の暦": "art/tokens/304.webp",
+    "火星の森": "art/tokens/305.webp",
+    "宇宙昇降機": "art/tokens/306.webp",
+    "星間交易": "art/tokens/307.webp",
+    "新しい大地": "art/tokens/308.webp"
   },
   "eras": {
     "0": "art/eras/0.webp",
