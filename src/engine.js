@@ -97,8 +97,8 @@ function combine(s,a,b){
   if(!n)return {r:'miss'};
   if(s.own.includes(n))return {r:'known',n};
   const lk=globalThis.FS.X?.locked?.(s,n);if(lk)return {r:'locked',n,era:lk};
-  if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;return {r:'sealed',n,first:f}}
-  gain(s,n);return {r:'new',n};
+  if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;(s.how??={})[n]??=[a,b];return {r:'sealed',n,first:f}}
+  (s.how??={})[n]=[a,b];gain(s,n);return {r:'new',n};
 }
 function gain(s,n){s.own.push(n);delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
 function place(s,i,n){
@@ -111,11 +111,13 @@ function remove(s,i){const c=s.board[i];if(!c)return;if(c.t===s.turn){s.ap++;s.m
 const thinkCost=s=>Math.round(14*SC[s.era]*2**(s.think||0));
 function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)return false;s.know-=c;s.think=(s.think||0)+1;s.ap++;return true}
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
+/* 次の時代へ進むのに要る知識（進んでも減らない） */
+const lore=s=>Math.round((s.era?55:14)*SC[s.era]);
 function gate(s){
   const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era>=9,need=last?1:2;
   const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:on(n)})),k=keys.filter(x=>x.on).length;
   const L=[{t:last?`「${e.keys[0]}」を盤面に置く`:'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
-    {t:'人口の規模',v:`${Math.floor(s.pop)}/${e.pop}`,ok:s.pop>=e.pop},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
+    {t:'人口の規模',v:`${Math.floor(s.pop)}/${e.pop}`,ok:s.pop>=e.pop},{t:'知識の蓄え',v:`${Math.floor(s.know)}/${lore(s)}`,ok:s.know>=lore(s)},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
   if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
   return {L,ok:L.every(x=>x.ok)};
 }
@@ -160,10 +162,10 @@ function missText(s,a,b){
 /* 今の困りごとに照らした、発明 n を枠 i に置く価値 */
 function judge(s){
   const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=E[s.era].pop*1.05-q.food;
-  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
+  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
   const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length;
   return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).filter(j=>s.board[j]&&shares(s.board[j].n,n)).length;
-    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*.6+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
@@ -178,6 +180,14 @@ function swapIdea(s){
   let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
   const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
 }
+/* 系譜：実際に使った材料をたどる。path=いちばん長い一本道、all=関わった発明の数 */
+function lineage(s,n){
+  const own=new Set(s.own),memo={},all=new Set();
+  const from=x=>(s.how?.[x])||N[x]?.rec.find(r=>r.every(y=>own.has(y)&&y!==x))||null;
+  const go=(x,seen)=>{if(memo[x])return memo[x];const r=seen.has(x)?null:from(x);if(!r)return memo[x]=[x];const t=new Set(seen).add(x);all.add(x);
+    const p=r.filter(y=>!t.has(y)).map(y=>go(y,t)).sort((a,b)=>b.length-a.length||(b[0]==='石')-(a[0]==='石'));return memo[x]=[...(p[0]||[]),x]};
+  const path=go(n,new Set());return {path,all:all.size};
+}
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();
