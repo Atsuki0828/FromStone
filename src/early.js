@@ -8,6 +8,7 @@ const linked=(s,n)=>!!s.sealed[n]||N[n].rec.some(r=>r.every(x=>s.own.includes(x)
 /* 予言 n をいま実現できるか。why=そもそも対象外の理由、L=基盤の一覧 */
 F.earlyCheck=(s,n)=>{
   const x=N[n],gap=x.era-s.era,out={n,gap,L:[],ok:false,know:0,find:false};
+  if(gap<=0)return {...out,why:'時代が追いついた。まもなく花開く。'};
   if(NO.includes(n))return {...out,why:'この発明だけは、その時代を待たなければならない。'};
   if(X.locked(s,n))return {...out,why:'この世界では、まだ材料が見当たらない。'};
   if(gap>FAR)return {...out,why:`${gap}時代も先の発明だ。先取りできるのは${FAR}時代先まで。`};

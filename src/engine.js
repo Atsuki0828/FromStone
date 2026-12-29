@@ -124,6 +124,9 @@ function gate(s){
   if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
   return {L,ok:L.every(x=>x.ok)};
 }
+/* 時代が追いついた予言。鍵の発明から先に花開く */
+const due=s=>Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era).sort((a,b)=>E[s.era].keys.includes(b)-E[s.era].keys.includes(a));
+function bloom(s,m){const l=due(s).slice(0,m);l.forEach(n=>gain(s,n));return l}
 function advance(s){
   if(!gate(s).ok||s.over)return null;
   if(s.era===10){if(!s.won2){s.won2=true;note(s,'新しい大地に、最初の足あとがつく。','era')}return {win:true}}
@@ -131,18 +134,18 @@ function advance(s){
   s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
   while(s.board.length<E[s.era].slots)s.board.push(null);
   note(s,`${E[s.era].n}が始まる。`,'era');
-  const caught=globalThis.FS.catchUp?.(s)||[],got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
-  return {caught,got,diff:E[s.era].y-s.year};
+  const caught=globalThis.FS.catchUp?.(s)||[],got=bloom(s,3);
+  return {caught,got,rest:due(s).length,diff:E[s.era].y-s.year};
 }
 /* 星の船を打ち上げた後、星間時代へ */
 function beyond(s){
   if(!s.won||s.era!==9)return null;s.era=10;s.eraTurn=s.turn;s.year=Math.max(s.year+30,E[10].y);s.stab=Math.min(100,s.stab+15);s.ap=3;while(s.board.length<E[10].slots)s.board.push(null);
-  note(s,'星間時代が始まる。','era');globalThis.FS.catchUp?.(s);const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=10);got.forEach(n=>gain(s,n));return got;
+  note(s,'星間時代が始まる。','era');globalThis.FS.catchUp?.(s);return bloom(s,3);
 }
 /* 今すぐ作れる未発見の合成。鍵につながるものを先に */
 function ways(s){
   const own=new Set(s.own),out=[];
-  for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!N[n].ai&&!globalThis.FS.X?.locked?.(s,n)){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
+  for(const n in N)if(!own.has(n)&&N[n].era<=s.era&&!N[n].ai&&!globalThis.FS.X?.locked?.(s,n)){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
   const want=new Set(),q=E[s.era].keys.filter(k=>!own.has(k));
   while(q.length){const n=q.pop();if(want.has(n))continue;want.add(n);const rs=N[n].rec.map(r=>r.filter(x=>!own.has(x))).sort((a,b)=>a.length-b.length);if(rs[0])q.push(...rs[0])}
   return out.sort((a,b)=>(want.has(b[0])-want.has(a[0]))||N[a[0]].era-N[b[0]].era).map(x=>({n:x[0],r:x[1],key:want.has(x[0])}));
@@ -157,7 +160,7 @@ function riddle(s,n){const own=new Set(s.own),r=N[n].rec.find(([a,b])=>own.has(a
 function buyRiddle(s,n){const q=riddle(s,n);if(!q.r||q.lv>2||s.know<q.c)return false;s.know-=q.c;s.hints[n]=q.lv+1;return true}
 function buyHint(s){const h=hint(s);if(!h||s.know<h.c)return null;s.know-=h.c;s.hints[h.n]=h.lv;return h}
 function missText(s,a,b){
-  const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
+  const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
   const CN={自:'自然',技:'技術',生:'生業',社:'社会',文:'文化'},A=left(a),B=left(b);
   if(A.some(x=>N[x].cat===N[b].cat&&x!==b))return `惜しい。「${a}」は、別の〈${CN[N[b].cat]}〉となら結びつく。`;
   if(B.some(x=>N[x].cat===N[a].cat&&x!==a))return `惜しい。「${b}」は、別の〈${CN[N[a].cat]}〉となら結びつく。`;
@@ -195,5 +198,5 @@ function lineage(s,n){
   const path=go(n,new Set());return {path,all:all.size};
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,riddle,buyRiddle,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,due,bloom,advance,beyond,ways,hint,buyHint,riddle,buyRiddle,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();

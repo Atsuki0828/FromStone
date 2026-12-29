@@ -1,5 +1,5 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
-require('../src/data.js');require('../src/data2.js');require('../src/notes.js');require('../src/data3.js');require('../src/engine.js');require('../src/world.js');require('../src/events2.js');require('../src/events3.js');require('../src/worlds.js');require('../src/land.js');require('../src/early.js');
+require('../src/data.js');require('../src/data2.js');require('../src/notes.js');require('../src/data3.js');require('../src/engine.js');require('../src/world.js');require('../src/events2.js');require('../src/events3.js');require('../src/worlds.js');require('../src/land.js');require('../src/early.js');require('../src/trial.js');
 const RUNS=process.argv[2]==='0'?0:+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人

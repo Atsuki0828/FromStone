@@ -27,7 +27,7 @@ const snd={tap:()=>tone(240,.07),miss:()=>tone(130,.14,0,'sine'),found:()=>[392,
 const num=v=>{v=Math.round(v);return v>=1e8?(v/1e8).toFixed(v>=1e9?0:1)+'億':v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+'万':v.toLocaleString()};
 const sg=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));
 const yr=y=>y<0?`紀元前${Math.abs(Math.round(y))}年`:`西暦${Math.max(1,Math.round(y))}年`;
-const art=n=>{const u=globalThis.FS_ART?.tokens?.[n];return u?`<img src="${esc(u)}" alt="" draggable="false">`:`<span class="k ${N[n].ai?'seal':''}">${esc(N[n].k)}</span>`};
+const art=n=>{const u=globalThis.FS_ART?.tokens?.[n];return u?`<img src="${esc(u)}" alt="" draggable="false" loading="lazy" decoding="async">`:`<span class="k ${N[n].ai?'seal':''}">${esc(N[n].k)}</span>`};
 const pic=(k,n,c)=>{const p=globalThis.FS_ART?.[k]?.[n];return p?`<img class="${c}" src="${esc(p)}" alt="">`:`<img class="${c}" data-pic="${k}:${esc(n)}" alt="" hidden>`};
 /* 後から届いた画像を、開いている札にも入れる */
 function fill(){document.querySelectorAll('img[data-pic]').forEach(i=>{const [k,n]=i.dataset.pic.split(':'),p=globalThis.FS_ART?.[k]?.[n];if(p){i.src=p;i.hidden=false;i.removeAttribute('data-pic')}});document.querySelectorAll('#sheet .tok>.k,#sheet .row>.k').forEach(e=>{const n=e.parentNode.dataset.n||e.parentNode.dataset.put,p=globalThis.FS_ART?.tokens?.[n];if(p){const i=new Image();i.src=p;i.alt='';e.replaceWith(i)}})}
@@ -98,31 +98,35 @@ function lines(){
 }
 new ResizeObserver(()=>lines()).observe($('main'));
 /* 手作りの合成がまだ残っているか */
-function openSet(){const own=new Set(s.own),o=new Map(),add=x=>o.set(x,(o.get(x)||0)+1);for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!F.X.locked(s,n))for(const [a,b] of N[n].rec)if(own.has(a)&&own.has(b)){add(a);if(b!==a)add(b);}return o}
+function openSet(){const own=new Set(s.own),o=new Map(),add=x=>o.set(x,(o.get(x)||0)+1);for(const n in N)if(!own.has(n)&&N[n].era<=s.era&&!F.X.locked(s,n))for(const [a,b] of N[n].rec)if(own.has(a)&&own.has(b)){add(a);if(b!==a)add(b);}return o}
 /* 選んだ駒から、2時代先までの新しい発明が見えるか */
 function omen(a){const own=new Set(s.own);for(const n in N)if(N[n].era>s.era&&N[n].era<=s.era+2&&!own.has(n)&&!s.sealed[n]&&!F.X.locked(s,n))for(const r of N[n].rec)if(r.includes(a)&&own.has(r[0])&&own.has(r[1]))return true;return false}
-function listed(){let l=[...s.own];if(filter==='新')l=l.filter(n=>fresh.has(n));else if(filter==='残'){const o=openSet();l=l.filter(n=>o.has(n))}else if(filter)l=l.filter(n=>N[n].cat===filter);if(word)l=l.filter(n=>n.includes(word)||N[n].k===word||N[n].tags.includes(word));return l.reverse()}
+function listed(){let l=[...s.own];if(F.limited(s)&&!mix&&!word){const o=F.open(s);if(filter==='')return F.focus(s,o);if(filter==='新')return l.filter(n=>fresh.has(n)).reverse();return l.filter(n=>{const x=o.get(n);return filter==='先'?x?.p.length:x?.h.length&&(filter==='残'||N[n].cat===filter)}).reverse()}
+  if(mix){if(word)l=l.filter(n=>n.includes(word)||N[n].k===word||N[n].tags.includes(word));return l.reverse()}if(filter==='新')l=l.filter(n=>fresh.has(n));else if(filter==='残'){const o=openSet();l=l.filter(n=>o.has(n))}else if(filter)l=l.filter(n=>N[n].cat===filter);if(word)l=l.filter(n=>n.includes(word)||N[n].k===word||N[n].tags.includes(word));return l.reverse()}
 /* 駒の一覧。駒の部品は使い回し、変わった所だけを直す（絵の読み直しで重くなるのを防ぐ） */
 const invEl=new Map();
 function drawInv(){
-  const box=$('#inv'),a=sel.length===1?sel[0]:null,op=openSet(),L=listed().map(n=>{
+  const box=$('#inv'),lim=F.limited(s),a=sel.length===1?sel[0]:null,pt=lim&&a&&!mix?F.partners(s,a):null,op=lim?F.open(s):openSet(),L=(pt?pt.l:listed()).map(n=>{
     const pic=!!globalThis.FS_ART?.tokens?.[n]+(s.early?.[n]&&N[n].era>s.era?'先':'');let e=invEl.get(n);
     if(!e||e.pic!==pic){const d=document.createElement('div');d.innerHTML=tok(n);e=d.firstChild;e.pic=pic;invEl.set(n,e)}
-    const c='tok '+(sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(a&&s.tried[F.key(a,n)]?'tried':op.has(n)||N[n].ai?'':'done');if(e.className!==c)e.className=c;return e});
-  if(!L.length){box.innerHTML='<p style="grid-column:1/-1">見つかりません。</p>';return}
+    const c='tok '+(!pt&&sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(pt?(pt.x.includes(n)?'tried':''):a&&s.tried[F.key(a,n)]?'tried':op.has(n)||N[n].ai?'':'done');if(e.className!==c)e.className=c;return e});
+  box.classList.toggle('six',!!pt);if(!L.length){box.innerHTML=`<p style="grid-column:1/-1">${lim&&!word&&!filter?'今の手持ちから生まれる新しい発明は、すべて見つけました。盤面を整えて、次の時代へ進みましょう。':'見つかりません。'}</p>`;return}
   if(box.children.length!==L.length||L.some((e,i)=>box.children[i]!==e))box.replaceChildren(...L);
 }
 function craft(){
   if(!$('#bench')){
-    $('#v-craft').innerHTML=`<div id="bench"><div class="slots" id="slots"></div><div id="msg"></div></div><input id="find" type="search" placeholder="名前や印でさがす" aria-label="名前や印でさがす" autocomplete="off"><div class="bar scroll" id="filt"></div><div class="grid" id="inv"></div>`;
+    $('#v-craft').innerHTML=`<div id="bench"><div class="slots" id="slots"></div><p id="tri" hidden></p><div id="msg"></div></div><input id="find" type="search" placeholder="名前や印でさがす" aria-label="名前や印でさがす" autocomplete="off"><div class="bar scroll" id="filt"></div><div class="grid" id="inv"></div>`;
     $('#find').addEventListener('input',e=>{word=e.target.value.trim();drawInv()});
   }
-  $('#v-craft').classList.toggle('few',s.own.length<13&&!word&&!filter);
+  const lim=F.limited(s),op=lim?F.open(s):null,left=lim?F.trials(s):0,one=lim&&sel.length===1&&!mix;if(!lim)mix=false;if(!lim&&filter==='先')filter='';
+  $('#v-craft').classList.toggle('few',one||!lim&&s.own.length<13&&!word&&!filter);$('#tri').hidden=!lim;
+  $('#tri').innerHTML=lim?`<span>試作</span>${[0,1,2].map(i=>`<i class="${i<left?'on':''}"></i>`).join('')}${lim&&sel.length===1?`<span class="r">${AI.has()&&left&&!mix?'<button data-act="mix">AIと混ぜる</button>':''}<button data-act="clr">選び直す</button></span>`:`<span>${left?`あと${left}回まで外せる`:'使い切った。時を進めると戻る'}</span>`}`:'';
+  document.body.classList.toggle('lim',lim);
   const sl=(n,i)=>n?tok(n,{a:`data-s="${i}"`}):`<button class="empty" data-s="${i}">${i===2?'？':'選ぶ'}</button>`;
   const sh=shown||sel;
   $('#slots').innerHTML=sl(sh[0],0)+'<span>＋</span>'+sl(sh[1],1)+'<span>＝</span>'+(res?tok(res,{c:'pop',a:'data-s="2"'}):sl(null,2));
-  $('#msg').innerHTML=`<p>${esc(msg||'2つを順に選ぶか、長押しで持ち上げて重ねると合成できます。何度でも無料です。')}</p>${msgBtns.map(([k,t])=>`<button data-act="${k}">${t}</button>`).join('')}`;
-  $('#filt').innerHTML=[['','すべて'],['残','可能性あり'],['新','新着'],...Object.entries(CN)].map(([k,t])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${t}</button>`).join('');
+  $('#msg').innerHTML=`<p>${esc(msg||(lim?'1つ目を選ぶと、相手の候補が6つ出ます。':'2つを順に選ぶか、長押しで持ち上げて重ねると合成できます。何度でも無料です。'))}</p>${msgBtns.map(([k,t])=>`<button data-act="${k}">${t}</button>`).join('')}`;
+  $('#filt').innerHTML=[...(lim?[['','注目'],['残','可能性あり '+[...op.values()].filter(x=>x.h.length).length],['先','先の気配'],['新','新着']]:[['','すべて'],['残','可能性あり'],['新','新着']]),...Object.entries(CN)].map(([k,t])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${t}</button>`).join('');
   drawInv();
 }
 let res=null;
@@ -151,15 +155,21 @@ function eventSheet(){const e=F.EV[s.event];if(!e)return;const L={食:'食料',�
 function go(t){tab=t;if(t!=='board'){moving=null;placing=null}render()}
 
 /* 合成 */
-async function fuse(a,b){
-  if(busy)return;sel=[a,b];shown=null;res=null;msgBtns=[];
-  const r=F.combine(s,a,b);
+let mix=false; /* AIと自由に混ぜている間だけ true */
+async function fuse(a,b,free){
+  if(busy)return;const lim=F.limited(s),mx=mix;msgBtns=[];
+  if(mx&&meta.air[F.key(a,b)]===0){res=null;shown=null;msg='その2つの答えは、AIにも見えなかった組み合わせだ。別の相手を選ぼう。';snd.miss();render();return}
+  sel=[a,b];shown=null;res=null;mix=false;
+  const r=F.attempt(s,a,b,free);
+  if(r.r==='spent'){sel=[a];msg='この手の試作は使い切った。時を進めると、また3回まで外せる。候補はこのまま残る。';snd.miss();render();return}
   if(r.r==='new'){found(r.n,a,b)}
   else if(r.r==='known'){res=r.n;msg=`「${r.n}」。もう知っている組み合わせだ。`;snd.tap();done()}
   else if(r.r==='locked'){msg=`この世界では、「${r.n}」がまだ見当たらない。他文明から学ぶか、${E[r.era].n}を待とう。`;snd.miss();done()}
   else if(r.r==='sealed'){const e=F.earlyCheck(s,r.n);if(!e.why){msg=(r.first?'何かが見えた。':'')+`${E[N[r.n].era].n}の${e.find?'大地の恵み':'発明'}だ。`+(e.ok?(e.find?'今でも見つけられる。':`基盤は整っている。知識${e.know}で、時代を先取りできる。`):`先取りには${lackText(e)}。`);msgBtns=e.ok?[['early:'+r.n,e.find?'見つけ出す':'時代を先取りする'],['proph:'+r.n,'基盤を見る']]:[['proph:'+r.n,'基盤を見る']];tone(330,.6,0,'sine');done();save();return}msg=r.first?`何かが見えた。だが、この時代の人にはまだ早い。${E[N[r.n].era].n}になったら花開く予言として封じた。`:'封じられた予言だ。時代が追いつくのを待とう。';tone(330,.6,0,'sine');done()}
   else{
-    msg=F.missText(s,a,b);snd.miss();const k=F.key(a,b);
+    snd.miss();const k=F.key(a,b);if(lim){if(mx&&AI.has()){render();await askAI(a,b);return}
+      msg='結びつかなかった。'+(r.clue?'手がかり：'+r.clue:'');done();save();return}
+    msg=F.missText(s,a,b);
     if(AI.has()&&!(k in meta.air)){if(meta.auto){render();await askAI(a,b);return}msgBtns=[['ai','AIに可能性を問う']]}
     else if(meta.air[k]===0)msg+=' AIにも答えは見えなかった。';
     done();
@@ -173,7 +183,7 @@ function lackText(e){return 'あと、'+e.L.filter(l=>!l.ok).map(l=>l.t==='技�
 function prophSheet(n){const x=N[n],e=F.earlyCheck(s,n);
   sheet(`<h2>封じられた予言</h2><p class="sub">${E[x.era].n}・${CN[x.cat]}${x.tags.length?`・印 ${tags(n)}`:''}</p><p><b>「${esc(x.d)}」</b></p>${e.why?`<p>${e.why}${E[x.era].n}になれば、ひとりでに花開きます。</p>`:`<p>基盤が整えば、時代を待たずに${e.find?'見つけられます':'実現できます'}。待っていれば、${E[x.era].n}にひとりでに花開きます。</p><div class="req" style="background:var(--g);color:#fff"><ul>${e.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.ok?'◎':'・'} ${l.t}${l.tags?`<br><small>盤面にある${l.tags.length?'〈'+l.tags.map(t=>TN[t]).join('〉か〈')+'〉の印の発明':'〈'+l.cat+'〉の発明'}</small>`:''}</span><b>${l.v||(l.ok?'あり':'なし')}</b></li>`).join('')}</ul></div>${e.find?'':`<p class="sub" style="margin-top:10px">時代が追いつくまで、置く費用は1.5倍、安定は1つにつき3下がります。追いつくと不利は消え、安定と知識が少し増えます。${e.ok&&s.know>=F.lore(s)&&s.know-e.know<F.lore(s)?'<br><b>払うと、次の時代に要る知識の蓄えを下回ります。</b>':''}</p>`}`}`
    +acts([...(e.why?[]:[['early:'+n,e.find?'見つけ出す':`時代を先取りする（知識${e.know}）`,'',!e.ok]]),['close','閉じる','alt']]))}
-function done(){const [a,b]=sel;shown=[a,b];sel=N[a]&&openSet().has(a)?[a]:[];if(sel.length)msgBtns=[...msgBtns,['clr',`「${esc(a)}」をやめる`]];render()}
+function done(){const [a,b]=sel;shown=[a,b];const lim=F.limited(s);sel=N[a]&&(lim?!s.sealed[F.R[F.key(a,b)]]&&F.open(s).has(a):openSet().has(a))?[a]:[];if(sel.length&&!lim)msgBtns=[...msgBtns,['clr',`「${esc(a)}」をやめる`]];render()}
 function found(n,a,b,ai){
   if(!meta.tips.includes('craft'))meta.tips.push('craft');
   fresh.add(n);meta.seen[n]=1;res=n;sel=[a,b];msg=N[n].d;msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.found();render();sel=[];save();
@@ -185,7 +195,7 @@ async function askAI(a,b){
     if(!x){meta.air[k]=0;msg='AIにも、この2つの答えは見えなかった。'}
     else{
       if(!N[x.n]){meta.ai.push(x);F.addAI(x)}
-      F.addAIRecipe(a,b,x.n);meta.air[k]=x.n;busy=false;await fuse(a,b);return;
+      F.addAIRecipe(a,b,x.n);meta.air[k]=x.n;busy=false;await fuse(a,b,true);return;
     }
   }catch(e){
     const c=e?.code;if(c==='not_granted'||c==='none'){AI.stop();msg='AI合成は使えない状態です。手作りの発明だけで最後まで遊べます。'}
@@ -197,6 +207,9 @@ let last=null;
 function pick(n){
   if(busy)return;res=null;msgBtns=[];shown=null;
   if(sel.length===1){last=[sel[0],n];fuse(sel[0],n)}
+  else if(F.limited(s)){sel=[n];const c=F.partners(s,n),o=F.open(s).get(n),q=F.clue(s,n);
+    msg=!c?`「${n}」から生まれる新しい発明は、今は見当たらない。`:q?'手がかり：'+q:o.h.length?`「${n}」と何を合わせる？ この中に、新しい発明につながる相手がいる。`:`「${n}」と何を合わせる？ この中に、先の時代が見える相手がいる。`;
+    if(!c&&!AI.has())sel=[];snd.tap();render()}
   else{sel=[n];const k=openSet().get(n)||0;const om=omen(n);msg=k?`「${n}」には、今の手持ちで試せる新しい合成が${k}通り残っている。${om?'先の時代の気配もする。':''}`:om?`「${n}」から、先の時代の気配がする。`:`「${n}」から生まれる新しい発明は、今の手持ちでは見当たらない。`;snd.tap();render()}
 }
 
@@ -240,7 +253,7 @@ function riddleSheet(n){const q=F.riddle(s,n),x=N[n];
   sheet(`<h2>まだ見ぬ発明</h2><p class="sub">${E[x.era].n}・${CN[x.cat]}${x.tags.length?`・印 ${tags(n)}`:''}</p><p><b>「${esc(x.d)}」</b></p>${q.lk?'<p>この世界では、まだ材料が見当たらない。</p>':!q.r?'<p>今の手持ちでは、まだ材料が足りない。ほかの発明を先に探そう。</p>':q.lv===1?'<p>材料は、もう手元にそろっている。</p>':q.lv===2?`<p>片方は<b>「${esc(q.r[0])}」</b>。もう片方は〈${CN[N[q.r[1]].cat]}〉のどれか。</p>`:`<p><b>「${esc(q.r[0])}」と「${esc(q.r[1])}」</b>を合わせてみよう。</p>`}`
    +acts([...(q.r&&q.lv<3?[['ridl:'+n,`${q.lv===1?'片方の材料':'もう片方の材料'}を思い出す（知識${q.c}）`,'',s.know<q.c]]:[]),...(q.r&&q.lv===3?[['fuse:'+q.r.join('+'),'この2つを合成する']]:[]),['close','自分で考える','alt']]))}
 function hintSheet(got){
-  if(got){const h=got;sheet(`<h2>ひらめき</h2><p>${h.lv===1?`まだ見ぬ発明の気配：<br><b>「${esc(N[h.n].d)}」</b>`:h.lv===2?`「${esc(N[h.n].d)}」<br><b>片方は「${esc(h.r[0])}」。</b>もう片方は〈${CN[N[h.r[1]].cat]}〉のどれか。`:`<b>「${esc(h.r[0])}」と「${esc(h.r[1])}」を合わせてみよう。</b>`}</p>`+acts([...(h.lv===3?[['fuse:'+h.r.join('+'),'この2つを合成する']]:[['hint','さらに考える']]),['close','合成に戻る','alt']]));return}
+  if(got){const h=got;sheet(`<h2>ひらめき</h2><p>${h.lv===1?`まだ見ぬ発明の気配：<br><b>「${esc(N[h.n].d)}」</b>`:h.lv===2?`「${esc(N[h.n].d)}」<br><b>片方は「${esc(h.r[0])}」。</b>もう片方は〈${CN[N[h.r[1]].cat]}〉のどれか。`:`<b>「${esc(h.r[0])}」と「${esc(h.r[1])}」を合わせてみよう。</b>`}</p>`+acts([...(h.lv===3?[['fuse:'+h.r.join('+'),'この2つを合成する']]:[...(h.lv===2&&F.limited(s)?[['first:'+h.r[0],`「${esc(h.r[0])}」の相手を選ぶ`]]:[]),['hint','さらに考える',h.lv===2&&F.limited(s)?'alt':'']]),['close','合成に戻る','alt']]));return}
   const h=F.hint(s);if(!h){const w=E[s.era].keys.filter(n=>!s.own.includes(n));sheet(`<h2>ひらめき</h2><p>今の手持ちで作れる歴史の発明は、すべて見つけました。${w.length?'':'鍵の発明を盤面に置いて、次の時代を目指しましょう。'}</p>`+acts([['close','閉じる','alt']]));return}
   sheet(`<h2>ひらめきを待つ</h2><p>知識を使って、${h.lv===1?'まだ見つけていない発明の手がかりを得ます。':h.lv===2?'材料の片方を思い出します。':'組み合わせの答えにたどり着きます。'}</p>${h.lv>1?`<p class="sub">「${esc(N[h.n].d)}」</p>`:''}<p><b>必要な知識 ${h.c}</b>（手元 ${Math.floor(s.know)}）${s.know-h.c<F.lore(s)&&s.know>=F.lore(s)?'<br><span class="sub">使うと、次の時代に要る知識の蓄えを下回ります。</span>':''}</p>`+acts([['buy','知識を使う','',s.know<h.c],['close','自分で考える','alt']]));
 }
@@ -262,7 +275,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}
 function daily(){let h=7;for(const c of today())h=Math.imul(h,31)+c.charCodeAt(0)>>>0;const w=Object.keys(F.WORLD),d=['標準','標準','過酷'];return {seed:(h^0x9e3779b9)>>>0,world:w[h%w.length],diff:d[(h>>>5)%3]}}
 function dailySheet(){const d=daily(),b=meta.daily[today()];sheet(`${pic('worlds',d.world,'ic')}<h2>今日の大地</h2><p><b>${d.world}・${d.diff}</b></p><p>${F.WORLD[d.world].d}${F.WORLD[d.world].h}</p><p class="sub">日付ごとに、土地も災いも相手も決まっています。同じ日なら、誰が遊んでも同じ条件です。</p><p>${b?`今日の最短：<b>${b}手</b>で星へ`:'まだ今日の記録はありません。'}</p>`+acts([['daily','保存枠に空きがあれば、そこで始める'],['close','閉じる','alt']]))}
 function slotSheet(){slots[cur]=s;sheet(`<h2>保存枠</h2><p class="sub">3つの文明を並行して育てられます。発明の記録と実績は共通です。</p><div class="pick">${slots.map((x,i)=>`<button data-act="slot:${i}" class="${i===cur?'on':''}"><span>${i+1}　${x?`${E[x.era].n}${i===cur?'（今）':''}<small>${x.world}・${x.diff}　${x.turn}手　発明${x.own.length}${x.over?'　滅亡':x.won?'　星へ到達':''}${x.day?'　今日の大地 '+x.day:''}</small>`:'空き<small>新しい文明を始める</small>'}</span></button>`).join('')}</div>`+acts([['close','閉じる','alt']]))}
-function toSlot(i){if(i===cur)return shut();save();cur=i;s=slots[i];fresh.clear();sel=[];shown=null;res=null;msg='';msgBtns=[];moving=placing=null;queue=[];onClose=null;shut();if(!s){s=null;newSheet()}else{fix();tab='board';save();render();if(s.over)overSheet()}}
+function toSlot(i){if(i===cur)return shut();save();cur=i;s=slots[i];fresh.clear();sel=[];mix=false;shown=null;res=null;msg='';msgBtns=[];moving=placing=null;queue=[];onClose=null;shut();if(!s){s=null;newSheet()}else{fix();tab='board';save();render();if(s.over)overSheet()}}
 let nw={world:'大河のほとり',diff:'標準'};
 function newSheet(relic){nw.relic=relic??nw.relic;const p=(o,k,a)=>`<div class="pick">${Object.keys(o).map(n=>`<button data-act="${a}:${n}" class="${nw[k]===n?'on':''}">${pic('worlds',n,'ic')}<span>${n}<small>${o[n].d?o[n].d+'<br>':''}${o[n].h}</small></span></button>`).join('')}</div>`;const y=dlg.open?$('#sheet').scrollTop:0;
   sheet(`<h2>どこから始める？</h2>${nw.relic?`<p><b>受け継ぐもの：${esc(nw.relic)}</b></p>`:''}<h3>大地</h3>${p(F.WORLD,'world','nw')}<h3 style="margin-top:16px">きびしさ</h3>${p(F.DIFF,'diff','nd')}`+acts([['begin','この大地で始める'],...(s&&!s.over?[['close','やめる','alt']]:[])]),!s?()=>{const j=slots.findIndex(x=>x);if(j>=0){cur=j;s=slots[j];render()}else start()}:s.over?()=>overSheet():null);$('#sheet').scrollTop=y}
@@ -284,9 +297,9 @@ function beyondSheet(){sheet(`<h2>星間時代へ</h2><p>船は、長い旅の�
 function win2Sheet(){sheet(`${pic('scenes','win2','wide')}<h2>石から、また石へ</h2><p>扉が開くと、知らない風が吹きこんできた。</p><p>子どもがひとり、列を離れて駆けていく。足もとの石を拾い、しばらく眺め、もうひとつの石に打ちつけた。</p><p>乾いた音がして、鋭い縁が生まれる。</p><p><b>「見て。何か、できた」</b></p><p>あの日と同じ音が、新しい空に響いた。</p>${sum()}${lineHTML('新しい大地','はじまりから、ここまで')}<h3 style="margin-top:16px">歴史</h3>${annals()}`+acts([...(AI.has()?[['write','AIに歴史書を書いてもらう','alt']]:[]),['cont','この星で暮らし続ける'],['new','新しい文明を始める','alt']]))}
 function overSheet(){const c=s.board.filter(x=>x&&N[x.n].era<=3&&N[x.n].era<=s.era).map(x=>x.n);const o=(c.length?c:s.own.filter(n=>N[n].era===0&&!globalThis.FS_BASE.includes(n))).sort((a,b)=>N[b].era-N[a].era).slice(0,4);
   sheet(`${pic('scenes','ruin','wide')}<h2>文明は滅びた</h2><p>${s.over}</p>${sum()}<p><b>遺跡から1つだけ、次の文明が受け継ぎます。</b>最初から手元にあり、一度だけ資材なしで置けます。</p><div class="grid">${o.map(n=>tok(n,{t:1,a:'data-relic="1"'})).join('')}</div>`+acts([['new','何も受け継がずに始める','alt'],['ann','年表を見る','alt']]),()=>overSheet())}
-function menu(){sheet(`<h2>メニュー</h2>`+acts([['ann','歴史と推移'],['dailys','今日の大地','alt'],['slots',`保存枠（${cur+1}番を使用中）`,'alt'],['ach','記録','alt'],['help','遊び方','alt'],['snd',`音：${meta.sound?'あり':'なし'}`,'alt'],...(AI.has()?[['auto',`AI合成：${meta.auto?'外れたら自動で問う':'毎回ボタンで問う'}`,'alt']]:[]),['ask','最初から始める','alt'],['close','閉じる','alt']])+`<p class="sub" style="margin-top:14px">今の大地 ${s.world}（${s.diff}）<br>周回 ${meta.runs}　星へ到達 ${meta.wins}${meta.wins2?`　新しい大地 ${meta.wins2}`:''}　見つけたことのある発明 ${Object.keys(meta.seen).length}${AI.has()?'<br>AI合成は、あなたのClaudeの利用枠を使います。':''}</p><claude-share></claude-share>`)}
-function help(){sheet(`<h2>遊び方</h2><p><b>合成</b>　2つを重ねると発明が生まれます。何度でも無料。行き詰まったら「ひらめき」を使えます。</p><p><b>盤面</b>　発明を置くと、毎手の食料や資材が変わります。置くには行動1と資材が必要。同じ印が隣り合うと強くなります。</p><p><b>時を進める</b>　食料が人口を上回れば人が増え、足りないと減ります。安定が尽きるか人が絶えると滅びます。</p><p><b>危機</b>　3手前に兆しが見えます。対応する印を盤面に増やして備えましょう。</p><p><b>大事業</b>　「世界」から着工。資材を注ぐと1手に1段ずつ進み、4段階で完成します。行動は使わず、効果がずっと続きます。</p><p><b>世界</b>　政治のかたちを選び、出会った文明と交易や同盟ができます。進んだ文明からは技術も学べます。</p><p><b>予言</b>　先の時代の発明は、まず予言として見えます。同じ印の発明、知識、人口という基盤が整えば、2時代先まで先取りできます。待っていても、その時代に花開きます。</p>`+acts([['tips','はじめの案内をもう一度見る','alt'],['close','閉じる']]))}
-function start(relic,opt={}){meta.runs++;s=F.fresh(opt.seed||(Math.random()*4e9)>>>0,relic,opt);if(opt.day)s.day=opt.day;fresh.clear();sel=[];shown=null;res=null;msg='';msgBtns=[];moving=placing=null;queue=[];tab='craft';word=filter='';save();render();if(relic)toast(`「${relic}」を受け継いだ`)}
+function menu(){sheet(`<h2>メニュー</h2>`+acts([['ann','歴史と推移'],['dailys','今日の大地','alt'],['slots',`保存枠（${cur+1}番を使用中）`,'alt'],['ach','記録','alt'],['help','遊び方','alt'],['snd',`音：${meta.sound?'あり':'なし'}`,'alt'],...(AI.has()&&!F.limited(s)?[['auto',`AI合成：${meta.auto?'外れたら自動で問う':'毎回ボタンで問う'}`,'alt']]:[]),['ask','最初から始める','alt'],['close','閉じる','alt']])+`<p class="sub" style="margin-top:14px">今の大地 ${s.world}（${s.diff}）<br>周回 ${meta.runs}　星へ到達 ${meta.wins}${meta.wins2?`　新しい大地 ${meta.wins2}`:''}　見つけたことのある発明 ${Object.keys(meta.seen).length}${AI.has()?'<br>AI合成は、あなたのClaudeの利用枠を使います。':''}</p><claude-share></claude-share>`)}
+function help(){sheet(`<h2>遊び方</h2><p><b>合成</b>　2つを重ねると発明が生まれます。新石器時代までは何度でも試せます。青銅器時代からは相手が6つに絞られ、外せるのは1手に3回まで。当たれば回数は減りません。もう新しい発明を生まない駒は一覧から外れ、図鑑と盤面で使えます。行き詰まったら「ひらめき」を使えます。</p><p><b>盤面</b>　発明を置くと、毎手の食料や資材が変わります。置くには行動1と資材が必要。同じ印が隣り合うと強くなります。</p><p><b>時を進める</b>　食料が人口を上回れば人が増え、足りないと減ります。安定が尽きるか人が絶えると滅びます。</p><p><b>危機</b>　3手前に兆しが見えます。対応する印を盤面に増やして備えましょう。</p><p><b>大事業</b>　「世界」から着工。資材を注ぐと1手に1段ずつ進み、4段階で完成します。行動は使わず、効果がずっと続きます。</p><p><b>世界</b>　政治のかたちを選び、出会った文明と交易や同盟ができます。進んだ文明からは技術も学べます。</p><p><b>予言</b>　先の時代の発明は、まず予言として見えます。同じ印の発明、知識、人口という基盤が整えば、2時代先まで先取りできます。待っていても、その時代に花開きます。</p>`+acts([['tips','はじめの案内をもう一度見る','alt'],['close','閉じる']]))}
+function start(relic,opt={}){meta.runs++;s=F.fresh(opt.seed||(Math.random()*4e9)>>>0,relic,opt);if(opt.day)s.day=opt.day;fresh.clear();sel=[];mix=false;shown=null;res=null;msg='';msgBtns=[];moving=placing=null;queue=[];tab='craft';word=filter='';save();render();if(relic)toast(`「${relic}」を受け継いだ`)}
 
 /* 前の時代のふりかえり */
 function recap(w){const all=Object.values(N).filter(x=>x.era===w.e&&!x.ai),got=all.filter(x=>s.own.includes(x.n)),h=(s.hist||[]).filter(d=>d[4]===w.e),a=h[0],b=h[h.length-1],good=s.log.filter(l=>l.e===w.e&&l.k==='good').length,bad=s.log.filter(l=>l.e===w.e&&l.k==='bad').length;
@@ -299,9 +312,9 @@ function turn(stay){
     if(x.win){if(s.day&&!(meta.daily[s.day]<=s.turn))meta.daily[s.day]=s.turn;meta.wins++;meta.best=9;const t=title();if(!meta.endings.includes(t))meta.endings.push(t);save();render();winSheet();return}
     x.got.forEach(n=>{fresh.add(n);meta.seen[n]=1});meta.best=Math.max(meta.best,s.era);save();render();
     const d=Math.round(x.diff);
-    sheet(`${pic('eras',s.era,'wide')}<h2>${E[s.era].n}</h2><p>${d>20?`史実より約${d}年早く、`:d<-20?`史実より約${-d}年遅れて、`:'ほぼ史実どおりに、'}新しい時代が始まった。</p><p>盤面が${s.board.length}枠に広がり、新しい発明が生まれるようになります。</p>${recap(was)}${x.caught?.length?`<p><b>時代が追いついた：${x.caught.map(esc).join('、')}</b><br>先取りの不利が消え、安定と知識が増えた。</p>`:''}${x.got.length?`<p><b>予言が花開いた</b></p><div class="grid">${x.got.map(n=>tok(n,{t:1,c:'pop'})).join('')}</div>`:''}`+acts([['close','歩き出す']]));return;
+    sheet(`${pic('eras',s.era,'wide')}<h2>${E[s.era].n}</h2><p>${d>20?`史実より約${d}年早く、`:d<-20?`史実より約${-d}年遅れて、`:'ほぼ史実どおりに、'}新しい時代が始まった。</p><p>盤面が${s.board.length}枠に広がり、新しい発明が生まれるようになります。</p>${recap(was)}${x.caught?.length?`<p><b>時代が追いついた：${x.caught.map(esc).join('、')}</b><br>先取りの不利が消え、安定と知識が増えた。</p>`:''}${x.got.length?`<p><b>予言が花開いた</b></p><div class="grid">${x.got.map(n=>tok(n,{t:1,c:'pop'})).join('')}</div>${x.rest?`<p class="sub">残る予言${x.rest}つは、これから1手に1つずつ花開きます。</p>`:''}`:''}${s.era===2?'<p><b>合成のしかたが変わります</b><br>発明が増えるので、1つ目を選ぶと相手が6つに絞られるようになります。外せるのは1手に3回まで。外すたびに手がかりが出ます。</p>':''}`+acts([['close','歩き出す']]));return;
   }
-  const ev=F.endTurn(s);save();render();
+  const ev=F.endTurn(s);ev.forEach(e=>{if(e.k==='bloom'){fresh.add(e.n);meta.seen[e.n]=1}});save();render();
   if(s.over){snd.bad();overSheet();return}
   const mt=ev.find(e=>e.k==='meet');if(mt){const i=s.civs.findIndex(c=>c.n===mt.c);show(()=>{snd.found();sheet(`${pic('civs',mt.c,'ic')}<h2>${mt.c}と出会った</h2><p>地平線の向こうに、知らない煙が上がっている。${s.civs[i].t}で知られる人々だ。</p><p>「世界」の画面から、贈り物や交易ができます。</p>`+acts([['civ:'+i,'話してみる'],['close','今は見送る','alt']]))})}
   if(ev.some(e=>e.k==='event')){show(eventSheet);return}
@@ -311,7 +324,7 @@ function turn(stay){
 }
 
 /* 入力 */
-const A={close:shut,proph:n=>prophSheet(n),early(n){const r=F.realize(s,n);if(!r)return prophSheet(n);const d=N[n];shut();tab='craft';shown=null;res=n;sel=[];fresh.add(n);meta.seen[n]=1;msg=(r.find?'時代より早く見つけた。':r.y>=100?`史実より約${r.y.toLocaleString()}年早い発明だ。`:'時代に先んじた発明だ。')+d.d;msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.era();save();render()},ridl(n){if(F.buyRiddle(s,n)){save();render();snd.found();riddleSheet(n)}},clr(){sel=[];shown=null;res=null;msg='';msgBtns=[];render()},slots:slotSheet,slot:i=>toSlot(+i),dailys:dailySheet,daily(){slots[cur]=s;let i=slots.findIndex(x=>!x);if(i<0)i=slots.findIndex(x=>x.over);if(i<0){toast('保存枠がいっぱいです。どれかを終えてから始められます。');return}save();cur=i;onClose=null;queue=[];shut();start(null,{...daily(),day:today()})},beyond(){shut();const g=F.beyond(s);if(!g)return;g.forEach(n=>{fresh.add(n);meta.seen[n]=1});snd.era();tab='craft';save();render();toast('星間時代が始まった')},tip(k){if(!meta.tips.includes(k))meta.tips.push(k);save();render()},tips(){meta.tips=[];save();shut();render();toast('案内をもう一度出します')},write:writeBook,copybook(){navigator.clipboard?.writeText(bookText).then(()=>toast('歴史書をコピーした'),()=>toast('コピーできませんでした'))},works:()=>workSheet(),work(p){const r=F.work(s,p);if(r==='ok'||r==='done'){r==='done'?snd.era():snd.put();save();render();workSheet(r==='done'?`「${p}」が完成した。${F.WORK[p].d}`:'')}else toast(r==='ap'?'この手はもう進めました。':'資材が足りません。')},think(){if(F.think(s)){snd.found();save();render()}},idea(){const w=F.swapIdea(s);if(w)put(w.i,w.n)},gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
+const A={close:shut,proph:n=>prophSheet(n),early(n){const r=F.realize(s,n);if(!r)return prophSheet(n);const d=N[n];shut();tab='craft';shown=null;res=n;sel=[];fresh.add(n);meta.seen[n]=1;msg=(r.find?'時代より早く見つけた。':r.y>=100?`史実より約${r.y.toLocaleString()}年早い発明だ。`:'時代に先んじた発明だ。')+d.d;msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.era();save();render()},ridl(n){if(F.buyRiddle(s,n)){save();render();snd.found();riddleSheet(n)}},clr(){sel=[];shown=null;res=null;msg='';msgBtns=[];mix=false;word='';$('#find').value='';render()},mix(){if(sel.length!==1)return;mix=true;msg=`「${sel[0]}」と混ぜる相手を、手持ちすべてから選べます。答えはAIが考え、試作を1回使います。`;msgBtns=[];render()},first(n){shut();tab='craft';sel=[];mix=false;pick(n)},slots:slotSheet,slot:i=>toSlot(+i),dailys:dailySheet,daily(){slots[cur]=s;let i=slots.findIndex(x=>!x);if(i<0)i=slots.findIndex(x=>x.over);if(i<0){toast('保存枠がいっぱいです。どれかを終えてから始められます。');return}save();cur=i;onClose=null;queue=[];shut();start(null,{...daily(),day:today()})},beyond(){shut();const g=F.beyond(s);if(!g)return;g.forEach(n=>{fresh.add(n);meta.seen[n]=1});snd.era();tab='craft';save();render();toast('星間時代が始まった')},tip(k){if(!meta.tips.includes(k))meta.tips.push(k);save();render()},tips(){meta.tips=[];save();shut();render();toast('案内をもう一度出します')},write:writeBook,copybook(){navigator.clipboard?.writeText(bookText).then(()=>toast('歴史書をコピーした'),()=>toast('コピーできませんでした'))},works:()=>workSheet(),work(p){const r=F.work(s,p);if(r==='ok'||r==='done'){r==='done'?snd.era():snd.put();save();render();workSheet(r==='done'?`「${p}」が完成した。${F.WORK[p].d}`:'')}else toast(r==='ap'?'この手はもう進めました。':'資材が足りません。')},think(){if(F.think(s)){snd.found();save();render()}},idea(){const w=F.swapIdea(s);if(w)put(w.i,w.n)},gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
  civ:i=>civSheet(+i),deal(v){const [i,k]=v.split(':'),r=F.deal(s,s.civs[i],k);if(!r)return;if(r.learn&&s.own.includes(r.learn)){fresh.add(r.learn);meta.seen[r.learn]=1}k==='demand'?snd.bad():snd.found();save();render();civSheet(+i,r.r)},
  evt(i){const e=F.EV[s.event][0],r=F.choose(s,+i);if(!r)return;snd.put();if(r.learnt){fresh.add(r.learnt);meta.seen[r.learnt]=1}save();render();sheet(`<h2>${e}</h2><p>${r.r}</p>${r.learnt?`<p><b>「${esc(r.learnt)}」を学んだ。</b></p>`:''}`+acts([['close','時は流れる']]))},ach:achSheet,nw(n){nw.world=n;newSheet()},nd(n){nw.diff=n;newSheet()},begin(){const o={...nw};onClose=null;queue=[];shut();nw.relic=null;start(o.relic,{world:o.world,diff:o.diff})},
  copy(){navigator.clipboard?.writeText(copyText()).then(()=>toast('年表をコピーした'),()=>toast('コピーできませんでした'))},
@@ -320,7 +333,7 @@ const A={close:shut,proph:n=>prophSheet(n),early(n){const r=F.realize(s,n);if(!r
  ask:()=>sheet(`<h2>最初から始めますか？</h2><p>今の文明は失われます。見つけた発明の記録とAIの発明は残ります。</p>`+acts([['new','新しい文明を始める'],['close','やめる','alt']])),
  new(){onClose=null;queue=[];nw.relic=null;newSheet()},cont(){shut();toast('文明は続いていく')},ai(){if(last&&!busy)askAI(...last)},
  put(n){shut();placing=n;tab='board';render()},info:n=>info(n),swap:i=>picker(+i),move(i){shut();moving=+i;render()},rm(i){F.remove(s,+i);shut();save();render()},
- rep(i){const n=placing;shut();if(!put(+i,n)){placing=null;render()}},fuse(r){shut();tab='craft';last=r.split('+');fuse(...last)}};
+ rep(i){const n=placing;shut();if(!put(+i,n)){placing=null;render()}},fuse(r){shut();tab='craft';last=r.split('+');mix=false;fuse(...last,true)}};
 document.addEventListener('click',e=>{
   if(dragged){dragged=false;return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -340,7 +353,7 @@ document.addEventListener('click',e=>{
 /* 長押しで持ち上げて重ねる。普通のなぞりはスクロールのまま */
 let hold=null,drag=null,dragged=false;
 const inv=e=>e.target.closest?.('#inv .tok');
-document.addEventListener('pointerdown',e=>{dragged=false;const b=inv(e);if(!b||e.button||busy)return;const x=e.clientX,y=e.clientY,n=b.dataset.n;
+document.addEventListener('pointerdown',e=>{dragged=false;const b=inv(e);if(!b||e.button||busy||F.limited(s))return;const x=e.clientX,y=e.clientY,n=b.dataset.n;
   const lift=(x,y)=>{hold=null;drag={n,over:null};const g=document.createElement('div');g.id='ghost';g.innerHTML=tok(n);document.body.append(g);drag.g=g;mv(x,y);snd.tap()};
   hold={x,y,lift,mouse:e.pointerType==='mouse',t:e.pointerType==='mouse'?0:setTimeout(()=>hold&&lift(x,y),260)}});
 function mv(x,y){drag.g.style.left=x+'px';drag.g.style.top=y+'px';const t=document.elementFromPoint(x,y)?.closest('#inv .tok');if(t!==drag.over){drag.over?.classList.remove('over');t?.classList.add('over');drag.over=t}}
