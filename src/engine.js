@@ -9,6 +9,7 @@ for(const l of globalThis.FS_RAW.trim().split('\n')){
   const [n,k,e,c,t,f,r,d]=l.split('|');
   N[n]={n,k:[...k][0],era:+e,cat:c,tags:[...t],fx:fx(f),rec:r?r.split('/').map(x=>x.split('+')):[],d};
 }
+for(const l of (globalThis.FS_MORE||'').trim().split('\n')){const [n,r]=l.split('|');if(N[n]&&r)N[n].rec.push(...r.split('/').map(x=>x.split('+')))}
 for(const n in N)for(const [a,b] of N[n].rec)R[key(a,b)]=n;
 
 /* AI が作ったノードの登録 */

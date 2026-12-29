@@ -1,5 +1,5 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
-require('../src/data.js');require('../src/engine.js');require('../src/world.js');
+require('../src/data.js');require('../src/data2.js');require('../src/engine.js');require('../src/world.js');
 const RUNS=+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人
@@ -32,7 +32,7 @@ function score(s){
   if(s.crisis)v-=F.defence(s,s.crisis.n,q).r*18;
   return v;
 }
-for(const [nm,p,sm,nz] of [['上手',99,1,0],['普通',3,0,8],['配置が下手',2,0,22],['でたらめ',2,0,60]]){
+for(const [nm,p,sm,nz] of [['上手',99,1,0],['普通',4,0,8],['配置が下手',3,0,22],['でたらめ',3,0,60]]){
   const rs=[];for(let i=1;i<=RUNS;i++)rs.push(run(i*99,p,sm,nz));
   const w=rs.filter(r=>r.won);const avg=f=>(rs.reduce((a,r)=>a+f(r),0)/rs.length).toFixed(1);
   console.log(nm,'勝利',w.length,'/'+RUNS+' 滅亡',rs.filter(r=>r.over).length,'平均ターン',avg(r=>r.t),'到達時代',avg(r=>r.era),'危機 突破',avg(r=>r.cr.ok),'被害',avg(r=>r.cr.hit),'環境',avg(r=>r.env),'安定',avg(r=>r.stab),'年',avg(r=>r.y));

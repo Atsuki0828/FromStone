@@ -1,5 +1,5 @@
 /* 合成表・到達できるか・画像一覧の検査。 node tests/check.js */
-require('../src/data.js');require('../src/engine.js');
+require('../src/data.js');require('../src/data2.js');require('../src/engine.js');
 const {N,R,E,key}=FS;const ks={},bad=[];
 const cnt=Array(10).fill(0);let nr=0;
 const names=globalThis.FS_RAW.trim().split('\n').map(l=>l.split('|')[0]);
