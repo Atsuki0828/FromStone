@@ -180,7 +180,19 @@ globalThis.FS_ART={
     "ロケット": "art/tokens/177.webp",
     "人工衛星": "art/tokens/178.webp",
     "月面着陸": "art/tokens/179.webp",
-    "宇宙基地": "art/tokens/180.webp"
+    "宇宙基地": "art/tokens/180.webp",
+    "太陽光発電": "art/tokens/181.webp",
+    "風力発電": "art/tokens/182.webp",
+    "高速鉄道": "art/tokens/183.webp",
+    "遺伝子工学": "art/tokens/184.webp",
+    "緑の革命": "art/tokens/185.webp",
+    "国際連合": "art/tokens/186.webp",
+    "環境保護": "art/tokens/187.webp",
+    "再資源化": "art/tokens/188.webp",
+    "携帯端末": "art/tokens/189.webp",
+    "配信": "art/tokens/190.webp",
+    "垂直農場": "art/tokens/191.webp",
+    "星の船": "art/tokens/192.webp"
   },
   "eras": {
     "0": "art/eras/0.webp",
