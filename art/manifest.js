@@ -325,5 +325,21 @@ globalThis.FS_ART={
     "緑の長城": "art/works/15.webp",
     "気候の約束": "art/works/16.webp",
     "天への塔": "art/works/17.webp"
+  },
+  "govs": {
+    "寄り合い": "art/govs/01.webp",
+    "神権政治": "art/govs/02.webp",
+    "王政": "art/govs/03.webp",
+    "共和政": "art/govs/04.webp",
+    "帝政": "art/govs/05.webp",
+    "封建制度": "art/govs/06.webp",
+    "商人共和国": "art/govs/07.webp",
+    "専制君主制": "art/govs/08.webp",
+    "立憲政治": "art/govs/09.webp",
+    "国民政府": "art/govs/10.webp",
+    "計画経済": "art/govs/11.webp",
+    "福祉国家": "art/govs/12.webp",
+    "技術者政府": "art/govs/13.webp",
+    "地球連邦": "art/govs/14.webp"
   }
 };
