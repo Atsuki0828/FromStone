@@ -14,6 +14,8 @@ async def play(b,w,h,seed,turns):
         shots.add(t)
       o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
       if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
+      z=pg.locator('#sheet [data-act=begin]')
+      if await z.count(): await pg.locator('#sheet [data-act^="nw:"]').nth(R.randrange(7)).click();await pg.locator('#sheet [data-act=begin]').click();continue
       r=pg.locator('#sheet [data-relic]')
       if await r.count(): await r.first.click();continue
       k=pg.locator('#sheet [data-act=cont]')
@@ -42,14 +44,19 @@ async def play(b,w,h,seed,turns):
         if await d.count(): await d.nth(R.randrange(await d.count())).click()
         await clear()
       await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
+    if t%9==7:
+      await pg.click('#menuBtn');await pg.click('[data-act=ann]');bb=await pg.locator('#chart svg').first.bounding_box() if await pg.locator('#chart').count() else None
+      if bb: await pg.mouse.move(bb['x']+bb['width']/2,bb['y']+20)
+      await pg.screenshot(path=f'{OUT}/ann{w}.png');await clear();await pg.click('#menuBtn');await pg.click('[data-act=ach]');await clear()
     if t%9==5: await pg.click('nav [data-tab=book]');await pg.locator('#v-book .tok').last.click();await clear()
     await pg.click('#turn');await pg.wait_for_timeout(30);await clear()
     sw=await pg.evaluate('document.documentElement.scrollWidth')
     if sw>w: errs.append(f'横にはみ出し {sw}>{w} {t}手目')
     if errs:break
     if t==turns//2: await pg.reload();await pg.wait_for_timeout(200);await clear()
-  await pg.screenshot(path=f'{OUT}/play{w}.png')
   st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,s.won,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
+  await pg.screenshot(path=f'{OUT}/play{w}.png');await pg.click('#menuBtn');await pg.click('[data-act=ask]');await pg.click('[data-act=new]');await pg.screenshot(path=f'{OUT}/new{w}.png');await clear()
+  assert await pg.evaluate('FSUI.s.turn')==1,'新しい周回が始まらない'
   print(w,'時代 手 発明 勝利 政体 文明 出来事 =',st,'札の種類',len(shots),'エラー',errs);await c.close();return errs
 async def main():
   async with async_playwright() as p:

@@ -19,3 +19,12 @@ body[data-tab=world] #v-world{display:block}
 .pick button:disabled{opacity:.5}
 .era-line{font-size:14px;font-weight:700}
 @media(min-width:900px){body[data-tab=world] #v-world{grid-column:1/3;columns:2;column-gap:14px}.card{break-inside:avoid}}
+.cl{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px}.cl small{font-size:13px;color:var(--dim)}
+#chart{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#chart #cr{min-height:42px;margin:0}
+#chart svg{display:block;width:100%;height:62px;background:#fff;border-radius:6px}
+#chart polyline{fill:none;stroke:var(--g);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#chart line{vector-effect:non-scaling-stroke;stroke-width:1}
+#chart .cut{stroke:#241c1722}#chart .base{stroke:#241c1755}#chart .now{stroke:var(--ink)}
+.achs{list-style:none;padding:0;margin:10px 0}.achs li{padding:8px 11px;background:#0000000d;border-radius:10px;margin-bottom:6px;color:var(--dim)}.achs li.ok{background:#fff;color:var(--ink)}.achs b,.achs span{display:block;line-height:1.35}.achs span{font-size:14px}
+#year{white-space:nowrap}

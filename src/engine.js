@@ -17,9 +17,9 @@ function addAI(x){ if(!N[x.n]) N[x.n]={...x,rec:[],ai:true}; }
 function addAIRecipe(a,b,n){ const k=key(a,b); if(!R[k]&&N[n]){R[k]=n;N[n].rec.push([a,b])} }
 
 const rnd=s=>{s.seed=(s.seed*1664525+1013904223)>>>0;return s.seed/4294967296};
-function fresh(seed,relic){
+function fresh(seed,relic,opt={}){
   const s={v:1,seed:seed>>>0||1,era:0,turn:1,year:E[0].y,pop:10,food:22,mat:26,know:4,stab:62,env:92,ap:3,
-    own:[...globalThis.FS_BASE],board:Array(E[0].slots).fill(null),sealed:{},tried:{},hints:{},log:[],crisis:null,next:7,over:null,won:false,low:0,relic:null,eraTurn:1};
+    own:[...globalThis.FS_BASE],board:Array(E[0].slots).fill(null),sealed:{},tried:{},hints:{},log:[],crisis:null,next:7,over:null,won:false,low:0,relic:null,eraTurn:1,world:opt.world,diff:opt.diff,heir:!!relic};
   if(relic&&N[relic]){ if(!s.own.includes(relic))s.own.push(relic); s.relic=relic; }
   globalThis.FS?.X?.init(s);
   note(s,'火を囲む小さな群れが、歩き始めた。','start');
@@ -33,13 +33,13 @@ function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of
 function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 function rates(s){
-  const t={food:8,mat:2+s.pop*.06,know:1+s.pop*.03,stab:0,env:0},tag={};
+  const t={food:8,mat:1+2.4*SC[s.era]+s.pop*.05,know:1+s.pop*.03,stab:0,env:0},tag={};
   s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
   const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
   const envT=Math.max(0,Math.min(100,96-s.era*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
   const stabT=Math.max(0,Math.min(100,54-s.era*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
-  return {food:t.food,eat:s.pop,mat:t.mat,know:t.know,stabT,envT,tag};
+  return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
 const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
 
@@ -54,12 +54,13 @@ function defence(s,name,q){
   const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
   if(name==='襲来'){const r=globalThis.FS.X?.raid(s);if(r){p+=need*r.help;need*=r.need}}
   if(name==='反乱')p+=Math.max(0,s.stab-35)/30*need;
+  need*=globalThis.FS.X?.need?.(s)||1;
   if(c.env)p=p*.5+Math.max(0,s.env-25)/35*need;
   return {p,need,r:1-Math.min(1,p/need)};
 }
 function pickCrisis(s,q){
   const o=[];for(const n in CR){if(n==='土砂崩れ'&&s.env>=55)continue;if(n==='反乱'&&s.stab>=52)continue;if(n==='襲来'&&s.era===0&&s.turn<12)continue;
-    o.push([n,1+1.5*defence(s,n,q).r])}
+    o.push([n,(1+1.5*defence(s,n,q).r)*(globalThis.FS.X?.weight?.(s,n)??1)])}
   let x=rnd(s)*o.reduce((a,b)=>a+b[1],0);for(const [n,w] of o){x-=w;if(x<=0)return n}return o[0][0];
 }
 /* 史実の時代を追い越した年月は、その年代の細かい刻みで進む */
@@ -68,7 +69,7 @@ function endTurn(s){
   const ev=[];if(s.over)return ev;
   const q=rates(s);
   s.mat+=q.mat;s.know+=q.know;
-  const net=q.food-s.pop;s.food+=net;
+  const net=q.food-q.eat;s.food+=net;
   if(s.food<0){s.pop+=s.food*.35;s.food=0;s.low++;ev.push({k:'bad',t:'食料が尽き、人々が去っていく。'})}
   else{s.low=0;if(net>0)s.pop+=net*.18}
   s.food=Math.min(s.food,s.pop*5+20);s.mat=Math.min(s.mat,60*SC[s.era]+60);
@@ -91,6 +92,7 @@ function combine(s,a,b){
   const k=key(a,b),n=R[k];s.tried[k]=1;
   if(!n)return {r:'miss'};
   if(s.own.includes(n))return {r:'known',n};
+  const lk=globalThis.FS.X?.locked?.(s,n);if(lk)return {r:'locked',n,era:lk};
   if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;return {r:'sealed',n,first:f}}
   gain(s,n);return {r:'new',n};
 }
@@ -112,7 +114,7 @@ function gate(s){
 }
 function advance(s){
   if(!gate(s).ok||s.over)return null;
-  if(s.era===9){if(!s.won){s.won=true;note(s,'星の船が、大地を離れた。','era')}return {win:true}}
+  if(s.era===9){if(!s.won){s.won=true;s.winYear=s.year;s.winTurn=s.turn;s.winEnv=s.env;note(s,'星の船が、大地を離れた。','era')}return {win:true}}
   s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
   while(s.board.length<E[s.era].slots)s.board.push(null);
   note(s,`${E[s.era].n}が始まる。`,'era');
@@ -122,7 +124,7 @@ function advance(s){
 /* 今すぐ作れる未発見の合成。鍵につながるものを先に */
 function ways(s){
   const own=new Set(s.own),out=[];
-  for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!N[n].ai){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
+  for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!N[n].ai&&!globalThis.FS.X?.locked?.(s,n)){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
   const want=new Set(),q=E[s.era].keys.filter(k=>!own.has(k));
   while(q.length){const n=q.pop();if(want.has(n))continue;want.add(n);const rs=N[n].rec.map(r=>r.filter(x=>!own.has(x))).sort((a,b)=>a.length-b.length);if(rs[0])q.push(...rs[0])}
   return out.sort((a,b)=>(want.has(b[0])-want.has(a[0]))||N[a[0]].era-N[b[0]].era).map(x=>({n:x[0],r:x[1],key:want.has(x[0])}));
