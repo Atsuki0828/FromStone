@@ -97,8 +97,8 @@ function combine(s,a,b){
   if(!n)return {r:'miss'};
   if(s.own.includes(n))return {r:'known',n};
   const lk=globalThis.FS.X?.locked?.(s,n);if(lk)return {r:'locked',n,era:lk};
-  if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;return {r:'sealed',n,first:f}}
-  gain(s,n);return {r:'new',n};
+  if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;(s.how??={})[n]??=[a,b];return {r:'sealed',n,first:f}}
+  (s.how??={})[n]=[a,b];gain(s,n);return {r:'new',n};
 }
 function gain(s,n){s.own.push(n);delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
 function place(s,i,n){
@@ -180,6 +180,14 @@ function swapIdea(s){
   let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
   const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
 }
+/* 系譜：実際に使った材料をたどる。path=いちばん長い一本道、all=関わった発明の数 */
+function lineage(s,n){
+  const own=new Set(s.own),memo={},all=new Set();
+  const from=x=>(s.how?.[x])||N[x]?.rec.find(r=>r.every(y=>own.has(y)&&y!==x))||null;
+  const go=(x,seen)=>{if(memo[x])return memo[x];const r=seen.has(x)?null:from(x);if(!r)return memo[x]=[x];const t=new Set(seen).add(x);all.add(x);
+    const p=r.filter(y=>!t.has(y)).map(y=>go(y,t)).sort((a,b)=>b.length-a.length||(b[0]==='石')-(a[0]==='石'));return memo[x]=[...(p[0]||[]),x]};
+  const path=go(n,new Set());return {path,all:all.size};
+}
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();

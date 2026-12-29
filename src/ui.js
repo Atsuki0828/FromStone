@@ -183,10 +183,12 @@ function pick(n){
 }
 
 /* 札 */
+/* 系譜を、小さな駒の列で見せる */
+function lineHTML(n,t){const l=F.lineage(s,n);if(l.path.length<3)return '';return `<h3 style="margin-top:14px">${t||`「${l.path[0]}」からの道のり`}</h3><p class="sub">${l.path.length-1}段の発明を重ねて、ここへたどり着いた。関わった発明は${l.all}。</p><div class="line">${l.path.map(x=>`<span class="ln" style="--c:var(--c${N[x].cat})">${art(x)}<small>${esc(x)}</small></span>`).join('<i>›</i>')}</div>`}
 function info(n,extra=[]){
   const x=N[n],rc=x.rec.filter(r=>s.tried[F.key(...r)]);const i=s.board.findIndex(c=>c&&c.n===n),m=i>=0?F.mult(s,i):1;
   sheet(big(n,`${E[x.era].n}・${CN[x.cat]}${x.ai?'・AIが生んだ発明':''}`)+`<p>${esc(x.d)}</p>${globalThis.FS_NOTE?.[n]?`<p class="note"><b>${x.era>9?'いまの研究では':'史実では'}</b>${esc(FS_NOTE[n])}</p>`:''}<div class="fx">${fxs(n,m)}</div>`
-   +`<p class="sub">印：${x.tags.length?tags(n):'なし'}${m>1?`　隣との結びつきで ${m.toFixed(1)}倍`:''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+acts([...extra,['close','閉じる','alt']]));
+   +`<p class="sub">印：${x.tags.length?tags(n):'なし'}${m>1?`　隣との結びつきで ${m.toFixed(1)}倍`:''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+(s.own.includes(n)?lineHTML(n):'')+acts([...extra,['close','閉じる','alt']]));
 }
 let pf='',ps=0;
 function picker(i){
@@ -256,9 +258,9 @@ async function writeBook(){
   catch(e){if($('#bk'))$('#bk').textContent=e?.code==='rate_limited'?'AIが混み合っています。少し待ってからどうぞ。':'今は書けませんでした。年表は手元に残っています。'}
   busy=false;
 }
-function winSheet(){const t=title(),d=Math.round(2000-s.year);sheet(`${pic('scenes','win','wide')}<h2>石から、星へ</h2><p>最初の石を打ち合わせた日から、${Math.round(s.year+12000).toLocaleString()}年。星の船は、静かに大地を離れた。</p><p><b>あなたが築いたのは「${t}」。</b></p>${F.epilogue(s).map(p=>`<p>${esc(p)}</p>`).join('')}<p>${d>0?`史実の現代より${d}年早い旅立ちだった。`:`史実の現代より${-d}年あとの旅立ちだった。`}</p>${sum()}<h3>歴史</h3>${annals()}`+acts([...(AI.has()?[['write','AIに歴史書を書いてもらう','alt']]:[]),['beyond','星間時代へ進む'],['cont','このまま現代を続ける','alt'],['new','新しい文明を始める','alt']]))}
+function winSheet(){const t=title(),d=Math.round(2000-s.year);sheet(`${pic('scenes','win','wide')}<h2>石から、星へ</h2><p>最初の石を打ち合わせた日から、${Math.round(s.year+12000).toLocaleString()}年。星の船は、静かに大地を離れた。</p><p><b>あなたが築いたのは「${t}」。</b></p>${F.epilogue(s).map(p=>`<p>${esc(p)}</p>`).join('')}<p>${d>0?`史実の現代より${d}年早い旅立ちだった。`:`史実の現代より${-d}年あとの旅立ちだった。`}</p>${sum()}${lineHTML('星の船')}<h3 style="margin-top:16px">歴史</h3>${annals()}`+acts([...(AI.has()?[['write','AIに歴史書を書いてもらう','alt']]:[]),['beyond','星間時代へ進む'],['cont','このまま現代を続ける','alt'],['new','新しい文明を始める','alt']]))}
 function beyondSheet(){sheet(`<h2>星間時代へ</h2><p>船は、長い旅の途中にある。月に街が生まれ、火星に灯りがともる。</p><p>新しい発明27種と、もうひとつの結末が待っています。盤面は${E[10].slots}枠に広がります。</p>`+acts([['beyond','進む'],['close','まだ現代にとどまる','alt']]))}
-function win2Sheet(){sheet(`${pic('scenes','win2','wide')}<h2>石から、また石へ</h2><p>扉が開くと、知らない風が吹きこんできた。</p><p>子どもがひとり、列を離れて駆けていく。足もとの石を拾い、しばらく眺め、もうひとつの石に打ちつけた。</p><p>乾いた音がして、鋭い縁が生まれる。</p><p><b>「見て。何か、できた」</b></p><p>あの日と同じ音が、新しい空に響いた。</p>${sum()}<h3>歴史</h3>${annals()}`+acts([...(AI.has()?[['write','AIに歴史書を書いてもらう','alt']]:[]),['cont','この星で暮らし続ける'],['new','新しい文明を始める','alt']]))}
+function win2Sheet(){sheet(`${pic('scenes','win2','wide')}<h2>石から、また石へ</h2><p>扉が開くと、知らない風が吹きこんできた。</p><p>子どもがひとり、列を離れて駆けていく。足もとの石を拾い、しばらく眺め、もうひとつの石に打ちつけた。</p><p>乾いた音がして、鋭い縁が生まれる。</p><p><b>「見て。何か、できた」</b></p><p>あの日と同じ音が、新しい空に響いた。</p>${sum()}${lineHTML('新しい大地','はじまりから、ここまで')}<h3 style="margin-top:16px">歴史</h3>${annals()}`+acts([...(AI.has()?[['write','AIに歴史書を書いてもらう','alt']]:[]),['cont','この星で暮らし続ける'],['new','新しい文明を始める','alt']]))}
 function overSheet(){const c=s.board.filter(x=>x&&N[x.n].era<=3&&N[x.n].era<=s.era).map(x=>x.n);const o=(c.length?c:s.own.filter(n=>N[n].era===0&&!globalThis.FS_BASE.includes(n))).sort((a,b)=>N[b].era-N[a].era).slice(0,4);
   sheet(`${pic('scenes','ruin','wide')}<h2>文明は滅びた</h2><p>${s.over}</p>${sum()}<p><b>遺跡から1つだけ、次の文明が受け継ぎます。</b>最初から手元にあり、一度だけ資材なしで置けます。</p><div class="grid">${o.map(n=>tok(n,{t:1,a:'data-relic="1"'})).join('')}</div>`+acts([['new','何も受け継がずに始める','alt'],['ann','年表を見る','alt']]),()=>overSheet())}
 function menu(){sheet(`<h2>メニュー</h2>`+acts([['ann','歴史と推移'],['dailys','今日の大地','alt'],['slots',`保存枠（${cur+1}番を使用中）`,'alt'],['ach','記録','alt'],['help','遊び方','alt'],['snd',`音：${meta.sound?'あり':'なし'}`,'alt'],...(AI.has()?[['auto',`AI合成：${meta.auto?'外れたら自動で問う':'毎回ボタンで問う'}`,'alt']]:[]),['ask','最初から始める','alt'],['close','閉じる','alt']])+`<p class="sub" style="margin-top:14px">今の大地 ${s.world}（${s.diff}）<br>周回 ${meta.runs}　星へ到達 ${meta.wins}${meta.wins2?`　新しい大地 ${meta.wins2}`:''}　見つけたことのある発明 ${Object.keys(meta.seen).length}${AI.has()?'<br>AI合成は、あなたのClaudeの利用枠を使います。':''}</p>`)}
