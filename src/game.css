@@ -39,3 +39,4 @@ body[data-tab=world] #v-world{display:block}
 img[hidden]{display:none!important}
 .few #find,.few #filt{display:none}
 #acts{display:flex;gap:9px;margin:8px 12px 4px}#acts #turn{flex:1.7;width:auto;margin:0}#acts #stay{flex:1;border-radius:12px;border:2px solid #ffffff80;font-weight:700;font-size:15px;color:#fff;padding:0 6px}#stay[hidden]{display:none}
+.nm{display:flex;align-items:center;gap:8px}.fl{width:34px;height:34px;object-fit:contain}
