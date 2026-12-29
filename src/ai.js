@@ -49,15 +49,15 @@ ${L}
   return r.text;
 }
 /* 保存の同期。1度に1つだけ書く */
-let busy=false,next=null;
+let busy=false,next=null,safe=false; /* safe=保存先を一度読めた。読めるまでは決して書かない */
 async function push(data){
-  if(!db||!uid)return;next=JSON.stringify(data);if(busy)return;busy=true;
+  if(!db||!uid||!safe)return;next=JSON.stringify(data);if(busy)return;busy=true;
   while(next){const t=next;next=null;try{await db.doc(`data/users/${uid}/save`).set({json:t,at:data.at})}catch{break}}
   busy=false;
 }
 async function pull(){
   try{const u=await use('user');db=await use('db');if(!u||!db)return null;uid=await u.id();if(!uid)return null;
-    const s=await db.doc(`data/users/${uid}/save`).get();return s.exists?JSON.parse(s.data().json):null}catch{return null}
+    const s=await db.doc(`data/users/${uid}/save`).get();if(!s.exists&&s.metadata?.fromCache)return null;const d=s.exists?JSON.parse(s.data().json):null;safe=true;return d}catch{return null}
 }
 globalThis.FSAI={ready,has:()=>!!sample&&!off,invent,history,check,push,pull,stop(){off=true}};
 })();

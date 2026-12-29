@@ -14,6 +14,7 @@ for(let e=0;e<E.length;e++){let c=1;while(c){c=0;for(const n in N)if(!own.has(n)
 console.log(names.length,cnt,nr,'recipes');console.log(bad.join('\n')||'OK');
 
 require('../src/notes.js');for(const n in N)if(!FS_NOTE[n])bad.push('史実メモが無い '+n);for(const n in FS_NOTE)if(!N[n])bad.push('史実メモの名前違い '+n);
+require('../src/world.js');require('../src/events2.js');require('../src/events3.js');require('../src/evpics.js');for(const e of FS.EV)if(!FS.evPic(e[0]))bad.push('場面が無い出来事 '+e[0]);
 const fs=require('fs'),path=require('path');require('../art/manifest.js');
 for(const n in FS_ART.tokens)if(!N[n])bad.push('manifest: 知らない発明 '+n);
 for(const u of Object.values(FS_ART).flatMap(o=>Object.values(o)))if(!fs.existsSync(path.join(__dirname,'..',u)))bad.push('manifest: 画像が無い '+u);
