@@ -52,6 +52,9 @@ const CR={
  襲来:{tags:['兵'],t:'地平線に、見慣れない旗が並んだ。',hit:(s,r)=>{s.mat*=1-.5*r;s.pop*=1-.14*r;s.stab-=14*r;if(r>.6)return ruin(s)}},
  干ばつ:{tags:['水','食'],t:'雨の季節に、一滴も降らない。',hit:(s,r)=>{s.food*=1-.75*r;s.pop*=1-.1*r}},
  反乱:{tags:['信','学'],t:'広場に集まる人の目が、険しくなっている。',hit:(s,r)=>{s.pop*=1-.1*r;s.stab-=10*r;if(r>.45)return ruin(s)}},
+ 大火:{tags:['水','工'],from:2,to:10,t:'乾いた風の夜、どこかで半鐘が鳴っている。',hit:(s,r)=>{s.mat*=1-.4*r;s.stab-=6*r;if(r>.5)return ruin(s)}},
+ 蝗害:{tags:['食','医'],from:1,to:7,t:'空の端が、黒くざわめいている。雲ではない。',hit:(s,r)=>{s.food*=1-.7*r;s.pop*=1-.08*r}},
+ 恐慌:{tags:['商','学'],from:6,to:10,t:'銀行の前に、朝から長い列ができている。',hit:(s,r)=>{s.mat*=1-.6*r;s.stab-=14*r}},
  土砂崩れ:{tags:['信'],env:1,t:'木のない山肌に、ひびが走っている。',hit:(s,r)=>{s.pop*=1-.2*r;s.mat*=1-.3*r}}};
 function defence(s,name,q){
   const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
@@ -62,7 +65,7 @@ function defence(s,name,q){
   return {p,need,r:1-Math.min(1,p/need)};
 }
 function pickCrisis(s,q){
-  const o=[];for(const n in CR){if(n==='土砂崩れ'&&s.env>=55)continue;if(n==='反乱'&&s.stab>=52)continue;if(n==='襲来'&&s.era===0&&s.turn<12)continue;
+  const o=[];for(const n in CR){if(s.era<(CR[n].from||0)||s.era>(CR[n].to??10)||n===s.lastCr)continue;if(n==='土砂崩れ'&&s.env>=55)continue;if(n==='反乱'&&s.stab>=52)continue;if(n==='襲来'&&s.era===0&&s.turn<12)continue;
     o.push([n,(1+1.5*defence(s,n,q).r)*(globalThis.FS.X?.weight?.(s,n)??1)])}
   let x=rnd(s)*o.reduce((a,b)=>a+b[1],0);for(const [n,w] of o){x-=w;if(x<=0)return n}return o[0][0];
 }
@@ -86,7 +89,7 @@ function endTurn(s){
       else{ev.push({k:'bad',t:`${n}に襲われた。被害は${d.r>.66?'甚大':d.r>.33?'大きい':'小さい'}。`+(lost?`「${lost}」が失われた。`:''),c:n});note(s,`${n}に見舞われる。`+(lost?`${lost}が失われた。`:''),'bad')}
       s.crisis=null;s.next=s.turn+3+Math.floor(rnd(s)*3);
     }
-  }else if(s.turn>=s.next){const n=pickCrisis(s,q);s.crisis={n,in:3};ev.push({k:'warn',t:CR[n].t,c:n})}
+  }else if(s.turn>=s.next){const n=pickCrisis(s,q);s.crisis={n,in:3};s.lastCr=n;ev.push({k:'warn',t:CR[n].t,c:n})}
   s.stab=Math.max(0,Math.min(100,s.stab));s.env=Math.max(0,Math.min(100,s.env));
   s.turn++;s.year+=stepOf(s);s.ap=3;s.think=0;globalThis.FS.X?.turn(s,ev);
   if(s.pop<4||s.stab<=2){s.over=s.pop<4?'人が絶え、火が消えた。':'争いの果てに、街は捨てられた。';note(s,s.over,'end')}
