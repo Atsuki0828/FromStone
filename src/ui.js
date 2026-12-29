@@ -219,7 +219,7 @@ function reqSheet(){sheet(`<h2>${s.era<9?E[s.era+1].n+'への条件':s.era===10?
 function hintSheet(got){
   if(got){const h=got;sheet(`<h2>ひらめき</h2><p>${h.lv===1?`まだ見ぬ発明の気配：<br><b>「${esc(N[h.n].d)}」</b>`:h.lv===2?`「${esc(N[h.n].d)}」<br><b>片方は「${esc(h.r[0])}」。</b>もう片方は〈${CN[N[h.r[1]].cat]}〉のどれか。`:`<b>「${esc(h.r[0])}」と「${esc(h.r[1])}」を合わせてみよう。</b>`}</p>`+acts([...(h.lv===3?[['fuse:'+h.r.join('+'),'この2つを合成する']]:[['hint','さらに考える']]),['close','合成に戻る','alt']]));return}
   const h=F.hint(s);if(!h){const w=E[s.era].keys.filter(n=>!s.own.includes(n));sheet(`<h2>ひらめき</h2><p>今の手持ちで作れる歴史の発明は、すべて見つけました。${w.length?'':'鍵の発明を盤面に置いて、次の時代を目指しましょう。'}</p>`+acts([['close','閉じる','alt']]));return}
-  sheet(`<h2>ひらめきを待つ</h2><p>知識を使って、${h.lv===1?'まだ見つけていない発明の手がかりを得ます。':h.lv===2?'材料の片方を思い出します。':'組み合わせの答えにたどり着きます。'}</p>${h.lv>1?`<p class="sub">「${esc(N[h.n].d)}」</p>`:''}<p><b>必要な知識 ${h.c}</b>（手元 ${Math.floor(s.know)}）</p>`+acts([['buy','知識を使う','',s.know<h.c],['close','自分で考える','alt']]));
+  sheet(`<h2>ひらめきを待つ</h2><p>知識を使って、${h.lv===1?'まだ見つけていない発明の手がかりを得ます。':h.lv===2?'材料の片方を思い出します。':'組み合わせの答えにたどり着きます。'}</p>${h.lv>1?`<p class="sub">「${esc(N[h.n].d)}」</p>`:''}<p><b>必要な知識 ${h.c}</b>（手元 ${Math.floor(s.know)}）${s.know-h.c<F.lore(s)&&s.know>=F.lore(s)?'<br><span class="sub">使うと、次の時代に要る知識の蓄えを下回ります。</span>':''}</p>`+acts([['buy','知識を使う','',s.know<h.c],['close','自分で考える','alt']]));
 }
 /* 推移：人口・安定・環境を、同じ横軸の3段で見せる */
 function chart(){
