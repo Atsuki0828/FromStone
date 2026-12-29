@@ -14,9 +14,10 @@
 
 ## 境目の約束（変えるときは両者の合意が要る）
 
-- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ, seed}`。何度呼ばれてもよいこと。
+- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ, works 完成した大事業名の配列, seed}`。何度呼ばれてもよいこと。
 - `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
 - `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
+- `FS_ART.works[大事業名]` `FS_ART.govs[政体名]`：56pxで出る印（256×256、透明）。`FS_ART.crises[危機名]` `FS_ART.scenes.win` `FS_ART.scenes.ruin`：札の上に出る横長の絵（800×400）。どれも無ければ出さない。
 - 画面の id と class（`.tok .k .m .t .cell .empty #bench #inv #stats #goal #sheet .row .chip` など）は名前を変えない。
 - `src/game.css` は新しい部品の配置だけを持つ。`style.css` の後に読み込まれるので、見た目を変えたいときは詳細度を上げて `style.css` 側で上書きする。対象は `.card .meter .flag .pick .sec .ld .steps .note .achs #chart`。
 - 発明の名前は保存データの鍵。変更・削除しない。追加はよい。
