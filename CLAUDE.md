@@ -14,7 +14,7 @@
 
 ## 境目の約束（変えるときは両者の合意が要る）
 
-- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ, works 完成した大事業名の配列, seed}`。何度呼ばれてもよいこと。11番目の時代（10＝星間時代）の描画に対応したら `FSScene.max=10` を設定する。それまでは 9 が渡される。
+- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ|大火|蝗害|恐慌, works 完成した大事業名の配列, seed}`。何度呼ばれてもよいこと。11番目の時代（10＝星間時代）の描画に対応したら `FSScene.max=10` を設定する。それまでは 9 が渡される。
 - `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
 - `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
 - `FS_ART.works[大事業名]` `FS_ART.govs[政体名]` `FS_ART.worlds[大地名]` `FS_ART.civs[文明名]`：56pxで出る印（256×256、透明）。`FS_ART.crises[危機名]` `FS_ART.scenes.win` `FS_ART.scenes.ruin` `FS_ART.scenes.win2` `FS_ART.events[場面名]`：札の上に出る横長の絵（800×400）。どれも無ければ出さない。
