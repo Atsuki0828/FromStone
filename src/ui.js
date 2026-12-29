@@ -81,11 +81,11 @@ function lines(){
 }
 new ResizeObserver(()=>lines()).observe($('main'));
 /* 手作りの合成がまだ残っているか */
-function openSet(){const own=new Set(s.own),o=new Set();for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const [a,b] of N[n].rec)if(own.has(a)&&own.has(b)){o.add(a);o.add(b)}return o}
+function openSet(){const own=new Set(s.own),o=new Map(),add=x=>o.set(x,(o.get(x)||0)+1);for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const [a,b] of N[n].rec)if(own.has(a)&&own.has(b)){add(a);if(b!==a)add(b);}return o}
 function listed(){let l=[...s.own];if(filter==='新')l=l.filter(n=>fresh.has(n));else if(filter)l=l.filter(n=>N[n].cat===filter);if(word)l=l.filter(n=>n.includes(word)||N[n].k===word||N[n].tags.includes(word));return l.reverse()}
 function gridHTML(){
-  const a=sel.length===1?sel[0]:null;
-  return listed().map(n=>tok(n,{c:(sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(a&&s.tried[F.key(a,n)]?'tried':'')})).join('')||'<p style="grid-column:1/-1">見つかりません。</p>';
+  const a=sel.length===1?sel[0]:null,op=openSet();
+  return listed().map(n=>tok(n,{c:(sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(a&&s.tried[F.key(a,n)]?'tried':op.has(n)?'':'done')})).join('')||'<p style="grid-column:1/-1">見つかりません。</p>';
 }
 function craft(){
   if(!$('#bench')){
@@ -158,7 +158,7 @@ let last=null;
 function pick(n){
   if(busy)return;res=null;msgBtns=[];
   if(sel.length===1){last=[sel[0],n];fuse(sel[0],n)}
-  else{sel=[n];msg=`「${n}」と、何を合わせる？ 薄い駒は試したことのある相手です。`;snd.tap();render()}
+  else{sel=[n];const k=openSet().get(n)||0;msg=k?`「${n}」には、今の手持ちで試せる新しい合成が${k}通り残っている。`:`「${n}」から生まれる新しい発明は、今の手持ちでは見当たらない。`;snd.tap();render()}
 }
 
 /* 札 */
