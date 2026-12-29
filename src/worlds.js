@@ -10,7 +10,7 @@ const WORLD={
  凍てつく大地:{d:'夏は、ひと月しか続かない。',h:'食料が12%少なく、寒波が多い。〈火〉が35%強い。',tag:{火:.35},stat:{food:-.12},cr:{寒波:3,干ばつ:.3}},
  火の山の島:{d:'地面はあたたかく、ときどき唸る。',h:'資材が3割多い。環境が下がりやすく、土砂崩れが多い。',stat:{mat:.3},lvl:{env:-9},cr:{土砂崩れ:3}},
  群雄の平原:{d:'どの丘にも、誰かの旗が立っている。',h:'早くから3つの文明と隣り合い、みな警戒している。〈兵〉が25%強い。',tag:{兵:.25},cr:{襲来:2.5},meet:[1,1,1],rel:-22}};
-const DIFF={穏やか:{need:.7,eat:.92,stab:5,calm:22,h:'危機がやわらぎ、食料に余裕がある。'},標準:{need:1.1,eat:1,stab:-1,calm:15,h:'備えれば乗り越えられる。'},過酷:{need:1.75,eat:1.1,stab:-7,calm:12,h:'危機が重く、不満もたまりやすい。停滞すれば滅びに近づく。'}};
+const DIFF={穏やか:{need:.7,eat:.92,stab:5,calm:22,h:'危機がやわらぎ、食料に余裕がある。'},標準:{need:1.45,eat:1,stab:-1,calm:15,h:'備えれば乗り越えられる。'},過酷:{need:2.2,eat:1.1,stab:-7,calm:12,h:'危機が重く、不満もたまりやすい。停滞すれば滅びに近づく。'}};
 const W=s=>WORLD[s.world]||WORLD.大河のほとり,D=s=>DIFF[s.diff]||DIFF.標準;
 const old={init:X.init,mult:X.mult,rates:X.rates};
 X.init=s=>{s.world??='大河のほとり';s.diff??='標準';old.init(s);const w=W(s);s.civs.forEach((c,i)=>{if(w.meet)c.meet=w.meet[i];if(w.rel)c.rel+=w.rel});s.hist=[]};
