@@ -45,3 +45,6 @@ img[hidden]{display:none!important}
 .recap{background:#0000000d;border-radius:14px;padding:11px 14px;margin:12px 0}.recap .sum{margin:6px 0}.recap p{margin:0!important}
 .k.seal{background:var(--c);color:#fff!important;border-radius:9px;width:40px;height:40px;display:grid;place-items:center;font-size:25px!important;margin-bottom:2px}#sheet .big .k.seal{width:72px;height:72px;font-size:46px!important;border-radius:14px}
 button.unk{width:100%;padding:0}
+.ah{position:absolute;right:5px;top:4px;background:var(--ink);color:#ffd23e;font-size:13px;font-weight:700;line-height:18px;width:19px;text-align:center;border-radius:5px}
+.unk small{display:block;font-size:13px;font-weight:700}.unk.pro{border-style:dashed;color:#fff;font-size:16px;font-weight:700;align-content:center}.unk.rdy{background:#ffd23e;color:var(--ink);border-color:#ffd23e}
+.ann li.early{font-weight:700}
