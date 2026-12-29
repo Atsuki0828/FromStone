@@ -152,6 +152,9 @@ function hint(s){
   const cur=w.find(x=>s.hints[x.n]&&s.hints[x.n]<3)||w[0],lv=(s.hints[cur.n]||0)+1,c=Math.round((2+2*lv)*SC[s.era]);
   return {...cur,lv,c};
 }
+/* 狙った発明の手がかり。lv: 1=謎かけだけ 2=片方 3=両方 */
+function riddle(s,n){const own=new Set(s.own),r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b))||null,lv=Math.max(1,s.hints[n]||1),lk=!!globalThis.FS.X?.locked?.(s,n);return {n,r:lk?null:r,lk,lv,c:Math.round((2+2*(lv+1))*SC[s.era])}}
+function buyRiddle(s,n){const q=riddle(s,n);if(!q.r||q.lv>2||s.know<q.c)return false;s.know-=q.c;s.hints[n]=q.lv+1;return true}
 function buyHint(s){const h=hint(s);if(!h||s.know<h.c)return null;s.know-=h.c;s.hints[h.n]=h.lv;return h}
 function missText(s,a,b){
   const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
@@ -192,5 +195,5 @@ function lineage(s,n){
   const path=go(n,new Set());return {path,all:all.size};
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,riddle,buyRiddle,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();
