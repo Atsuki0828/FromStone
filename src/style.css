@@ -122,3 +122,80 @@ dialog::backdrop{background:#120b08b0}
   dialog{margin:auto}#sheet{border-radius:22px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 絵柄の共通仕上げ：石の札・顔料・左上の光。既存のIDとclassはそのまま。 */
+body{background-color:var(--g);background-image:linear-gradient(125deg,#fff1,transparent 40%,#120a0417);transition:background-color .42s ease}
+#app{min-width:0;max-width:1240px;height:100%;height:100dvh}
+header{background:linear-gradient(100deg,#fff1,transparent 58%);gap:8px}
+header h1{font-size:clamp(20px,5.8vw,28px);overflow-wrap:anywhere}
+header .ghost{flex:none;min-height:44px}
+#scene{position:relative;border-top:1px solid #ffffff38;border-bottom:1px solid #251b1740;box-shadow:inset 0 2px 5px #29170d15}
+#scene svg{overflow:hidden}
+#scene .fs-era-rise{animation:fs-era-reveal .8s ease-out both}
+@keyframes fs-era-reveal{from{opacity:.35;filter:brightness(1.24) saturate(.75);transform:scale(1.035)}to{opacity:1;filter:none;transform:scale(1)}}
+#stats{gap:2px;border-bottom:1px solid #ffffff24}
+#stats div{padding:3px 1px;border-radius:8px}
+#stats b{white-space:normal;overflow-wrap:anywhere}
+#goal{box-shadow:0 2px 4px #18110b15;border-bottom:1px solid #cabb9d;min-width:0}
+#goal em{max-width:42%;white-space:normal;text-align:right}
+.tok{background:radial-gradient(ellipse at 16% 4%,#fff7e7 0,transparent 52%),linear-gradient(155deg,#f5efe2 0%,var(--stone) 60%,#e7dcc8 100%);border:1px solid #b3a18e;box-shadow:inset 1px 1px 0 #fff9,inset -1px -5px 0 #b7a68d55,0 3px 0 #3a291c66,0 5px 10px #27181017;transition:box-shadow .18s ease,transform .18s ease,background-color .2s ease;isolation:isolate}
+.tok img{width:42px;height:42px;filter:drop-shadow(0 1px .4px #4b3a2640)}
+.tok .m{min-height:15px;line-height:1.17;text-wrap:balance}
+.tok .t{font-size:13px;letter-spacing:0}
+.tok .k{filter:drop-shadow(0 1px 0 #fff9)}
+.tok.sel{background:linear-gradient(145deg,#fff5dd,#f4e3b6);box-shadow:inset 0 0 0 2px #c4953b,0 3px 0 #674c2d77;outline:3px solid #ffd879}
+.tok.over{outline:3px solid #fff4d6}
+.tok:active:not(.sel){transform:translateY(2px);box-shadow:inset 0 -2px 0 #b7a68d65,0 1px 0 #3a291c66}
+.tok.new::after{background:#f4cb79;color:#47331f;border:1px solid #8c612e;box-shadow:0 1px 1px #24140e50;min-height:18px}
+.tok.pop{animation:fs-token-found .48s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes fs-token-found{0%{opacity:.2;transform:scale(.72) rotate(-5deg);box-shadow:0 0 0 0 #ffd98e99}58%{opacity:1;transform:scale(1.06) rotate(1deg);box-shadow:0 0 0 7px #ffd98e55}100%{opacity:1;transform:none}}
+#bench{background-image:linear-gradient(160deg,#ffffff0d,transparent);box-shadow:0 6px 7px #25180f23}
+#bench .slots{gap:2px}
+.slots .empty,.empty{border-color:#fff9;box-shadow:inset 0 1px 2px #25170f28}
+.req,#msg{border:1px solid #ffffff24;box-shadow:inset 0 1px 0 #ffffff13}
+#turn.adv{background:linear-gradient(145deg,#fff0ad,#f4c759);border:1px solid #8d6531;box-shadow:0 3px 0 #4a332b99,0 0 14px #ffd76f55}
+#sheet{background:linear-gradient(145deg,#faf3e7,var(--stone));border-top:2px solid #cbb991;box-shadow:0 -8px 26px #1e100e45}
+.row{border:1px solid #cbbda3;box-shadow:0 2px 0 #b5a48738}
+.row img{filter:drop-shadow(0 1px .4px #4b3a2630)}
+button:focus-visible{outline-offset:2px}
+@media(max-width:400px){
+  header{padding-left:12px;padding-right:12px}
+  #stats{padding:5px 4px;gap:1px}
+  #stats b{font-size:15px}
+  #stats span,#stats i{font-size:13px}
+  main section{padding-left:9px;padding-right:9px}
+  .grid{gap:7px}
+  #cells .grid{gap:8px}
+  #bench{margin-left:-9px;margin-right:-9px;padding-left:9px;padding-right:9px}
+  .tok{padding-left:2px;padding-right:2px}
+  .tok .m{font-size:13px;letter-spacing:-.02em}
+  .tok .m.s{letter-spacing:-.045em}
+  .chip{padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ body,#scene svg,.tok,.spin{animation:none!important;transition:none!important;transform:none!important;filter:none}
+ .tok:active:not(.sel){transform:none}
+}
+/* 新しい世界・政体・選択パネルも同じ石と顔料へ統一する。配置はgame.cssに任せる。 */
+#v-world .card,#sheet .card{background:linear-gradient(145deg,#faf3e7,var(--stone));border:1px solid #b9a78c;box-shadow:inset 0 1px 0 #fff8,0 3px 0 #4b332b44}
+#v-world .meter,#sheet .meter{box-shadow:inset 0 1px 3px #4b332b24;border:1px solid #a8987b59}
+#v-world .flag,#sheet .flag{border:1px solid #ffffff44;box-shadow:inset 0 1px 0 #ffffff24}
+#sheet .pick button,#v-world .pick button{background:linear-gradient(145deg,#fff9ec,#eee1c9);border:1px solid #c3b092}
+#sheet .pick button.on,#v-world .pick button.on{box-shadow:inset 0 0 0 2px var(--g)}
+#chart svg{background:linear-gradient(145deg,#fffaf0,#efe3cf);border:1px solid #c7b99f}
+#sheet .achs li.ok{background:linear-gradient(145deg,#fff9e9,#f0e3c7);border:1px solid #c5af83}
+@media(prefers-reduced-motion:reduce){#turn:active{transform:none}}
+/* v0.7の土地バッジと事業段階：42pxの絵や名前と重ならない。 */
+header #year{white-space:normal;overflow-wrap:anywhere}
+.tok.cell{padding-top:15px}
+.tok.cell .ld{left:4px;top:3px;width:19px;line-height:17px;font-size:13px;border-radius:6px;background:#d9cbb3;color:#6a5140;z-index:1}
+.tok.cell .ld.fit{background:#f4cb79;border:1px solid #b98a42;color:#49331f;box-shadow:0 1px 0 #60452c40}
+#v-board .empty small{font-size:13px;color:#fff1d4}
+#sheet .note{background:linear-gradient(145deg,#fff9ec,#f1e4ca);border:1px solid #c3b08e}
+#sheet .steps i,#v-world .steps i{border:1px solid #b4a383;box-shadow:inset 0 1px 2px #5d45261a}
+#sheet .steps i.on,#v-world .steps i.on{background:linear-gradient(130deg,#d5a24b,var(--g));border-color:#9b7236}
+/* v0.9の危機・結末の挿絵と大事業・政体の印を既存の札の配置に合わせる。 */
+#sheet .wide{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border:1px solid #a78f71;border-radius:13px;box-shadow:0 3px 7px #46302222;margin-bottom:13px}
+#sheet .ic{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 1px .5px #49302030)}
+#sheet .pick button>span:first-of-type{overflow-wrap:anywhere}
+@media(max-width:380px){#sheet .pick button{gap:7px;padding-inline:8px}#sheet .ic{width:56px;height:56px}}
