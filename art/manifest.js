@@ -329,7 +329,10 @@ globalThis.FS_ART={
     "襲来": "art/crises/raid.webp",
     "干ばつ": "art/crises/drought.webp",
     "反乱": "art/crises/revolt.webp",
-    "土砂崩れ": "art/crises/landslide.webp"
+    "土砂崩れ": "art/crises/landslide.webp",
+    "大火": "art/crises/fire.webp",
+    "蝗害": "art/crises/locust.webp",
+    "恐慌": "art/crises/panic.webp"
   },
   "scenes": {
     "win": "art/scenes/win.webp",
@@ -353,7 +356,9 @@ globalThis.FS_ART={
     "全国送電網": "art/works/14.webp",
     "緑の長城": "art/works/15.webp",
     "気候の約束": "art/works/16.webp",
-    "天への塔": "art/works/17.webp"
+    "天への塔": "art/works/17.webp",
+    "世界の両替所": "art/works/18.webp",
+    "石の街並み": "art/works/19.webp"
   },
   "govs": {
     "寄り合い": "art/govs/01.webp",

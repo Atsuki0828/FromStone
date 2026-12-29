@@ -76,6 +76,8 @@ const WORKS={
  全国送電網:()=>shadow(36)+[2,18,34].map(x=>line('M'+(x-4)+' 0L'+x+' -22L'+(x+4)+' 0M'+(x-6)+' -17H'+(x+6),'#827f74',.7)).join('')+line('M-4-17Q10-13 12-17T28-17T40-17','#795f4d',.8),
  緑の長城:()=>shadow(40)+[0,8,16,24,32].map((x,i)=>tree(x,0,.55,i)).join(''),
  気候の約束:()=>shadow(24)+c(12,-12,11,'#7fa6b9',stroke())+shape('M5-18Q10-23 16-19L20-13L15-8L7-10Z','#8da56b',.4)+shape('M4-2Q0-9 8-8L13-2Z','#628b58')+shape('M13-2Q22-10 24-4L18 0Z','#9eaa65'),
+ 世界の両替所:()=>shadow(29)+box(0,-13,29,13,'#dfbe87')+shape('M-2-13L14-25L31-13Z','#a97043')+shape('M9 0V-7Q14-14 19-7V0Z','#77503b')+[2,23].map(x=>box(x,-9,5,6,'#ccb16c')).join('')+line('M0-13H29','#ebcc8e',1),
+ 石の街並み:()=>shadow(39)+group(0,0,.61,HOUSES[3]())+group(12,0,.80,HOUSES[3]())+group(27,0,.55,HOUSES[3]())+line('M2 0H37','#9b826a',1),
  天への塔:()=>shadow(22)+shape('M5 0L10-53H15L18 0Z','#99bdcc')+shape('M12-53H15L18 0H14Z','#5191aa')+[6,16,26,36,46].map(y=>line('M8-'+y+'H16','#e4e6d1',.7)).join('')+c(12,-56,3,'#f2d393',stroke())+line('M12-59V-70','#d9e6e8',.9),
 };
 const previous=new WeakMap();
@@ -89,6 +91,9 @@ function crisis(type){
  if(type==='疫病')return r(0,0,W,H,'#777d60','opacity=".13"')+[70,205,325].map((x,i)=>group(x,100+i%2*8,1,ell(0,-10,13,8,'#9e9f77','opacity=".33"')+line('M-2-10H2M0-12V-8','#e7d7b2',1.4))).join('');
  if(type==='反乱')return [150,215,300].map((x,i)=>group(x,112+i%2*4,1,line('M0 0V-21','#5a382e',1.2)+shape('M1-21L12-18L1-14Z','#ba6b44')+person(-3,0,.9,i,5))).join('');
  if(type==='土砂崩れ')return group(9,105,1.15,shape('M-7 6L6-12L22-5L37 5Z','#a77950')+shape('M5 4L9-3L17 1L20 6Z','#886247')+shape('M27 6L31 0L39 7Z','#b09b79'))+r(0,0,W,H,'#b38a5d','opacity=".08"');
+ if(type==='大火')return r(0,0,W,H,'#903d35','opacity=".22"')+[112,234,324].map((x,i)=>group(x,100+i%2*5,1,ell(7,-31,20,8,'#a35b4b','opacity=".42"')+ell(4,-21,13,10,'#9b5746','opacity=".42"')+shape('M-5 0Q-11-13 0-21Q0-11 8-18Q15-6 11 0Z','#d36437',.4)+shape('M0 0Q-2-9 3-12L9 0Z','#efb262',.35))).join('');
+ if(type==='蝗害')return r(0,0,W,H,'#a18359','opacity=".13"')+Array.from({length:45},(_,i)=>{const x=75+(i*73)%300,y=17+(i*19+i*i)%43;return line('M'+x+' '+y+'l2 1 2-2m-2 2 2 1','#615045',.65)}).join('');
+ if(type==='恐慌')return r(0,0,W,H,'#716d69','opacity=".18"')+[120,254,338].map((x,i)=>group(x,108+i%2*3,.7,box(-4,-11,11,11,'#76624d')+line('M-3-7L6-3M-3-3L6-7','#c2a681',1.1))).join('');
  return '';
 }
 function draw(el,v){
