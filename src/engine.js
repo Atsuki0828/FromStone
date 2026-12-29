@@ -167,7 +167,9 @@ function recommend(s,i,f){
 }
 /* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */
 function swapIdea(s){
-  if(s.board.includes(null))return null;const j=judge(s);let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
+  const j=judge(s);
+  if(s.board.includes(null)){let b=null;s.board.forEach((c,i)=>{if(c)return;const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);if(n){const v=j(n,i);if(!b||v>b.v)b={v,i,n,out:null}}});return b}
+  let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
   const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};

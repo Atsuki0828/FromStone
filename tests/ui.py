@@ -32,7 +32,7 @@ async def play(b,w,h,seed,turns):
     await pg.click('nav [data-tab=board]')
     for _ in range(3):
       i=await pg.evaluate("FSUI.s.board.indexOf(null)")
-      if i<0 or not await pg.evaluate("FSUI.s.ap"):
+      if i<0 or i%2 or not await pg.evaluate("FSUI.s.ap"):
         x=pg.locator('#v-board [data-act=idea]')
         if not await x.count():break
         await x.click();await clear();continue
