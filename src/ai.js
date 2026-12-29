@@ -36,6 +36,18 @@ JSONだけを返す:
   if(!v||v.none)return null;
   const x=check(v);if(!x||x.n===a||x.n===b)return null;return x;
 }
+/* 年表から歴史書を書く */
+async function history(s,title,onText){
+  await ready;if(!sample||off)throw {code:'none'};
+  const L=s.log.filter(l=>l.k!=='inv').map(l=>`${Math.round(l.y)}年 ${l.t}`).slice(-90).join('\n');
+  const r=await sample(`あなたは架空の文明の歴史家です。次の記録だけをもとに、500字ほどの短い歴史書を日本語で書いてください。
+文明の呼び名: ${title} / 大地: ${s.world} / 今の政治: ${s.gov} / 大事業: ${(s.works||[]).join('、')||'なし'}
+記録（負の年は紀元前）:
+${L}
+
+決まり: 記録にない出来事や国名を足さない。見出しや箇条書きは使わず、3〜5段落の文章にする。大げさな言葉より、具体的な場面を書く。最後の一文は静かに終える。本文だけを返す。`,{onText:({text})=>onText(text)});
+  return r.text;
+}
 /* 保存の同期。1度に1つだけ書く */
 let busy=false,next=null;
 async function push(data){
@@ -47,5 +59,5 @@ async function pull(){
   try{const u=await use('user');db=await use('db');if(!u||!db)return null;uid=await u.id();if(!uid)return null;
     const s=await db.doc(`data/users/${uid}/save`).get();return s.exists?JSON.parse(s.data().json):null}catch{return null}
 }
-globalThis.FSAI={ready,has:()=>!!sample&&!off,invent,check,push,pull,stop(){off=true}};
+globalThis.FSAI={ready,has:()=>!!sample&&!off,invent,history,check,push,pull,stop(){off=true}};
 })();
