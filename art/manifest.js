@@ -272,7 +272,16 @@ globalThis.FS_ART={
     "気象予報": "art/tokens/269.webp",
     "衛星測位": "art/tokens/270.webp",
     "海の保護区": "art/tokens/271.webp",
-    "野生の帰還": "art/tokens/272.webp"
+    "野生の帰還": "art/tokens/272.webp",
+    "世界遺産": "art/tokens/273.webp",
+    "再生医療": "art/tokens/274.webp",
+    "核融合": "art/tokens/275.webp",
+    "宇宙望遠鏡": "art/tokens/276.webp",
+    "宇宙農場": "art/tokens/277.webp",
+    "量子計算": "art/tokens/278.webp",
+    "電子貨幣": "art/tokens/279.webp",
+    "遠隔医療": "art/tokens/280.webp",
+    "配達機": "art/tokens/281.webp"
   },
   "eras": {
     "0": "art/eras/0.webp",
