@@ -1,5 +1,5 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
-require('../src/data.js');require('../src/data2.js');require('../src/engine.js');require('../src/world.js');require('../src/worlds.js');
+require('../src/data.js');require('../src/data2.js');require('../src/engine.js');require('../src/world.js');require('../src/events2.js');require('../src/worlds.js');require('../src/land.js');
 const RUNS=process.argv[2]==='0'?0:+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人
@@ -52,6 +52,7 @@ function lazy(seed,opt,mode){
       if(i<0){if(mode==='random')i=Math.floor(rr()*s.board.length);else{const w=F.swapIdea(s);if(!w)break;i=w.i}}
       const o=s.board[i],l=mode==='random'?s.own.filter(n=>!s.board.some(c=>c&&c.n===n)).sort(()=>rr()-.5):F.recommend(s,i,'');
       const n=l.find(n=>F.cost(s,n)<=s.mat);if(!n)break;if(o)s.board[i]=null;F.place(s,i,n)}
+    if(mode==='rec'){const w=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(w)F.work(s,w)}
     if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(F.gate(s).ok){if(F.advance(s).win)break;continue}
     F.endTurn(s);
@@ -59,4 +60,4 @@ function lazy(seed,opt,mode){
   return s;
 }
 if(process.argv[3]!=='worlds')for(const [nm,m] of [['おすすめ任せ','rec'],['何も考えない','random']])for(const diff in F.DIFF){if(process.argv[3]&&diff!==process.argv[3])continue;const rs=[];for(let i=1;i<=30;i++)rs.push(lazy(i*31,{diff},m));
-  const a=f=>(rs.reduce((x,r)=>x+f(r),0)/30).toFixed(1);console.log(nm,diff,'到達',rs.filter(r=>r.won).length,'滅亡',rs.filter(r=>r.over).length,'時間切れ',rs.filter(r=>!r.won&&!r.over).length,'平均手数',a(r=>r.turn),'平均時代',a(r=>r.era),'止まった所',JSON.stringify(rs.filter(r=>!r.won&&!r.over).slice(0,30).reduce((o,r)=>{const k=r.era+':'+F.gate(r).L.filter(l=>!l.ok).map(l=>l.t.slice(0,2)+l.v).join('/');o[k]=(o[k]||0)+1;return o},{})).slice(0,400),'滅亡理由',JSON.stringify(rs.filter(r=>r.over).reduce((o,r)=>(o[r.over.slice(0,6)]=(o[r.over.slice(0,6)]||0)+1,o),{})))}
+  const a=f=>(rs.reduce((x,r)=>x+f(r),0)/30).toFixed(1);console.log(nm,diff,'到達',rs.filter(r=>r.won).length,'滅亡',rs.filter(r=>r.over).length,'時間切れ',rs.filter(r=>!r.won&&!r.over).length,'平均手数',a(r=>r.turn),'平均時代',a(r=>r.era),'大事業',a(r=>(r.works||[]).length),'止まった所',JSON.stringify(rs.filter(r=>!r.won&&!r.over).slice(0,30).reduce((o,r)=>{const k=r.era+':'+F.gate(r).L.filter(l=>!l.ok).map(l=>l.t.slice(0,2)+l.v).join('/');o[k]=(o[k]||0)+1;return o},{})).slice(0,400),'滅亡理由',JSON.stringify(rs.filter(r=>r.over).reduce((o,r)=>(o[r.over.slice(0,6)]=(o[r.over.slice(0,6)]||0)+1,o),{})))}

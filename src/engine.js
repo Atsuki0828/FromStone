@@ -21,7 +21,7 @@ function fresh(seed,relic,opt={}){
   const s={v:1,seed:seed>>>0||1,era:0,turn:1,year:E[0].y,pop:10,food:22,mat:26,know:4,stab:62,env:92,ap:3,
     own:[...globalThis.FS_BASE],board:Array(E[0].slots).fill(null),sealed:{},tried:{},hints:{},log:[],crisis:null,next:7,over:null,won:false,low:0,relic:null,eraTurn:1,world:opt.world,diff:opt.diff,heir:!!relic};
   if(relic&&N[relic]){ if(!s.own.includes(relic))s.own.push(relic); s.relic=relic; }
-  globalThis.FS?.X?.init(s);
+  s.seed0=s.seed;globalThis.FS?.X?.init(s);
   note(s,'火を囲む小さな群れが、歩き始めた。','start');
   return s;
 }
@@ -30,7 +30,7 @@ function note(s,t,k){s.log.push({y:Math.round(s.year),t,k,e:s.era});if(s.log.len
 const nb=(i,len)=>{const r=[];if(i%4)r.push(i-1);if(i%4<3&&i+1<len)r.push(i+1);if(i>=4)r.push(i-4);if(i+4<len)r.push(i+4);return r};
 function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))}
 function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
-function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n)||0)}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
@@ -57,7 +57,7 @@ function defence(s,name,q){
   const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
   if(name==='襲来'){const r=globalThis.FS.X?.raid(s);if(r){p+=need*r.help;need*=r.need}}
   if(name==='反乱')p+=Math.max(0,s.stab-35)/30*need;
-  need*=globalThis.FS.X?.need?.(s)||1;
+  need*=globalThis.FS.X?.need?.(s)||1;p+=need*(globalThis.FS.X?.help?.(s,name)||0);
   if(c.env)p=p*.5+Math.max(0,s.env-25)/35*need;
   return {p,need,r:1-Math.min(1,p/need)};
 }
@@ -154,10 +154,10 @@ function missText(s,a,b){
 /* 今の困りごとに照らした、発明 n を枠 i に置く価値 */
 function judge(s){
   const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=E[s.era].pop*1.05-q.food;
-  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
+  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
   const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length;
   return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).filter(j=>s.board[j]&&shares(s.board[j].n,n)).length;
-    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*.6+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*.6+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
@@ -167,7 +167,9 @@ function recommend(s,i,f){
 }
 /* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */
 function swapIdea(s){
-  if(s.board.includes(null))return null;const j=judge(s);let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
+  const j=judge(s);
+  if(s.board.includes(null)){let b=null;s.board.forEach((c,i)=>{if(c)return;const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);if(n){const v=j(n,i);if(!b||v>b.v)b={v,i,n,out:null}}});return b}
+  let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
   const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};

@@ -109,21 +109,25 @@ const EV=[
 ['溶ける氷',9,9,'','北の氷が、観測史上もっとも小さくなった。',['大きく舵を切る','資-34 環20','痛みのある決断だった。'],['次の会議にまわす','資8 環-12','会議室は、よく冷えていた。']],
 ['星からの信号',9,9,'人工衛星','衛星が、規則正しい謎の信号を拾った。',['世界に公表する','知16 友14','正体は回転する星だった。それでも、皆が空を見た。'],['ひそかに調べる','知20 友-8','回転する星だった。少し、がっかりした。']],
 ];
-function eff(t){const o={};for(const m of t.matchAll(/([食資知安環人友])(-?\d+)/g))o[m[1]]=+m[2];return o}
-const evs=s=>EV.map((e,i)=>i).filter(i=>{const e=EV[i];return !(s.evs||[]).includes(i)&&s.era>=e[1]&&s.era<=e[2]&&(!e[3]||own(s,e[3]))&&(!/友/.test(e.slice(5).map(c=>c[1]).join())||met(s).length)});
+function eff(t){const o={};for(const m of t.matchAll(/([食資知安環人友技])(-?\d+)/g))o[m[1]]=+m[2];return o}
+const envoy=(s,k)=>met(s).filter(c=>k==='@+'?c.rel>=20:k==='@-'?c.rel<=-12:true);
+const evs=s=>EV.map((e,i)=>i).filter(i=>{const e=EV[i];return !(s.evs||[]).includes(i)&&s.era>=e[1]&&s.era<=e[2]&&(!e[3]||(e[3][0]==='@'?envoy(s,e[3]).length:own(s,e[3])))&&(!/友/.test(e.slice(5).map(c=>c[1]).join())||met(s).length)});
 function choices(s){const e=EV[s.event];return e.slice(5).map(([t,f,r])=>{const o=eff(f),k=SC[s.era];const c={食:s.food,資:s.mat,知:s.know},ok=['食','資','知'].every(x=>!(o[x]<0)||c[x]>=-o[x]*k);return {t,o,r,ok,k}}).map((c,i,a)=>a.some(x=>x.ok)?c:{...c,ok:i===a.length-1})}
+const evName=(s,t)=>t.replaceAll('◯◯',s.civs?.[s.evCiv]?.n||'');
 function choose(s,i){
   const e=EV[s.event],c=choices(s)[i];if(!c||!c.ok)return null;const o=c.o,k=c.k;
   s.food=Math.max(0,s.food+(o.食||0)*k);s.mat=Math.max(0,s.mat+(o.資||0)*k);s.know=Math.max(0,s.know+(o.知||0)*k);
   s.stab=Math.max(5,Math.min(100,s.stab+(o.安||0)));s.env=Math.max(0,Math.min(100,s.env+(o.環||0)));s.pop*=1+(o.人||0)/100;
-  for(const m of met(s))m.rel=Math.max(-100,Math.min(100,m.rel+(o.友||0)));
-  F.note(s,`${e[0]}：${c.t}。`,'ev');(s.evs??=[]).push(s.event);s.event=null;s.evNext=s.turn+4+Math.floor(rnd(s)*4);return {r:c.r,o,k};
+  const who=e[3][0]==='@'?[s.civs[s.evCiv]]:met(s);let learnt=null;
+  if(o.技){const L=lesson(s,who[0]);if(L){if(N[L].era>s.era)s.sealed[L]=1;else{F.gain(s,L);learnt=L}}}
+  for(const m of who)m.rel=Math.max(-100,Math.min(100,m.rel+(o.友||0)));
+  F.note(s,`${e[3][0]==='@'?who[0].n+'との':''}${e[0]}：${c.t}。`,'ev');(s.evs??=[]).push(s.event);s.event=null;s.evNext=s.turn+4+Math.floor(rnd(s)*4);return {r:c.r,o,k,learnt};
 }
 
 /* ---- engine への割り込み ---- */
 F.X={
  init(s){s.gov='寄り合い';s.govAt=0;newCivs(s);s.event=null;s.evs=[];s.evNext=4},
- migrate(s){if(!s.gov){const l=s.seed;F.X.init(s);s.seed=l;s.evNext=s.turn+2;for(const c of s.civs)c.era=Math.max(0,s.era-.5+rnd(s)*.8)}},
+ migrate(s){if(!s.gov){const l=s.seed;s.eraTurn=s.turn;F.X.init(s);s.seed=l;s.evNext=s.turn+2;for(const c of s.civs)c.era=Math.max(0,s.era-.5+rnd(s)*.8)}},
  mult(s,n){const g=GOV[s.gov];if(!g)return 0;let m=0;for(const t of N[n].tags)m+=g.tag[t]||0;return m},
  rates(s,t){const g=GOV[s.gov];if(g)for(const k in g.stat)t[k]*=1+g.stat[k];const k=SC[s.era];for(const c of met(s))if(c.pact){t.mat+=2.2*k;t.food+=1.2*k}return g?g.lvl:{}},
  raid(s){const a=met(s),h=a.filter(c=>c.rel<-30);return {need:1+.14*h.length,help:a.filter(c=>c.ally).length*.3,by:h.sort((x,y)=>x.rel-y.rel)[0]}},
@@ -135,7 +139,7 @@ F.X={
      if(c.pact&&c.rel<0){c.pact=false;ev.push({k:'bad',t:`${c.n}が交易協定を破棄した。`})}
      if(c.ally&&c.rel<25){c.ally=false;ev.push({k:'bad',t:`${c.n}との同盟が解けた。`})}
    }
-   if(s.event==null&&!s.crisis&&s.turn>=(s.evNext||0)&&!ev.length){const l=evs(s);if(l.length){s.event=pick(s,l);ev.push({k:'event'})}else s.evNext=s.turn+4}
+   if(s.event==null&&!s.crisis&&s.turn>=(s.evNext||0)&&!ev.length){const l=evs(s);if(l.length){const en=l.filter(i=>EV[i][3][0]==='@');s.event=pick(s,en.length&&rnd(s)<.45?en:l);const q=EV[s.event][3];if(q[0]==='@')s.evCiv=s.civs.indexOf(pick(s,envoy(s,q)));ev.push({k:'event'})}else s.evNext=s.turn+4}
  }};
-Object.assign(F,{GOV,govs,govCost,setGov,TR,met,relT,lesson,options,deal,EV,choices,choose,power,cpower});
+Object.assign(F,{GOV,govs,govCost,setGov,TR,met,relT,lesson,options,deal,EV,evName,choices,choose,power,cpower});
 })();

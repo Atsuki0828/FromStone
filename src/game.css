@@ -14,7 +14,7 @@ body[data-tab=world] #v-world{display:block}
 .pick{display:grid;gap:9px;margin-top:12px}
 .pick button{background:#fff;color:var(--ink);border-radius:13px;text-align:left;padding:10px 13px;min-height:56px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:inset 0 0 0 2px #0002}
 .pick button small{display:block;font-weight:500;font-size:13px;color:var(--dim)}
-.pick button>span:first-child{flex:1}.pick button>span:nth-child(2){flex:none;text-align:right;font-size:14px}
+.pick button>span:first-of-type{flex:1}.pick button>span:nth-of-type(2){flex:none;text-align:right;font-size:14px}
 .pick button.on{box-shadow:inset 0 0 0 3px var(--g)}
 .pick button:disabled{opacity:.5}
 .era-line{font-size:14px;font-weight:700}
@@ -29,3 +29,9 @@ body[data-tab=world] #v-world{display:block}
 .achs{list-style:none;padding:0;margin:10px 0}.achs li{padding:8px 11px;background:#0000000d;border-radius:10px;margin-bottom:6px;color:var(--dim)}.achs li.ok{background:#fff;color:var(--ink)}.achs b,.achs span{display:block;line-height:1.35}.achs span{font-size:14px}
 #year{white-space:nowrap}
 .idea{margin-top:14px}
+#sheet .note{background:#fff;border-radius:12px;padding:10px 13px;font-size:15px}#sheet .note b{display:block;font-size:13px;color:var(--dim)}
+.empty small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.ld{position:absolute;left:6px;top:4px;font-size:13px;font-weight:700;line-height:18px;width:19px;text-align:center;border-radius:5px;color:var(--dim)}
+.ld.fit{background:#ffd23e;color:var(--ink)}
+.steps{display:flex;gap:4px;margin-top:4px}.steps i{height:8px;flex:1;border-radius:4px;background:var(--stone2)}.steps i.on{background:var(--g)}
+.wide{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin-bottom:14px}.ic{width:56px;height:56px;object-fit:contain;flex:none}
