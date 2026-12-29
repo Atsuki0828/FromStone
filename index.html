@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>FROM STONE</title>
+<meta name="claude:search" content="石器時代から現代まで文明を発展させる日本語の合成パズル＋経営ゲーム。2つの言葉を重ねて発明し、盤面に並べて人口や食料を支え、時代を進める。漢字の印が刻まれた石の駒と、時代ごとに変わる村の風景が特徴。Infinite Craft や文明シミュレーションに近い遊び。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><h1 id="era">旧石器時代</h1><p id="year"></p></div>
+    <button id="menuBtn" class="ghost">メニュー</button>
+  </header>
+  <div id="scene"></div>
+  <div id="stats"></div>
+  <button id="goal"></button>
+  <main>
+    <section id="v-board"></section>
+    <section id="v-craft"></section>
+    <section id="v-book"></section>
+  </main>
+  <footer>
+    <button id="turn"></button>
+    <nav>
+      <button data-tab="board">盤面</button><button data-tab="craft">合成</button><button data-tab="book">図鑑</button>
+    </nav>
+  </footer>
+</div>
+<dialog id="dlg"><div id="sheet"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="src/data.js"></script>
+<script src="src/engine.js"></script>
+<script src="art/manifest.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

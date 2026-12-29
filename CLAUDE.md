@@ -1,0 +1,29 @@
+# FROM STONE — 開発の約束
+
+2つを合成して生まれた発明を盤面に置き、石器時代から現代、そして星へ文明を進めるゲーム。
+スマホ縦画面が主。ビルドなし・ライブラリなしの素の HTML/CSS/JS。`python3 -m http.server` で開ける。
+
+## 担当（同時に開発するため、他の担当のファイルは変更しない）
+
+| 担当 | ファイル | 作業ブランチ |
+|---|---|---|
+| Claude（ゲーム性） | `index.html` `src/data.js` `src/engine.js` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
+| ChatGPT（グラフィック） | `art/**` `src/scene.js` `src/style.css` `docs/ART.md` の進み具合欄 | `chatgpt/art` |
+
+相手のファイルに変更が要るときは、直さずに `docs/REQUESTS.md` に1行足す。`main` へは直接入れず、Pull Request にする。
+
+## 境目の約束（変えるときは両者の合意が要る）
+
+- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ, seed}`。何度呼ばれてもよいこと。
+- `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
+- `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
+- 画面の id と class（`.tok .k .m .t .cell .empty #bench #inv #stats #goal #sheet .row .chip` など）は名前を変えない。
+- 発明の名前は保存データの鍵。変更・削除しない。追加はよい。
+- 保存の鍵 `fromstone.v1` を変えない。
+
+## 確認
+
+- `node tests/check.js`：合成の重複、全発明への到達、画像の有無
+- `node tests/bot.js 4`：自動プレイ。どの腕前でも詰まず、上手い人が約50手、下手な人が約80手が目安
+
+AI合成と端末間の保存は claude.ai の Artifact 上でだけ動く。GitHub Pages などでは自動で隠れ、手作りの発明だけで最後まで遊べる。

@@ -1,0 +1,143 @@
+/* 画面に依存しないゲームの計算。Node でもそのまま動く */
+(()=>{
+const E=globalThis.FS_ERAS, SC=[1,1.35,1.75,2.2,2.8,3.6,4.6,6,7.7,10];
+const N={},R={};
+const key=(a,b)=>a<b?a+'+'+b:b+'+'+a;
+const STAT={食:'food',資:'mat',知:'know',安:'stab',環:'env'};
+function fx(s){const o={};for(const m of s.matchAll(/([食資知安環])(-?\d+)/g))o[STAT[m[1]]]=+m[2];return o}
+for(const l of globalThis.FS_RAW.trim().split('\n')){
+  const [n,k,e,c,t,f,r,d]=l.split('|');
+  N[n]={n,k:[...k][0],era:+e,cat:c,tags:[...t],fx:fx(f),rec:r?r.split('/').map(x=>x.split('+')):[],d};
+}
+for(const n in N)for(const [a,b] of N[n].rec)R[key(a,b)]=n;
+
+/* AI が作ったノードの登録 */
+function addAI(x){ if(!N[x.n]) N[x.n]={...x,rec:[],ai:true}; }
+function addAIRecipe(a,b,n){ const k=key(a,b); if(!R[k]&&N[n]){R[k]=n;N[n].rec.push([a,b])} }
+
+const rnd=s=>{s.seed=(s.seed*1664525+1013904223)>>>0;return s.seed/4294967296};
+function fresh(seed,relic){
+  const s={v:1,seed:seed>>>0||1,era:0,turn:1,year:E[0].y,pop:10,food:22,mat:26,know:4,stab:62,env:92,ap:3,
+    own:[...globalThis.FS_BASE],board:Array(E[0].slots).fill(null),sealed:{},tried:{},hints:{},log:[],crisis:null,next:7,over:null,won:false,low:0,relic:null,eraTurn:1};
+  if(relic&&N[relic]){ if(!s.own.includes(relic))s.own.push(relic); s.relic=relic; }
+  note(s,'火を囲む小さな群れが、歩き始めた。','start');
+  return s;
+}
+function note(s,t,k){s.log.push({y:Math.round(s.year),t,k,e:s.era});if(s.log.length>400)s.log.splice(1,1)}
+
+const nb=(i,len)=>{const r=[];if(i%4)r.push(i-1);if(i%4<3&&i+1<len)r.push(i+1);if(i>=4)r.push(i-4);if(i+4<len)r.push(i+4);return r};
+function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))}
+function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k}
+function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
+function rates(s){
+  const t={food:8,mat:2+s.pop*.06,know:1+s.pop*.03,stab:0,env:0},tag={};
+  s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
+  const envT=Math.max(0,Math.min(100,96-s.era*4.5+t.env));
+  if(s.env<45)t.food*=.7+.3*s.env/45;
+  const stabT=Math.max(0,Math.min(100,54-s.era*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
+  return {food:t.food,eat:s.pop,mat:t.mat,know:t.know,stabT,envT,tag};
+}
+const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
+
+const CR={
+ 疫病:{tags:['医','水'],t:'せきと熱が、家から家へ広がり始めた。',hit:(s,r)=>{s.pop*=1-.26*r}},
+ 寒波:{tags:['火','動'],t:'夏が来ない。川が凍りはじめた。',hit:(s,r)=>{s.food*=1-.6*r;s.pop*=1-.12*r}},
+ 襲来:{tags:['兵'],t:'地平線に、見慣れない旗が並んだ。',hit:(s,r)=>{s.mat*=1-.5*r;s.pop*=1-.12*r;s.stab-=12*r}},
+ 干ばつ:{tags:['水','食'],t:'雨の季節に、一滴も降らない。',hit:(s,r)=>{s.food*=1-.75*r;s.pop*=1-.1*r}},
+ 反乱:{tags:['信','学'],t:'広場に集まる人の目が、険しくなっている。',hit:(s,r)=>{s.pop*=1-.1*r;s.stab-=10*r;if(r>.45){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}}},
+ 土砂崩れ:{tags:['信'],env:1,t:'木のない山肌に、ひびが走っている。',hit:(s,r)=>{s.pop*=1-.2*r;s.mat*=1-.3*r}}};
+function defence(s,name,q){
+  const c=CR[name],need=(1+s.era)*(2+s.era*.09);let p=0;for(const t of c.tags)p+=(q.tag[t]||0);
+  if(name==='反乱')p+=Math.max(0,s.stab-35)/30*need;
+  if(c.env)p=p*.5+Math.max(0,s.env-25)/35*need;
+  return {p,need,r:1-Math.min(1,p/need)};
+}
+function pickCrisis(s,q){
+  const o=[];for(const n in CR){if(n==='土砂崩れ'&&s.env>=55)continue;if(n==='反乱'&&s.stab>=52)continue;if(n==='襲来'&&s.era===0&&s.turn<12)continue;
+    o.push([n,1+1.5*defence(s,n,q).r])}
+  let x=rnd(s)*o.reduce((a,b)=>a+b[1],0);for(const [n,w] of o){x-=w;if(x<=0)return n}return o[0][0];
+}
+/* 史実の時代を追い越した年月は、その年代の細かい刻みで進む */
+const stepOf=s=>{let i=s.era;while(i<9&&E[i+1].y<=s.year)i++;return E[i].step};
+function endTurn(s){
+  const ev=[];if(s.over)return ev;
+  const q=rates(s);
+  s.mat+=q.mat;s.know+=q.know;
+  const net=q.food-s.pop;s.food+=net;
+  if(s.food<0){s.pop+=s.food*.35;s.food=0;s.low++;ev.push({k:'bad',t:'食料が尽き、人々が去っていく。'})}
+  else{s.low=0;if(net>0)s.pop+=net*.18}
+  s.food=Math.min(s.food,s.pop*5+20);s.mat=Math.min(s.mat,60*SC[s.era]+60);
+  s.stab+=(q.stabT-s.stab)*.3;s.env+=(q.envT-s.env)*.2;
+  if(s.crisis){
+    s.crisis.in--;
+    if(s.crisis.in<=0){
+      const n=s.crisis.n,d=defence(s,n,q),lost=d.r>.02?CR[n].hit(s,d.r):null;
+      if(d.r<=.02){s.stab+=5;s.know+=4*SC[s.era];ev.push({k:'good',t:`${n}を乗り越えた。備えが実を結んだ。`,c:n});note(s,`${n}を乗り越える。`,'good')}
+      else{ev.push({k:'bad',t:`${n}に襲われた。被害は${d.r>.66?'甚大':d.r>.33?'大きい':'小さい'}。`+(lost?`「${lost}」が失われた。`:''),c:n});note(s,`${n}に見舞われる。`+(lost?`${lost}が失われた。`:''),'bad')}
+      s.crisis=null;s.next=s.turn+3+Math.floor(rnd(s)*3);
+    }
+  }else if(s.turn>=s.next){const n=pickCrisis(s,q);s.crisis={n,in:3};ev.push({k:'warn',t:CR[n].t,c:n})}
+  s.stab=Math.max(0,Math.min(100,s.stab));s.env=Math.max(0,Math.min(100,s.env));
+  s.turn++;s.year+=stepOf(s);s.ap=3;
+  if(s.pop<4||s.stab<=2){s.over=s.pop<4?'人が絶え、火が消えた。':'争いの果てに、街は捨てられた。';note(s,s.over,'end')}
+  return ev;
+}
+function combine(s,a,b){
+  const k=key(a,b),n=R[k];s.tried[k]=1;
+  if(!n)return {r:'miss'};
+  if(s.own.includes(n))return {r:'known',n};
+  if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;return {r:'sealed',n,first:f}}
+  gain(s,n);return {r:'new',n};
+}
+function gain(s,n){s.own.push(n);delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
+function place(s,i,n){
+  if(s.over||i<0||i>=s.board.length||!s.own.includes(n)||s.board.some(c=>c&&c.n===n))return 'no';
+  const c=cost(s,n);if(s.ap<1)return 'ap';if(s.mat<c)return 'mat';
+  s.mat-=c;s.ap--;if(s.relic===n)s.relic=null;s.board[i]={n,t:s.turn,c};return 'ok';
+}
+function remove(s,i){const c=s.board[i];if(!c)return;if(c.t===s.turn){s.ap++;s.mat+=c.c;if(!c.c&&cost(s,c.n))s.relic=c.n}s.board[i]=null}
+function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
+function gate(s){
+  const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era===9,need=last?1:2;
+  const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:on(n)})),k=keys.filter(x=>x.on).length;
+  const L=[{t:last?'「星の船」を盤面に置く':'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
+    {t:'人口の規模',v:`${Math.floor(s.pop)}/${e.pop}`,ok:s.pop>=e.pop},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
+  if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
+  return {L,ok:L.every(x=>x.ok)};
+}
+function advance(s){
+  if(!gate(s).ok||s.over)return null;
+  if(s.era===9){if(!s.won){s.won=true;note(s,'星の船が、大地を離れた。','era')}return {win:true}}
+  s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
+  while(s.board.length<E[s.era].slots)s.board.push(null);
+  note(s,`${E[s.era].n}が始まる。`,'era');
+  const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
+  return {got,diff:E[s.era].y-s.year};
+}
+/* 今すぐ作れる未発見の合成。鍵につながるものを先に */
+function ways(s){
+  const own=new Set(s.own),out=[];
+  for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!N[n].ai){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
+  const want=new Set(),q=E[s.era].keys.filter(k=>!own.has(k));
+  while(q.length){const n=q.pop();if(want.has(n))continue;want.add(n);const rs=N[n].rec.map(r=>r.filter(x=>!own.has(x))).sort((a,b)=>a.length-b.length);if(rs[0])q.push(...rs[0])}
+  return out.sort((a,b)=>(want.has(b[0])-want.has(a[0]))||N[a[0]].era-N[b[0]].era).map(x=>({n:x[0],r:x[1],key:want.has(x[0])}));
+}
+function hint(s){
+  const w=ways(s);if(!w.length)return null;
+  const cur=w.find(x=>s.hints[x.n]&&s.hints[x.n]<3)||w[0],lv=(s.hints[cur.n]||0)+1,c=Math.round((2+2*lv)*SC[s.era]);
+  return {...cur,lv,c};
+}
+function buyHint(s){const h=hint(s);if(!h||s.know<h.c)return null;s.know-=h.c;s.hints[h.n]=h.lv;return h}
+function missText(s,a,b){
+  const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
+  const CN={自:'自然',技:'技術',生:'生業',社:'社会',文:'文化'},A=left(a),B=left(b);
+  if(A.some(x=>N[x].cat===N[b].cat&&x!==b))return `惜しい。「${a}」は、別の〈${CN[N[b].cat]}〉となら結びつく。`;
+  if(B.some(x=>N[x].cat===N[a].cat&&x!==a))return `惜しい。「${b}」は、別の〈${CN[N[a].cat]}〉となら結びつく。`;
+  if(A.length)return `「${a}」にはまだ可能性がある。相手は〈${CN[N[A[0]].cat]}〉かもしれない。`;
+  if(B.length)return `「${b}」にはまだ可能性がある。相手は〈${CN[N[B[0]].cat]}〉かもしれない。`;
+  return '今の手持ちでは、どちらからも新しい発明は生まれそうにない。';
+}
+const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,ways,hint,buyHint,missText,people,shares,stepOf,nb,addAI,addAIRecipe};
+})();
