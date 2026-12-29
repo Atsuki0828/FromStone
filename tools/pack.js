@@ -9,6 +9,6 @@ const rows=[];for(const k in FS_ART)for(const n in FS_ART[k]){const p=path.join(
 fs.writeFileSync(path.join(out,'art/pack.json'),'[\n'+rows.join(',\n')+'\n]');
 fs.writeFileSync(path.join(out,'art/manifest.js'),`/* tools/pack.js が作る。画像を1つのファイルから取り出す */
 globalThis.FS_ART={tokens:{},eras:{},works:{},govs:{},crises:{},scenes:{}};
-fetch('art/pack.json').then(r=>r.json()).then(l=>{for(const x of l){const s=atob(x.b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);(FS_ART[x.k]??={})[x.n]=URL.createObjectURL(new Blob([a],{type:x.t}))}globalThis.FSUI?.render()}).catch(()=>{});
+fetch('art/pack.json').then(r=>r.json()).then(l=>{for(const x of l){const s=atob(x.b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);(FS_ART[x.k]??={})[x.n]=URL.createObjectURL(new Blob([a],{type:x.t}))}globalThis.FSUI?.render();globalThis.FSUI?.fill?.()}).catch(()=>{});
 `);
 console.log(rows.length+'枚',(fs.statSync(path.join(out,'art/pack.json')).size/1e6).toFixed(1)+'MB');

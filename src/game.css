@@ -36,3 +36,6 @@ body[data-tab=world] #v-world{display:block}
 .steps{display:flex;gap:4px;margin-top:4px}.steps i{height:8px;flex:1;border-radius:4px;background:var(--stone2)}.steps i.on{background:var(--g)}
 .wide{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin-bottom:14px}.ic{width:56px;height:56px;object-fit:contain;flex:none}
 .tip{background:#ffd23e;color:var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}.tip p{flex:1}.tip button{background:var(--ink);color:#fff;border-radius:10px;font-size:14px;flex:none}
+img[hidden]{display:none!important}
+.few #find,.few #filt{display:none}
+#acts{display:flex;gap:9px;margin:8px 12px 4px}#acts #turn{flex:1.7;width:auto;margin:0}#acts #stay{flex:1;border-radius:12px;border:2px solid #ffffff80;font-weight:700;font-size:15px;color:#fff;padding:0 6px}#stay[hidden]{display:none}
