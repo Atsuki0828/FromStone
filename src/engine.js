@@ -1,6 +1,6 @@
 /* 画面に依存しないゲームの計算。Node でもそのまま動く */
 (()=>{
-const E=globalThis.FS_ERAS, SC=[1,1.35,1.75,2.2,2.8,3.6,4.6,6,7.7,10];
+const E=globalThis.FS_ERAS, SC=[1,1.35,1.75,2.2,2.8,3.6,4.6,6,7.7,10,13];
 const N={},R={};
 const key=(a,b)=>a<b?a+'+'+b:b+'+'+a;
 const STAT={食:'food',資:'mat',知:'know',安:'stab',環:'env'};
@@ -37,10 +37,10 @@ function rates(s){
   const t={food:8,mat:1+2.4*SC[s.era]+s.pop*.05,know:1+s.pop*.03,stab:0,env:0},tag={};
   s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
   const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
-  const envT=Math.max(0,Math.min(100,96-s.era*4.5+t.env));
+  const envT=Math.max(0,Math.min(100,96-Math.min(9,s.era)*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
   const st=stale(s);t.food*=1-.025*Math.min(8,st);t.stab-=1.3*st; /* 同じ時代に長く留まると、土地がやせ、人々が倦む */
-  const stabT=Math.max(0,Math.min(100,54-s.era*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
+  const stabT=Math.max(0,Math.min(100,54-Math.min(9,s.era)*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
   return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
 const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
@@ -67,7 +67,7 @@ function pickCrisis(s,q){
   let x=rnd(s)*o.reduce((a,b)=>a+b[1],0);for(const [n,w] of o){x-=w;if(x<=0)return n}return o[0][0];
 }
 /* 史実の時代を追い越した年月は、その年代の細かい刻みで進む */
-const stepOf=s=>{let i=s.era;while(i<9&&E[i+1].y<=s.year)i++;return E[i].step};
+const stepOf=s=>{let i=s.era;while(i<E.length-1&&E[i+1].y<=s.year)i++;return E[i].step};
 function endTurn(s){
   const ev=[];if(s.over)return ev;
   const q=rates(s);
@@ -112,21 +112,27 @@ const thinkCost=s=>Math.round(14*SC[s.era]*2**(s.think||0));
 function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)return false;s.know-=c;s.think=(s.think||0)+1;s.ap++;return true}
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 function gate(s){
-  const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era===9,need=last?1:2;
+  const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era>=9,need=last?1:2;
   const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:on(n)})),k=keys.filter(x=>x.on).length;
-  const L=[{t:last?'「星の船」を盤面に置く':'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
+  const L=[{t:last?`「${e.keys[0]}」を盤面に置く`:'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
     {t:'人口の規模',v:`${Math.floor(s.pop)}/${e.pop}`,ok:s.pop>=e.pop},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
   if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
   return {L,ok:L.every(x=>x.ok)};
 }
 function advance(s){
   if(!gate(s).ok||s.over)return null;
+  if(s.era===10){if(!s.won2){s.won2=true;note(s,'新しい大地に、最初の足あとがつく。','era')}return {win:true}}
   if(s.era===9){if(!s.won){s.won=true;s.winYear=s.year;s.winTurn=s.turn;s.winEnv=s.env;note(s,'星の船が、大地を離れた。','era')}return {win:true}}
   s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
   while(s.board.length<E[s.era].slots)s.board.push(null);
   note(s,`${E[s.era].n}が始まる。`,'era');
   const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
   return {got,diff:E[s.era].y-s.year};
+}
+/* 星の船を打ち上げた後、星間時代へ */
+function beyond(s){
+  if(!s.won||s.era!==9)return null;s.era=10;s.eraTurn=s.turn;s.year=Math.max(s.year+30,E[10].y);s.stab=Math.min(100,s.stab+15);s.ap=3;while(s.board.length<E[10].slots)s.board.push(null);
+  note(s,'星間時代が始まる。','era');const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=10);got.forEach(n=>gain(s,n));return got;
 }
 /* 今すぐ作れる未発見の合成。鍵につながるものを先に */
 function ways(s){
@@ -173,5 +179,5 @@ function swapIdea(s){
   const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,ways,hint,buyHint,missText,recommend,swapIdea,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();
