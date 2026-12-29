@@ -20,7 +20,7 @@ function unpack(d){
 function fix(){if(s){s.seed0??=1;s.own=s.own.filter(n=>N[n]);s.board=s.board.map(c=>c&&N[c.n]?c:null);F.X.migrate(s)}return !!s;
 }
 /* 音 */
-let ac;function tone(fr,d=.16,t=0,type='triangle',v=.12){if(!meta.sound)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}}
+let ac;function tone(fr,d=.16,t=0,type='triangle',v=.12){if(!meta.sound)return;try{ac??=new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}}
 const snd={tap:()=>tone(240,.07),miss:()=>tone(130,.14,0,'sine'),found:()=>[392,523,659].forEach((f,i)=>tone(f,.3,i*.09)),put:()=>{tone(170,.12);tone(95,.16,.02,'sine',.2)},era:()=>[262,330,392,523,659].forEach((f,i)=>tone(f,.55,i*.13)),bad:()=>[196,165].forEach((f,i)=>tone(f,.35,i*.17,'sawtooth',.05))};
 
 /* 表示の部品 */
