@@ -55,7 +55,7 @@ function render(){
   $('#stats').innerHTML=S.map(([a,b,c,l])=>`<div class="${l?'low':''}"><span>${a}</span><b>${b}</b><i>${c}</i></div>`).join('');
   goal(q,g);board(q,g);craft();world(q);book();tip();
   const t=$('#turn');const up=g.ok&&!(s.era===9&&s.won)&&!s.won2;t.className=up?'adv':'';t.textContent=up?(s.era===10?'新しい大地に降り立つ':s.era===9?'星の船を打ち上げる':`${E[s.era+1].n}へ進む`):`時を進める（残り行動 ${s.ap}）`;
-  $('#stay').hidden=!up;$('#stay').textContent=`もう1手（行動 ${s.ap}）`;
+  $('#stay').hidden=!up;$('#stay').textContent='もう1手';
   document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab)});
   const nn=fresh.size;$('nav [data-tab=board]').innerHTML='盤面'+(nn?`<span class="n">${nn}</span>`:'');
 }
@@ -157,6 +157,7 @@ async function fuse(a,b){
 }
 function done(){render();sel=[]}
 function found(n,a,b,ai){
+  if(!meta.tips.includes('craft'))meta.tips.push('craft');
   fresh.add(n);meta.seen[n]=1;res=n;sel=[a,b];msg=N[n].d;msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.found();render();sel=[];save();
 }
 async function askAI(a,b){
