@@ -7,7 +7,7 @@
 
 | 担当 | ファイル | 作業ブランチ |
 |---|---|---|
-| Claude（ゲーム性） | `index.html` `src/data.js` `src/engine.js` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
+| Claude（ゲーム性） | `index.html` `src/data.js` `src/engine.js` `src/world.js` `src/game.css` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
 | ChatGPT（グラフィック） | `art/**` `src/scene.js` `src/style.css` `docs/ART.md` の進み具合欄 | `chatgpt/art` |
 
 相手のファイルに変更が要るときは、直さずに `docs/REQUESTS.md` に1行足す。`main` へは直接入れず、Pull Request にする。
@@ -18,6 +18,7 @@
 - `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
 - `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
 - 画面の id と class（`.tok .k .m .t .cell .empty #bench #inv #stats #goal #sheet .row .chip` など）は名前を変えない。
+- `src/game.css` は新しい部品の配置だけを持つ。`style.css` の後に読み込まれるので、見た目を変えたいときは詳細度を上げて `style.css` 側で上書きする。対象は `.card .meter .flag .pick .sec`。
 - 発明の名前は保存データの鍵。変更・削除しない。追加はよい。
 - 保存の鍵 `fromstone.v1` を変えない。
 

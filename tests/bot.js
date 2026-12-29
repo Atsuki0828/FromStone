@@ -1,10 +1,10 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
-require('../src/data.js');require('../src/engine.js');
+require('../src/data.js');require('../src/engine.js');require('../src/world.js');
 const RUNS=+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人
 function run(seed,perTurn,smart,noise,maxT=220){
-  const s=F.fresh(seed);const eraT=[];let cr={hit:0,ok:0},r2=seed*7+1;const rr=()=>(r2=(r2*48271)%2147483647)/2147483647;
+  const s=F.fresh(seed);const eraT=[];let evc=0,gc=0,dc=0;let cr={hit:0,ok:0},r2=seed*7+1;const rr=()=>(r2=(r2*48271)%2147483647)/2147483647;
   while(!s.over&&!s.won&&s.turn<maxT){
     let w=F.ways(s),c=0;while(w.length&&c<perTurn){const pick=smart?w[0]:w[Math.floor(rr()*w.length)];F.combine(s,...pick.r);c++;w=F.ways(s)}
     for(let a=0;a<3&&s.ap>0;a++){
@@ -14,10 +14,13 @@ function run(seed,perTurn,smart,noise,maxT=220){
       for(const n of cand)for(let i=0;i<s.board.length;i++){if(s.board[i]&&!smart&&rr()<.5)continue;const o=s.board[i];s.board[i]={n,t:s.turn,c:0};const v=score(s)-base-(rr()*(noise));s.board[i]=o;if(!best||v>best.v)best={v,n,i}}
       if(best&&best.v>(noise>20?-8:.8)){if(s.board[best.i])s.board[best.i]=null;F.place(s,best.i,best.n)}else break;
     }
+    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);if(!c.length)throw Error('選べない出来事 '+s.event);F.choose(s,c[Math.floor(rr()*c.length)][1]);evc++}
+    const gs=F.govs(s);if(rr()<.25&&s.stab>45){const g=gs[gs.length-1-Math.floor(rr()*Math.min(3,gs.length))];if(F.setGov(s,g))gc++}
+    for(const c of F.met(s)){const o=F.options(s,c).filter(x=>x.ok);if(o.length&&rr()<(noise>20?.25:.5)){const p=smart?o.find(x=>x.k==='ally')||o.find(x=>x.k==='pact')||o.find(x=>x.k==='learn')||(s.mat>40*F.SC[s.era]&&o.find(x=>x.k==='gift')):o[Math.floor(rr()*o.length)];if(p){F.deal(s,c,p.k);dc++}}}
     if(F.gate(s).ok){eraT.push(s.turn);const x=F.advance(s);if(x.win)break;continue}
     for(const e of F.endTurn(s)){if(e.k==='good')cr.ok++;if(e.k==='bad'&&e.c)cr.hit++}
   }
-  return {t:s.turn,era:s.era,won:s.won,over:s.over,eraT,cr,y:Math.round(s.year),pop:Math.round(s.pop),env:Math.round(s.env),stab:Math.round(s.stab)};
+  return {evc,gc,dc,civ:s.civs.map(c=>+c.era.toFixed(1)),t:s.turn,era:s.era,won:s.won,over:s.over,eraT,cr,y:Math.round(s.year),pop:Math.round(s.pop),env:Math.round(s.env),stab:Math.round(s.stab)};
 }
 function score(s){
   const q=F.rates(s),g=E[s.era],k=F.SC[s.era];let v=0;
@@ -33,6 +36,6 @@ for(const [nm,p,sm,nz] of [['上手',99,1,0],['普通',3,0,8],['配置が下手'
   const rs=[];for(let i=1;i<=RUNS;i++)rs.push(run(i*99,p,sm,nz));
   const w=rs.filter(r=>r.won);const avg=f=>(rs.reduce((a,r)=>a+f(r),0)/rs.length).toFixed(1);
   console.log(nm,'勝利',w.length,'/'+RUNS+' 滅亡',rs.filter(r=>r.over).length,'平均ターン',avg(r=>r.t),'到達時代',avg(r=>r.era),'危機 突破',avg(r=>r.cr.ok),'被害',avg(r=>r.cr.hit),'環境',avg(r=>r.env),'安定',avg(r=>r.stab),'年',avg(r=>r.y));
-  console.log('  時代突破ターン',JSON.stringify(rs[0].eraT));
+  console.log('  出来事',avg(r=>r.evc),'政変',avg(r=>r.gc),'外交',avg(r=>r.dc),'他文明の時代',JSON.stringify(rs[0].civ),'時代突破ターン',JSON.stringify(rs[0].eraT));
   const o=rs.filter(r=>r.over).slice(0,4);if(o.length)console.log('  滅亡例',JSON.stringify(o));
 }
