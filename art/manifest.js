@@ -370,5 +370,14 @@ globalThis.FS_ART={
     "福祉国家": "art/govs/12.webp",
     "技術者政府": "art/govs/13.webp",
     "地球連邦": "art/govs/14.webp"
+  },
+  "worlds": {
+    "大河のほとり": "art/worlds/01.webp",
+    "絶海の島々": "art/worlds/02.webp",
+    "鉄なき大地": "art/worlds/03.webp",
+    "獣なき大地": "art/worlds/04.webp",
+    "凍てつく大地": "art/worlds/05.webp",
+    "火の山の島": "art/worlds/06.webp",
+    "群雄の平原": "art/worlds/07.webp"
   }
 };
