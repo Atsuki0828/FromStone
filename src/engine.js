@@ -20,6 +20,7 @@ function fresh(seed,relic){
   const s={v:1,seed:seed>>>0||1,era:0,turn:1,year:E[0].y,pop:10,food:22,mat:26,know:4,stab:62,env:92,ap:3,
     own:[...globalThis.FS_BASE],board:Array(E[0].slots).fill(null),sealed:{},tried:{},hints:{},log:[],crisis:null,next:7,over:null,won:false,low:0,relic:null,eraTurn:1};
   if(relic&&N[relic]){ if(!s.own.includes(relic))s.own.push(relic); s.relic=relic; }
+  globalThis.FS?.X?.init(s);
   note(s,'火を囲む小さな群れが、歩き始めた。','start');
   return s;
 }
@@ -28,11 +29,12 @@ function note(s,t,k){s.log.push({y:Math.round(s.year),t,k,e:s.era});if(s.log.len
 const nb=(i,len)=>{const r=[];if(i%4)r.push(i-1);if(i%4<3&&i+1<len)r.push(i+1);if(i>=4)r.push(i-4);if(i+4<len)r.push(i+4);return r};
 function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))}
 function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
-function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 function rates(s){
   const t={food:8,mat:2+s.pop*.06,know:1+s.pop*.03,stab:0,env:0},tag={};
   s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
+  const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
   const envT=Math.max(0,Math.min(100,96-s.era*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
   const stabT=Math.max(0,Math.min(100,54-s.era*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
@@ -48,7 +50,8 @@ const CR={
  反乱:{tags:['信','学'],t:'広場に集まる人の目が、険しくなっている。',hit:(s,r)=>{s.pop*=1-.1*r;s.stab-=10*r;if(r>.45){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}}},
  土砂崩れ:{tags:['信'],env:1,t:'木のない山肌に、ひびが走っている。',hit:(s,r)=>{s.pop*=1-.2*r;s.mat*=1-.3*r}}};
 function defence(s,name,q){
-  const c=CR[name],need=(1+s.era)*(2+s.era*.09);let p=0;for(const t of c.tags)p+=(q.tag[t]||0);
+  const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
+  if(name==='襲来'){const r=globalThis.FS.X?.raid(s);if(r){p+=need*r.help;need*=r.need}}
   if(name==='反乱')p+=Math.max(0,s.stab-35)/30*need;
   if(c.env)p=p*.5+Math.max(0,s.env-25)/35*need;
   return {p,need,r:1-Math.min(1,p/need)};
@@ -79,7 +82,7 @@ function endTurn(s){
     }
   }else if(s.turn>=s.next){const n=pickCrisis(s,q);s.crisis={n,in:3};ev.push({k:'warn',t:CR[n].t,c:n})}
   s.stab=Math.max(0,Math.min(100,s.stab));s.env=Math.max(0,Math.min(100,s.env));
-  s.turn++;s.year+=stepOf(s);s.ap=3;
+  s.turn++;s.year+=stepOf(s);s.ap=3;globalThis.FS.X?.turn(s,ev);
   if(s.pop<4||s.stab<=2){s.over=s.pop<4?'人が絶え、火が消えた。':'争いの果てに、街は捨てられた。';note(s,s.over,'end')}
   return ev;
 }

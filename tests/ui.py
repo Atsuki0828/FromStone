@@ -1,0 +1,59 @@
+"""画面の通しテスト。 python3 tests/ui.py [保存先]  （http://127.0.0.1:8123 で配信しておく）"""
+import asyncio,sys,random
+from playwright.async_api import async_playwright
+OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp'
+async def play(b,w,h,seed,turns):
+  c=await b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=w<800);pg=await c.new_page();errs=[]
+  pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('response',lambda r:errs.append(f'{r.status} {r.url}') if r.status>=400 and '127.0.0.1' in r.url else None)
+  await pg.goto('http://127.0.0.1:8123/');await pg.wait_for_timeout(300);R=random.Random(seed);shots=set()
+  async def clear():
+    for _ in range(12):
+      if not await pg.evaluate("document.querySelector('#dlg').open"):return
+      t=await pg.inner_text('#sheet h2')
+      if len(shots)<40 and t not in shots:
+        shots.add(t)
+      o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
+      if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
+      r=pg.locator('#sheet [data-relic]')
+      if await r.count(): await r.first.click();continue
+      k=pg.locator('#sheet [data-act=cont]')
+      if await k.count(): await k.click();continue
+      await pg.locator('#sheet [data-act=close]').last.click()
+    raise Exception('札が閉じない')
+  for t in range(turns):
+    # 合成：実際に駒を2回押す
+    for _ in range(3):
+      p=await pg.evaluate("(()=>{const w=FS.ways(FSUI.s);return w.length?w[0].r:null})()")
+      if not p:break
+      await pg.click('nav [data-tab=craft]')
+      for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
+    await pg.click('nav [data-tab=board]')
+    for _ in range(3):
+      i=await pg.evaluate("(()=>{const s=FSUI.s,k=FS.E[s.era].keys;let e=s.board.indexOf(null);if(e<0){let m=99;s.board.forEach((c,i)=>{if(!k.includes(c.n)&&FS.N[c.n].era<m){m=FS.N[c.n].era;e=i}})}return e})()")
+      c0=pg.locator(f'#v-board [data-i="{i}"]');filled='empty' not in (await c0.get_attribute('class'));await c0.click()
+      if filled: await pg.click(f'[data-act="swap:{i}"]')
+      row=pg.locator('#sheet .row:not(.no)')
+      if not await row.count(): await clear();break
+      await row.first.click();await clear()
+    if t%4==1:
+      await pg.click('nav [data-tab=world]');v=pg.locator('#v-world [data-act^="civ:"]')
+      if await v.count():
+        await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="deal:"]:not([disabled])')
+        if await d.count(): await d.nth(R.randrange(await d.count())).click()
+        await clear()
+      await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
+    if t%9==5: await pg.click('nav [data-tab=book]');await pg.locator('#v-book .tok').last.click();await clear()
+    await pg.click('#turn');await pg.wait_for_timeout(30);await clear()
+    sw=await pg.evaluate('document.documentElement.scrollWidth')
+    if sw>w: errs.append(f'横にはみ出し {sw}>{w} {t}手目')
+    if errs:break
+    if t==turns//2: await pg.reload();await pg.wait_for_timeout(200);await clear()
+  await pg.screenshot(path=f'{OUT}/play{w}.png')
+  st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,s.won,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
+  print(w,'時代 手 発明 勝利 政体 文明 出来事 =',st,'札の種類',len(shots),'エラー',errs);await c.close();return errs
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();bad=[]
+    for w,h,s,t in [(390,780,1,45),(360,640,2,20),(1200,800,3,15)]: bad+=await play(b,w,h,s,t)
+    await b.close();sys.exit(1 if bad else 0)
+asyncio.run(main())
