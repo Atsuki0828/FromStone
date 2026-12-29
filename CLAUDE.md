@@ -29,4 +29,6 @@
 - `node tests/bot.js 0`：おすすめに従う人は全員到達（70〜90手）、無策の人は全員滅亡、が目安。`node tests/bot.js 2` で腕前別、`node tests/bot.js 2 worlds` で大地別
 - `python3 -m http.server 8123` の後 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
 
+公開用の組み立ては `node tools/pack.js 出力先`（画像を1つにまとめる）。
+
 AI合成と端末間の保存は claude.ai の Artifact 上でだけ動く。GitHub Pages などでは自動で隠れ、手作りの発明だけで最後まで遊べる。
