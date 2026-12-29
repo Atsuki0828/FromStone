@@ -320,7 +320,8 @@ globalThis.FS_ART={
     "6": "art/eras/6.webp",
     "7": "art/eras/7.webp",
     "8": "art/eras/8.webp",
-    "9": "art/eras/9.webp"
+    "9": "art/eras/9.webp",
+    "10": "art/eras/10.webp"
   },
   "crises": {
     "疫病": "art/crises/epidemic.webp",
@@ -332,7 +333,8 @@ globalThis.FS_ART={
   },
   "scenes": {
     "win": "art/scenes/win.webp",
-    "ruin": "art/scenes/ruin.webp"
+    "ruin": "art/scenes/ruin.webp",
+    "win2": "art/scenes/win2.webp"
   },
   "works": {
     "巨石の環": "art/works/01.webp",

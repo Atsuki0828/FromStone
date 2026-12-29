@@ -25,7 +25,8 @@ const HOUSES=[
  ()=>shadow(19)+box(1,-25,17,25,'#d8a477')+shape('M13-25H18V0H13Z','#ad7856')+shape('M0-25V-29H4V-33H15V-29H19V-25Z','#eddaae')+windowRow(18,-20,3,'#4d6469')+windowRow(18,-11,3,'#4d6469')+box(7,-5,4,5,'#79513e'),
  ()=>shadow(29)+box(0,-15,28,15,'#b15e49')+shape('M21-15H28V0H21Z','#88443b')+shape('M-1-15V-23L9-15V-23L18-15V-23L29-15Z','#6e4b41')+box(22,-36,5,19,'#8e4f3d')+line('M22-31H27','#d19875',.9)+windowRow(26,-11,4,'#f2c97f')+line('M2-4H20','#d08865'),
  ()=>shadow(20)+box(0,-37,20,37,'#d1b98c')+shape('M14-37H20V0H14Z','#a38b65')+box(4,-43,13,7,'#cead7b')+box(8,-49,5,6,'#a78f69')+[8,16,24,32].map(y=>windowRow(18,-y,3,'#617380')).join('')+box(7,-6,5,6,'#574c40'),
- ()=>shadow(20)+shape('M0 0V-49L5-54H16L20-49V0Z','#82b6cd')+shape('M14-54L20-49V0H14Z','#427e9a')+shape('M2-48L6-51H10V-2H2Z','#b4d8d9')+[8,16,24,32,40].map(y=>line(`M1-${y}H19`,'#d9edec',.9)).join('')+line('M11-54V-63','#e9e8d2',1.1)+box(7,-7,5,7,'#33576a')
+ ()=>shadow(20)+shape('M0 0V-49L5-54H16L20-49V0Z','#82b6cd')+shape('M14-54L20-49V0H14Z','#427e9a')+shape('M2-48L6-51H10V-2H2Z','#b4d8d9')+[8,16,24,32,40].map(y=>line(`M1-${y}H19`,'#d9edec',.9)).join('')+line('M11-54V-63','#e9e8d2',1.1)+box(7,-7,5,7,'#33576a'),
+ ()=>shadow(28)+shape('M0 0V-8Q14-30 28-8V0Z','#8cb4c9')+shape('M14-22Q25-17 28-8V0H20V-7Q19-16 14-22Z','#5e7a9f')+shape('M2-8Q7-19 13-20L12-8Z','#c1dfdf',.45)+line('M0-8H28M14-22V-8M7-18L8-8M21-18L20-8','#e4e6df',.65)+box(3,-6,6,6,'#536b89')+box(12,-6,5,6,'#e6cf9b')+box(21,-6,4,6,'#536b89')
 ];
 /* 目印：小さな建物や道具。建物より少し太い線を使う。 */
 const MARKS={
@@ -45,6 +46,16 @@ const MARKS={
  摩天楼:()=>HOUSES[8](),
  風力発電:()=>shadow(19)+box(8,-39,2.5,39,'#e5dbbb')+`<g transform="translate(9 -39)"><g class="spin">${[0,120,240].map(a=>shape('M-1 0L-2-18L2-23L3 0Z','#f3e9cf',.55).replace('<path ',`<path transform="rotate(${a})" `)).join('')}${c(0,0,2,'#88aeb7',stroke())}</g></g>`,
  ロケット:()=>shadow(20)+shape('M4-7V-31Q10-47 16-31V-7Z','#e9e2d5')+shape('M11-41Q16-35 16-31V-7H11Z','#b1b9b9')+shape('M4-18L-1-8V-4L4-7ZM16-18L21-8V-4L16-7Z','#b85b45')+c(10,-27,2.7,'#5d8fa8',stroke())+line('M7-5L10 0L13-5','#dcac58',1.4),
+ 月の街:()=>group(0,0,.82,HOUSES[10]())+group(21,0,.72,HOUSES[10]()),
+ 火星の家:()=>shadow(23)+shape('M0 0V-9Q8-21 18-14L23-6V0Z','#bb846d')+shape('M14-15L23-6V0H16Z','#895d63')+box(5,-8,6,8,'#e6cda1')+box(14,-9,4,4,'#8ebacc')+line('M18-15V-22L23-24','#ddc5ad',1),
+ 軌道工場:()=>group(0,-24,1,box(0,-12,28,20,'#bdc6c6')+box(-8,-9,8,14,'#698ea8')+box(28,-9,8,14,'#698ea8')+line('M-8-2H0M28-2H36M7-12V8M18-12V8','#e2e6da',.75)+c(14,-2,5,'#6f90ad',stroke())),
+ 人工重力:()=>group(0,-15,.9,ell(15,-8,15,8,'#c0c5bf',stroke())+ell(15,-8,10,5,'#666c91',stroke())+box(12,-22,6,17,'#b9c7c4')+line('M0-8H30M15-1V5','#ddd7b0',.7)),
+ 海に浮かぶ街:()=>shadow(28)+shape('M-1 2H29L23 7H5Z','#5d91a8')+group(4,0,.73,HOUSES[10]()),
+ 光の帆:()=>group(0,-34,1,shape('M12-10L30 0L12 12L-4 0Z','#e6d7c2')+line('M-4 0H30M12-10V12','#8b8eb1',.9)+box(9,-3,8,6,'#86b3c5')),
+ 世代の船:()=>group(0,-44,1,shape('M0 0Q13-13 43-9L48 4Q16 14 0 0Z','#b9cfd0')+[11,22,33].map(x=>ell(x,1,3,8,'#81a5b7',stroke())).join('')+line('M3 0L45 0','#ede4bb',1)),
+ 火星の森:()=>group(0,0,.86,HOUSES[10]())+[7,11,15].map((x,i)=>shape('M'+x+'-6L'+(x+2)+'-13L'+(x+4)+'-6Z','#789e73',.35)).join(''),
+ 宇宙昇降機:()=>shadow(23)+box(5,-6,12,6,'#9eabc4')+line('M11 0L13-72','#b7d2da',1.5)+ell(13,-56,10,3,'#a7bdce',stroke())+box(11,-43,5,10,'#ead0a2'),
+ 新しい大地:()=>shadow(22)+shape('M1 0L5-8L11-11L20-4L22 0Z','#a49cb6')+shape('M6-8L11-11L16-6L10-3Z','#c8bdd3')+c(10,-15,3,'#d2ccda',stroke('#6d638e',.55)),
  星の船:()=>group(0,-45,1,shape('M0 0Q23-19 48-2Q25 12 0 0Z','#dce4d7')+shape('M3 0Q25 12 48-2L30 5Z','#95afba')+shape('M13-5Q24-15 34-5Z','#69a1ba')+line('M-9 0L-2 0','#f0c864',2)),
 };
 /* 完成した大事業。既存のview.worksが未定義の旧版でも描画できる。 */
@@ -81,14 +92,24 @@ function crisis(type){
  return '';
 }
 function draw(el,v){
- const e=Math.max(0,Math.min(9,v.era|0)),E=FS_ERAS[e],img=globalThis.FS_ART?.eras?.[e],seed=Math.abs(v.seed|0);
+ const e=Math.max(0,Math.min(10,FS_ERAS.length-1,v.era|0)),E=FS_ERAS[e],img=globalThis.FS_ART?.eras?.[e],seed=Math.abs(v.seed|0);
  const env=Math.max(0,Math.min(100,Number(v.env)||0)),foul=Math.max(0,(55-env)/55);
- const gr=mix(['#a67d4f','#839457','#a5a06a','#8d8c71','#a08d66','#73916b','#729a67','#8b8064','#9c9863','#77a17b'][e],'#89765b',foul*.7);
+ const gr=mix(['#a67d4f','#839457','#a5a06a','#8d8c71','#a08d66','#73916b','#729a67','#8b8064','#9c9863','#77a17b','#8c809d'][e],'#89765b',foul*.7);
  let h=r(0,0,W,H,E.sky[0]);
  if(img)h+=`<image href="${img}" width="${W}" height="${H}" preserveAspectRatio="xMidYMax slice"/>`;
  else h+=c(318,34,17,E.sky[0])+p('M0 92Q40 56 78 74T150 60T235 78T312 56T400 80V150H0Z',mix(E.sky[1],gr,.35))+p('M0 102Q60 78 120 94T250 88T400 98V150H0Z',mix(E.sky[0],gr,.65))+p('M0 112H400V150H0Z',gr)+p('M0 122Q180 126 400 122V131Q180 135 0 131Z','#73a5a9');
+ // 高人口の近代以降は、遠景と中景にも建物。地面104〜116を維持し、影の濃さで奥行きを出す。
+ const pop=Math.max(1,Number(v.people)||1),city=e>=7?Math.max(0,Math.min(1,(Math.log10(pop)-3)/4)):0;
+ if(city>.12){
+  const backN=5+Math.floor(city*17),spacing=396/backN;
+  for(let i=0;i<backN;i++){const x=i*spacing+(seed%7)*.4,y=104+i%2;const s=.45+(i%4)*.08;
+    const k=e===10?10:Math.max(7,e-(i%4===2?1:0));h+=group(x,y,s,HOUSES[k](),'opacity=".66"');}
+  if(city>.55){const midN=5+Math.floor(city*9),sp=396/midN;for(let i=0;i<midN;i++){const x=5+i*sp,y=107+i%2;const s=.64+(i%3)*.07;
+    const k=e===10?10:Math.max(7,e-(i%3===1?1:0));h+=group(x,y,s,HOUSES[k](),'opacity=".83"');}}
+ }
  const tn=Math.round(env/11);
- for(let i=0;i<tn;i++){const x=(i*97+31+seed%23)%392,y=G-8+(i*13)%8,s=.52+(i%3)*.16;h+=tree(x,y,s,i+e);}
+ for(let i=0;i<tn;i++){const x=(i*97+31+seed%23)%392,y=G-8+(i*13)%8,s=.52+(i%3)*.16;
+   h+=e===10?group(x,y,.48,shape('M-1 0Q-2-13 7-14Q16-13 15 0Z','#a9c5c8',.55)+shape('M1-1L4-7L7-1L10-9L13-1Z','#78986b',.4)):tree(x,y,s,i+e);}
  // 人口に応じた集落、ランドマーク、住民は前後関係を揃える。
  const mark=(Array.isArray(v.placed)?v.placed:[]).filter(x=>Object.prototype.hasOwnProperty.call(MARKS,x)).slice(-6);
  const mp=[83,136,250,328,188,286], used=[];
@@ -106,7 +127,7 @@ function draw(el,v){
    const y=m==='帆船'?122:G-2+(i%2)*2;const ms=m==='水道橋'?.73:(works.length>=10?.78:1);
    actors.push([y,group(x,y,ms,MARKS[m]())]);if(m!=='帆船')used.push(x);}
  const positions=[150,176,124,204,98,232,262,290,318,346,372,164,218,276,332,69];
- const n=Math.min(13,Math.max(2,2+Math.floor(Math.log10(Math.max(30,Number(v.people)||30)/30)*2.6)+Math.floor(e*.55)));
+ const n=Math.min(16,Math.max(2,2+Math.floor(Math.log10(Math.max(30,Number(v.people)||30)/30)*2.6)+Math.floor(e*.55)+Math.floor(city*4)));
  let count=0;for(let i=0;i<positions.length&&count<n;i++){const x=positions[(i+seed%3)%positions.length];if(used.some(u=>Math.abs(x-u)<21)||workCenters.some(u=>Math.abs(x-u)<(works.length>7?13:18)))continue;const y=G+(i%3)*2-3,k=Math.max(0,e-(i%4===3?2:i%3===2?1:0)),s=.72+(i%3)*.13;actors.push([y,group(x,y,s,HOUSES[k]())]);count++;}
  if(e<3)actors.push([G+4,group(44,G+3,1.02,HOUSES[0]())]);
  else if(e<7)actors.push([G+4,group(44,G+3,1.04,[0,5,11,16].map(i=>ell(i,0,2.6,1.8,'#d7c7a8',stroke('#816d57',.5))).join(''))]);
@@ -120,5 +141,5 @@ function draw(el,v){
  const cls=old!==undefined&&old!==e?' class="fs-era-rise"':'';
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${E.n}の風景"${cls}>${h}</svg>`;
 }
-globalThis.FSScene={draw};
+globalThis.FSScene={draw,max:10};
 })();
