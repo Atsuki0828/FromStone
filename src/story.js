@@ -5,6 +5,7 @@ const F=globalThis.FS,{N,E}=F;
 F.TIPS=[
 ['craft','craft',s=>1,'「木」を押し、続けて「火」を押すと合成できます。相性のないときは、外れた理由が次の手がかりになります。'],
 ['tried','craft',s=>Object.keys(s.tried).length>8,'外れても1つ目は選んだまま。相手だけ続けて試せます。試した相手は薄くなります。「可能性あり」で絞ると、まだ新しい発明を生む駒だけが並びます。'],
+['early','craft',s=>Object.keys(s.sealed).length>0,'先の時代の発明が、予言として見えました。同じ印の発明を盤面に並べ、知識と人口をそろえると、時代を先取りできます。'],
 ['place','board',s=>1,'「置く」を押して発明を選びます。1手に3つまで。まずは食料の出るものを1つ置きましょう。'],
 ['link','board',s=>s.board.filter(Boolean).length>=3,'駒を押して「場所を移す」と、行動なしで並べ替えられます。同じ印を隣どうしに、合う土地の上に置くのがこつです。'],
 ['key','board',s=>s.turn>=4,'次の時代へは「鍵の発明」2つ、人口、知識の蓄えが要ります。盤面の下の条件か、画面中ほどの「ひらめき」を見てください。'],
@@ -23,6 +24,7 @@ F.epilogue=s=>{
   const g=(s.govSeen||[]).filter(x=>x!=='寄り合い'),w=s.works||[],al=(s.civs||[]).filter(c=>c.ally).map(c=>c.n),foe=(s.civs||[]).filter(c=>c.met&&c.rel<-30).map(c=>c.n);
   P.push((first?`はじまりは「${first}」だった。`:'')+(g.length?`人々は${g.length>2?g.slice(0,2).join('、')+'など'+g.length+'つの政治':g.join('と')}を経験し、最後に「${s.gov}」を選んだ。`:'王も議会も持たず、最後まで寄り合いで決めた。'));
   if(w.length)P.push(`大地には、${w.slice(-3).map(x=>`「${x}」`).join('')}${w.length>3?`をはじめ${w.length}の大事業`:''}が残る。`+(w.length>=8?'旅人は、一生かけても全部は見られないと言う。':''));
+  if(s.earlyN)P.push(`時代に先んじた発明は${s.earlyN}つ。${s.earlyY>=1000?'千年早い夢を、笑わずに聞く人々がいた。':'少し早すぎた夢を、笑わずに聞く人々がいた。'}`);
   const bad=n('bad'),good=n('good');
   if(bad+good)P.push(bad>good?`平らな道ではなかった。${bad}度の災いに打たれ、そのたびに立て直した。`:bad?`${good}度の災いを備えで退け、${bad}度は涙をのんだ。`:`${good}度の災いを、すべて備えで退けた。臆病と笑われた備えが、皆を守った。`);
   if(al.length)P.push(`${al.join('、')}とは、固い友情で結ばれた。船には、彼らの種も積まれている。`);else if(foe.length)P.push(`${foe.join('、')}とは、ついに分かり合えなかった。それは、残された宿題だ。`);

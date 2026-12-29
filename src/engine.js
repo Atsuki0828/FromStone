@@ -43,7 +43,7 @@ function rates(s){
   const stabT=Math.max(0,Math.min(100,54-Math.min(9,s.era)*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
   return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
-const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
+const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22)*(s.early?.[n]&&N[n].era>s.era?1.5:1));
 
 function ruin(s){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}
 const CR={
@@ -131,13 +131,13 @@ function advance(s){
   s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
   while(s.board.length<E[s.era].slots)s.board.push(null);
   note(s,`${E[s.era].n}が始まる。`,'era');
-  const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
-  return {got,diff:E[s.era].y-s.year};
+  const caught=globalThis.FS.catchUp?.(s)||[],got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
+  return {caught,got,diff:E[s.era].y-s.year};
 }
 /* 星の船を打ち上げた後、星間時代へ */
 function beyond(s){
   if(!s.won||s.era!==9)return null;s.era=10;s.eraTurn=s.turn;s.year=Math.max(s.year+30,E[10].y);s.stab=Math.min(100,s.stab+15);s.ap=3;while(s.board.length<E[10].slots)s.board.push(null);
-  note(s,'星間時代が始まる。','era');const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=10);got.forEach(n=>gain(s,n));return got;
+  note(s,'星間時代が始まる。','era');globalThis.FS.catchUp?.(s);const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=10);got.forEach(n=>gain(s,n));return got;
 }
 /* 今すぐ作れる未発見の合成。鍵につながるものを先に */
 function ways(s){

@@ -63,7 +63,7 @@ function deal(s,c,k){
   if(k==='gift'){s.mat-=price(s,c,14);c.rel+=c.t==='遊牧の民'?22:15;r=`${c.n}は贈り物を喜んだ。`}
   if(k==='food'){s.mat-=price(s,c,12);s.food+=16*m;c.rel+=3;r='穀物を積んだ荷が届いた。'}
   if(k==='know'){s.mat-=price(s,c,12);s.know+=10*m;c.rel+=3;r='異国の知恵が、語り継がれていく。'}
-  if(k==='learn'){s.mat-=price(s,c,26);c.rel+=2;const n=o.n;if(N[n].era>s.era){s.sealed[n]=1;r=`見たこともない技だ。${E[N[n].era].n}に花開く予言として封じた。`}else{F.gain(s,n);r=`${c.n}から「${n}」を学んだ。`}F.note(s,`${c.n}から技を学ぶ。`,'dip')}
+  if(k==='learn'){s.mat-=price(s,c,26);c.rel+=2;const n=o.n;if(N[n].era>s.era){s.sealed[n]=1;r=`見たこともない技だ。${E[N[n].era].n}に花開く予言として封じた。基盤が整えば、先取りもできる。`}else{F.gain(s,n);r=`${c.n}から「${n}」を学んだ。`}F.note(s,`${c.n}から技を学ぶ。`,'dip')}
   if(k==='pact'){c.pact=true;c.rel+=6;r=`${c.n}と交易協定を結んだ。`;F.note(s,r,'dip')}
   if(k==='ally'){c.ally=true;c.rel+=8;r=`${c.n}と同盟を結んだ。`;F.note(s,r,'dip')}
   if(k==='demand'){s.mat+=22*m;c.rel-=38;c.pact=false;for(const d of met(s))if(d!==c)d.rel-=8;r=`${c.n}は黙って差し出した。目だけが笑っていない。`;F.note(s,`${c.n}に貢ぎ物を出させる。`,'dip')}
