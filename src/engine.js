@@ -32,23 +32,26 @@ function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))
 function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
 function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
+const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
   const t={food:8,mat:1+2.4*SC[s.era]+s.pop*.05,know:1+s.pop*.03,stab:0,env:0},tag={};
   s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
   const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
   const envT=Math.max(0,Math.min(100,96-s.era*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
+  const st=stale(s);t.food*=1-.025*Math.min(8,st);t.stab-=1.3*st; /* 同じ時代に長く留まると、土地がやせ、人々が倦む */
   const stabT=Math.max(0,Math.min(100,54-s.era*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
   return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
 const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
 
+function ruin(s){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}
 const CR={
- 疫病:{tags:['医','水'],t:'せきと熱が、家から家へ広がり始めた。',hit:(s,r)=>{s.pop*=1-.26*r}},
+ 疫病:{tags:['医','水'],t:'せきと熱が、家から家へ広がり始めた。',hit:(s,r)=>{s.pop*=1-.3*r}},
  寒波:{tags:['火','動'],t:'夏が来ない。川が凍りはじめた。',hit:(s,r)=>{s.food*=1-.6*r;s.pop*=1-.12*r}},
- 襲来:{tags:['兵'],t:'地平線に、見慣れない旗が並んだ。',hit:(s,r)=>{s.mat*=1-.5*r;s.pop*=1-.12*r;s.stab-=12*r}},
+ 襲来:{tags:['兵'],t:'地平線に、見慣れない旗が並んだ。',hit:(s,r)=>{s.mat*=1-.5*r;s.pop*=1-.14*r;s.stab-=14*r;if(r>.6)return ruin(s)}},
  干ばつ:{tags:['水','食'],t:'雨の季節に、一滴も降らない。',hit:(s,r)=>{s.food*=1-.75*r;s.pop*=1-.1*r}},
- 反乱:{tags:['信','学'],t:'広場に集まる人の目が、険しくなっている。',hit:(s,r)=>{s.pop*=1-.1*r;s.stab-=10*r;if(r>.45){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}}},
+ 反乱:{tags:['信','学'],t:'広場に集まる人の目が、険しくなっている。',hit:(s,r)=>{s.pop*=1-.1*r;s.stab-=10*r;if(r>.45)return ruin(s)}},
  土砂崩れ:{tags:['信'],env:1,t:'木のない山肌に、ひびが走っている。',hit:(s,r)=>{s.pop*=1-.2*r;s.mat*=1-.3*r}}};
 function defence(s,name,q){
   const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
@@ -68,12 +71,13 @@ const stepOf=s=>{let i=s.era;while(i<9&&E[i+1].y<=s.year)i++;return E[i].step};
 function endTurn(s){
   const ev=[];if(s.over)return ev;
   const q=rates(s);
-  s.mat+=q.mat;s.know+=q.know;
+  s.mat+=q.mat;s.know=Math.min(s.know+q.know,120*SC[s.era]+80);
   const net=q.food-q.eat;s.food+=net;
-  if(s.food<0){s.pop+=s.food*.35;s.food=0;s.low++;ev.push({k:'bad',t:'食料が尽き、人々が去っていく。'})}
+  if(s.food<0){s.pop+=s.food*.35;s.food=0;s.low++;s.stab-=3*Math.min(4,s.low);ev.push({k:'bad',t:s.low>1?'飢えが続き、人々の心が離れていく。':'食料が尽き、人々が去っていく。'})}
   else{s.low=0;if(net>0)s.pop+=net*.18}
   s.food=Math.min(s.food,s.pop*5+20);s.mat=Math.min(s.mat,60*SC[s.era]+60);
   s.stab+=(q.stabT-s.stab)*.3;s.env+=(q.envT-s.env)*.2;
+  if(stale(s)===1&&s.won===false)ev.push({k:'stale',t:'土地がやせ、人々が変化を求めている。次の時代を急ごう。'});
   if(s.crisis){
     s.crisis.in--;
     if(s.crisis.in<=0){
@@ -84,7 +88,7 @@ function endTurn(s){
     }
   }else if(s.turn>=s.next){const n=pickCrisis(s,q);s.crisis={n,in:3};ev.push({k:'warn',t:CR[n].t,c:n})}
   s.stab=Math.max(0,Math.min(100,s.stab));s.env=Math.max(0,Math.min(100,s.env));
-  s.turn++;s.year+=stepOf(s);s.ap=3;globalThis.FS.X?.turn(s,ev);
+  s.turn++;s.year+=stepOf(s);s.ap=3;s.think=0;globalThis.FS.X?.turn(s,ev);
   if(s.pop<4||s.stab<=2){s.over=s.pop<4?'人が絶え、火が消えた。':'争いの果てに、街は捨てられた。';note(s,s.over,'end')}
   return ev;
 }
@@ -103,6 +107,9 @@ function place(s,i,n){
   s.mat-=c;s.ap--;if(s.relic===n)s.relic=null;s.board[i]={n,t:s.turn,c};return 'ok';
 }
 function remove(s,i){const c=s.board[i];if(!c)return;if(c.t===s.turn){s.ap++;s.mat+=c.c;if(!c.c&&cost(s,c.n))s.relic=c.n}s.board[i]=null}
+/* 知恵を絞る：知識を使って、この手の行動を1つ増やす。同じ手の中では倍々に重くなる */
+const thinkCost=s=>Math.round(14*SC[s.era]*2**(s.think||0));
+function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)return false;s.know-=c;s.think=(s.think||0)+1;s.ap++;return true}
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 function gate(s){
   const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era===9,need=last?1:2;
@@ -144,6 +151,25 @@ function missText(s,a,b){
   if(B.length)return `「${b}」にはまだ可能性がある。相手は〈${CN[N[B[0]].cat]}〉かもしれない。`;
   return '今の手持ちでは、どちらからも新しい発明は生まれそうにない。';
 }
+/* 今の困りごとに照らした、発明 n を枠 i に置く価値 */
+function judge(s){
+  const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=E[s.era].pop*1.05-q.food;
+  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
+  const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length;
+  return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).filter(j=>s.board[j]&&shares(s.board[j].n,n)).length;
+    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*.6+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+}
+/* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
+function recommend(s,i,f){
+  const used=new Set(s.board.filter(Boolean).map(c=>c.n)),keys=E[s.era].keys,stat=['food','mat','know','stab','env'].includes(f),j=judge(s);
+  let l=s.own.filter(n=>!used.has(n)&&N[n]);if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:N[n].tags.includes(f));
+  const m=new Map(l.map(n=>[n,stat?nodeFx(n)[f]:j(n,i)]));return l.sort((a,b)=>m.get(b)-m.get(a));
+}
+/* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */
+function swapIdea(s){
+  if(s.board.includes(null))return null;const j=judge(s);let i=-1,v=1e9;s.board.forEach((c,x)=>{const y=j(c.n,x,true);if(y<v){v=y;i=x}});
+  const n=recommend(s,i,'').find(n=>cost(s,n)<=s.mat);return n&&j(n,i)>v+1.5?{i,n,out:s.board[i].n}:null;
+}
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,ways,hint,buyHint,missText,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,advance,ways,hint,buyHint,missText,recommend,swapIdea,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();

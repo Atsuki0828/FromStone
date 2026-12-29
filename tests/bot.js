@@ -1,6 +1,6 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
 require('../src/data.js');require('../src/data2.js');require('../src/engine.js');require('../src/world.js');require('../src/worlds.js');
-const RUNS=+process.argv[2]||4;
+const RUNS=process.argv[2]==='0'?0:+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人
 function run(seed,perTurn,smart,noise,opt={},maxT=260){
@@ -32,7 +32,7 @@ function score(s){
   if(s.crisis)v-=F.defence(s,s.crisis.n,q).r*18;
   return v;
 }
-if(process.argv[3]!=='worlds')for(const [nm,p,sm,nz] of [['上手',99,1,0],['普通',4,0,8],['配置が下手',3,0,22],['でたらめ',3,0,60]]){
+if(process.argv[3]!=='worlds'&&RUNS>0)for(const [nm,p,sm,nz] of [['上手',99,1,0],['普通',4,0,8],['配置が下手',3,0,22],['でたらめ',3,0,60]]){
   const rs=[];for(let i=1;i<=RUNS;i++)rs.push(run(i*99,p,sm,nz));
   const w=rs.filter(r=>r.won);const avg=f=>(rs.reduce((a,r)=>a+f(r),0)/rs.length).toFixed(1);
   console.log(nm,'勝利',w.length,'/'+RUNS+' 滅亡',rs.filter(r=>r.over).length,'平均ターン',avg(r=>r.t),'到達時代',avg(r=>r.era),'危機 突破',avg(r=>r.cr.ok),'被害',avg(r=>r.cr.hit),'環境',avg(r=>r.env),'安定',avg(r=>r.stab),'年',avg(r=>r.y));
@@ -41,3 +41,22 @@ if(process.argv[3]!=='worlds')for(const [nm,p,sm,nz] of [['上手',99,1,0],['普
 }
 
 if(process.argv[3]==='worlds')for(const world in F.WORLD)for(const diff of ['標準','過酷']){const rs=[1,2].map(i=>run(i*77,4,0,14,{world,diff}));console.log(world,diff,'勝利',rs.filter(r=>r.won).length+'/2','手数',rs.map(r=>r.t).join(','),'滅亡',rs.filter(r=>r.over).length,'被害',rs.map(r=>r.cr.hit).join(','))}
+
+/* 画面のおすすめに従うだけの人（置く枠は空きか、いちばん古い枠）と、何も考えない人 */
+function lazy(seed,opt,mode){
+  const s=F.fresh(seed,null,opt);let r2=seed*13+5;const rr=()=>(r2=(r2*48271)%2147483647)/2147483647;
+  while(!s.over&&!s.won&&s.turn<200){
+    for(let c=0;c<3;c++){const w=F.ways(s);if(!w.length)break;F.combine(s,...w[Math.floor(rr()*Math.min(w.length,8))].r)}
+    for(let a=0;a<3&&s.ap>0;a++){
+      let i=s.board.indexOf(null);
+      if(i<0){if(mode==='random')i=Math.floor(rr()*s.board.length);else{const w=F.swapIdea(s);if(!w)break;i=w.i}}
+      const o=s.board[i],l=mode==='random'?s.own.filter(n=>!s.board.some(c=>c&&c.n===n)).sort(()=>rr()-.5):F.recommend(s,i,'');
+      const n=l.find(n=>F.cost(s,n)<=s.mat);if(!n)break;if(o)s.board[i]=null;F.place(s,i,n)}
+    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    if(F.gate(s).ok){if(F.advance(s).win)break;continue}
+    F.endTurn(s);
+  }
+  return s;
+}
+if(process.argv[3]!=='worlds')for(const [nm,m] of [['おすすめ任せ','rec'],['何も考えない','random']])for(const diff in F.DIFF){if(process.argv[3]&&diff!==process.argv[3])continue;const rs=[];for(let i=1;i<=30;i++)rs.push(lazy(i*31,{diff},m));
+  const a=f=>(rs.reduce((x,r)=>x+f(r),0)/30).toFixed(1);console.log(nm,diff,'到達',rs.filter(r=>r.won).length,'滅亡',rs.filter(r=>r.over).length,'時間切れ',rs.filter(r=>!r.won&&!r.over).length,'平均手数',a(r=>r.turn),'平均時代',a(r=>r.era),'止まった所',JSON.stringify(rs.filter(r=>!r.won&&!r.over).slice(0,30).reduce((o,r)=>{const k=r.era+':'+F.gate(r).L.filter(l=>!l.ok).map(l=>l.t.slice(0,2)+l.v).join('/');o[k]=(o[k]||0)+1;return o},{})).slice(0,400),'滅亡理由',JSON.stringify(rs.filter(r=>r.over).reduce((o,r)=>(o[r.over.slice(0,6)]=(o[r.over.slice(0,6)]||0)+1,o),{})))}

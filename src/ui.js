@@ -47,7 +47,7 @@ function render(){
   const net=q.food-q.eat,S=[['人口',num(F.people(s.pop)),net>0?'増加中':s.food+net<=0?'減少へ':'横ばい',s.food+net<=0],['食料',num(s.food),sg(net),s.food+net<=0||s.food<-net*2],['資材',num(s.mat),sg(q.mat)],['知識',num(s.know),sg(q.know)],['安定',Math.round(s.stab),'→'+Math.round(q.stabT),s.stab<35||q.stabT<35],['環境',Math.round(s.env),'→'+Math.round(q.envT),s.env<40||q.envT<35]];
   $('#stats').innerHTML=S.map(([a,b,c,l])=>`<div class="${l?'low':''}"><span>${a}</span><b>${b}</b><i>${c}</i></div>`).join('');
   goal(q,g);board(q,g);craft();world(q);book();
-  const t=$('#turn');t.className=g.ok?'adv':'';t.textContent=g.ok?(s.era===9?'星の船を打ち上げる':`${E[s.era+1].n}へ進む`):`時を進める（残り行動 ${s.ap}）`;
+  const t=$('#turn');const up=g.ok&&!(s.era===9&&s.won);t.className=up?'adv':'';t.textContent=up?(s.era===9?'星の船を打ち上げる':`${E[s.era+1].n}へ進む`):`時を進める（残り行動 ${s.ap}）`;
   document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab)});
   const nn=fresh.size;$('nav [data-tab=board]').innerHTML='盤面'+(nn?`<span class="n">${nn}</span>`:'');
 }
@@ -61,18 +61,22 @@ function goal(q,g){
   else if(s.food+net*2<=0){t='食料が足りない。〈食〉の印を持つ発明を増やそう';a='盤面へ';w=true;goalAct=()=>go('board')}
   else if(q.stabT<35){t='人々の不満が高まっている。安定を上げる発明が必要だ';w=true;a='盤面へ';goalAct=()=>go('board')}
   else if(q.envT<35){t='自然が荒れている。環境を回復させる発明が必要だ';w=true;a='盤面へ';goalAct=()=>go('board')}
+  else if(F.stale(s)>0&&!g.ok&&!g.L[0].ok&&!g.L[0].keys.some(k=>k.own&&!k.on)){t='土地がやせ始めた。次の時代の鍵を急いで探そう';w=true;a='ひらめき';goalAct=()=>hintSheet()}
   else if(s.turn>3&&q.mat<F.cost(s,E[s.era].keys[0])*.8&&s.mat<F.cost(s,E[s.era].keys[0])*2){t='資材の収入が少ない。資材を生む発明を置こう';a='盤面へ';goalAct=()=>go('board')}
   else{const l=g.L.find(x=>!x.ok);
-    if(!l){t='新しい時代の条件がそろった';a='条件';goalAct=()=>reqSheet()}
+    if(s.won){const k=Object.values(N).filter(x=>!x.ai).length-s.own.filter(n=>!N[n].ai).length;t=k?`文明は続く。まだ見ぬ発明があと${k}`:'すべての発明を見つけた';a='ひらめき';goalAct=()=>hintSheet()}
+    else if(!l){t='新しい時代の条件がそろった';a='条件';goalAct=()=>reqSheet()}
     else if(l.keys){const m=l.keys.filter(k=>k.own&&!k.on);if(m.length){t=`鍵の発明「${m[0].n}」を盤面に置こう`;a='盤面へ';goalAct=()=>go('board')}else{t=`次の時代の鍵を探そう（${l.v}）`;a='ひらめき';goalAct=()=>hintSheet()}}
     else{t=`次の時代へ：${l.t}があと少し（${l.v}）`;a='条件';goalAct=()=>reqSheet()}}
   $('#goal').className=w?'warn':'';$('#goal').innerHTML=`<span>${esc(t)}</span><em>${a}</em>`;
 }
 function reqList(g){return `<ul>${g.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.t}${l.keys&&s.era<9?`<br>${l.keys.map(k=>k.on?`◎${k.n}`:k.own?`○${k.n}`:'？'+'？'.repeat(k.n.length-1)).join('　')}`:''}</span><b>${l.v}</b></li>`).join('')}</ul>`}
 function board(q,g){
-  const sc=$('#v-board').scrollTop;
+  const sc=$('#v-board').scrollTop,idea=s.ap>0?F.swapIdea(s):null;
   $('#v-board').innerHTML=(moving!=null?`<p class="lead"><b>移す先を選んでください。</b></p>`:placing?`<p class="lead"><b>「${esc(placing)}」を置く場所を選んでください。</b></p>`:`<p class="lead">同じ印の隣同士は線で結ばれ、1本につき効果が2割強まります。</p>`)
-   +`<div id="cells"><svg aria-hidden="true"></svg><div class="grid">${s.board.map((c,i)=>c?tok(c.n,{c:'cell '+(moving===i?'sel':''),a:`data-i="${i}"`,t:1}):`<button class="cell empty" data-i="${i}">置く</button>`).join('')}</div></div>`
+   +`<div id="cells"><svg aria-hidden="true"></svg><div class="grid">${s.board.map((c,i)=>c?tok(c.n,{c:'cell '+(moving===i?'sel':placing&&idea&&idea.i===i?'over':''),a:`data-i="${i}"`,t:1}):`<button class="cell empty" data-i="${i}">置く</button>`).join('')}</div></div>`
+   +(idea&&!placing&&moving==null?`<button class="card idea" data-act="idea"><h3>入れ替えの提案<small>資材${F.cost(s,idea.n)}</small></h3><p>「${esc(idea.out)}」を外して「${esc(idea.n)}」を置く</p></button>`:'')
+   +(s.ap<3&&(s.think||0)<3&&s.know>=F.thinkCost(s)?`<button class="card idea" data-act="think"><h3>知恵を絞る<small>知識${num(F.thinkCost(s))}</small></h3><p>この手の行動を1つ増やす</p></button>`:'')
    +`<div class="req"><h3>${s.era<9?E[s.era+1].n+'への条件':'星へ旅立つ条件'}</h3>${reqList(g)}</div>`;
   $('#v-board').scrollTop=sc;requestAnimationFrame(lines);
 }
@@ -173,10 +177,7 @@ let pf='',ps=0;
 function picker(i){
   placing=null;const used=new Set(s.board.filter(Boolean).map(c=>c.n)),keys=new Set(E[s.era].keys);
   const nbs=F.nb(i,s.board.length).filter(j=>s.board[j]).map(j=>s.board[j].n);
-  let l=s.own.filter(n=>!used.has(n)&&N[n]);if(pf)l=l.filter(n=>pf==='鍵'?keys.has(n):N[n].fx[pf]>0||N[n].tags.includes(pf));
-  const q0=F.rates(s),need=q0.food-q0.eat<3?2.4:1,unit=F.cost(s,E[s.era].keys[0]),poor=q0.mat<unit*1.3?2.2:1,sad=q0.stabT<45?2:1,rough=q0.envT<45?2:.7;
-  const v=n=>{const f=F.nodeFx(n),k=F.SC[s.era];return (f.food||0)/k*need+(f.mat||0)/k*poor+(f.know||0)/k*.6+(f.stab||0)*sad+(f.env||0)*rough+(keys.has(n)?50:0)+nbs.filter(b=>F.shares(b,n)).length*1.5};
-  const vv=n=>pf&&ST[pf]?F.nodeFx(n)[pf]:v(n);l.sort((a,b)=>vv(b)-vv(a));
+  let l=F.recommend(s,i,pf);
   const cr=s.crisis?F.CR[s.crisis.n].tags:[];
   sheet(`<h2>何を置く？</h2><p class="sub">行動 残り${s.ap}　資材 ${num(s.mat)}</p><div class="bar scroll">${[['','おすすめ'],['鍵','鍵'],...cr.map(t=>[t,TN[t]+'（危機対策）']),...Object.entries(ST)].map(([k,t])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${t}</button>`).join('')}</div>`
    +(l.slice(0,60).map(n=>{const c=F.cost(s,n),k=nbs.filter(b=>F.shares(b,n)).length;return `<button class="row ${c>s.mat||s.ap<1?'no':''}" data-put="${esc(n)}" style="--c:var(--c${N[n].cat})">${art(n)}<span><b>${esc(n)}${keys.has(n)?'　鍵':''}</b><small>${Object.entries(F.nodeFx(n)).map(([q,z])=>ST[q]+sg(z)).join(' ')}</small><small>印 ${tags(n)||'なし'}</small></span><span class="c">資材${c}${k?`<br>結び${k}`:''}</span></button>`}).join('')||'<p>当てはまる発明がありません。</p>')+acts([['close','やめる','alt']]));
@@ -251,7 +252,7 @@ function turn(){
 }
 
 /* 入力 */
-const A={close:shut,gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
+const A={close:shut,think(){if(F.think(s)){snd.found();save();render()}},idea(){const w=F.swapIdea(s);if(w)put(w.i,w.n)},gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
  civ:i=>civSheet(+i),deal(v){const [i,k]=v.split(':'),r=F.deal(s,s.civs[i],k);if(!r)return;if(r.learn&&s.own.includes(r.learn)){fresh.add(r.learn);meta.seen[r.learn]=1}k==='demand'?snd.bad():snd.found();save();render();civSheet(+i,r.r)},
  evt(i){const e=F.EV[s.event][0],r=F.choose(s,+i);if(!r)return;snd.put();save();render();sheet(`<h2>${e}</h2><p>${r.r}</p>`+acts([['close','時は流れる']]))},ach:achSheet,nw(n){nw.world=n;newSheet()},nd(n){nw.diff=n;newSheet()},begin(){const o={...nw};onClose=null;queue=[];shut();nw.relic=null;start(o.relic,{world:o.world,diff:o.diff})},
  copy(){navigator.clipboard?.writeText(copyText()).then(()=>toast('年表をコピーした'),()=>toast('コピーできませんでした'))},

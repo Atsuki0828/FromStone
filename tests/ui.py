@@ -31,7 +31,11 @@ async def play(b,w,h,seed,turns):
       for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
     await pg.click('nav [data-tab=board]')
     for _ in range(3):
-      i=await pg.evaluate("(()=>{const s=FSUI.s,k=FS.E[s.era].keys;let e=s.board.indexOf(null);if(e<0){let m=99;s.board.forEach((c,i)=>{if(!k.includes(c.n)&&FS.N[c.n].era<m){m=FS.N[c.n].era;e=i}})}return e})()")
+      i=await pg.evaluate("FSUI.s.board.indexOf(null)")
+      if i<0 or not await pg.evaluate("FSUI.s.ap"):
+        x=pg.locator('#v-board [data-act=idea]')
+        if not await x.count():break
+        await x.click();await clear();continue
       c0=pg.locator(f'#v-board [data-i="{i}"]');filled='empty' not in (await c0.get_attribute('class'));await c0.click()
       if filled: await pg.click(f'[data-act="swap:{i}"]')
       row=pg.locator('#sheet .row:not(.no)')
@@ -52,7 +56,7 @@ async def play(b,w,h,seed,turns):
     await pg.click('#turn');await pg.wait_for_timeout(30);await clear()
     sw=await pg.evaluate('document.documentElement.scrollWidth')
     if sw>w: errs.append(f'横にはみ出し {sw}>{w} {t}手目')
-    if errs:break
+    if errs or await pg.evaluate('FSUI.s.won'):break
     if t==turns//2: await pg.reload();await pg.wait_for_timeout(200);await clear()
   st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,s.won,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
   await pg.screenshot(path=f'{OUT}/play{w}.png');await pg.click('#menuBtn');await pg.click('[data-act=ask]');await pg.click('[data-act=new]');await pg.screenshot(path=f'{OUT}/new{w}.png');await clear()
@@ -61,6 +65,6 @@ async def play(b,w,h,seed,turns):
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();bad=[]
-    for w,h,s,t in [(390,780,1,45),(360,640,2,20),(1200,800,3,15)]: bad+=await play(b,w,h,s,t)
+    for w,h,s,t in [(390,780,1,int(sys.argv[2]) if len(sys.argv)>2 else 45),(360,640,2,20),(1200,800,3,15)]: bad+=await play(b,w,h,s,t)
     await b.close();sys.exit(1 if bad else 0)
 asyncio.run(main())
