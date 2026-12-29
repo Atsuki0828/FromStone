@@ -46,11 +46,13 @@ const acts=a=>`<div class="act">${a.map(([k,t,c='',d])=>`<button data-act="${k}"
 const big=(n,sub)=>`<div class="big">${tok(n,{c:'pop'})}<div><h2>${esc(n)}</h2><p class="sub">${sub}</p></div></div>`;
 
 /* 描画 */
+let sceneKey='';
 function render(){
   const e=E[s.era],q=F.rates(s),g=F.gate(s);
   document.body.dataset.tab=tab;document.body.style.setProperty('--g',e.g);document.body.style.setProperty('--g2',e.g2);
   $('#era').textContent=e.n;$('#year').textContent=`${yr(s.year)}　${s.turn}手目　${s.world}`;
-  FSScene.draw($('#scene'),{era:Math.min(FSScene.max||9,s.era),people:F.people(s.pop),env:s.env,stab:s.stab,placed:s.board.filter(Boolean).map(c=>c.n),crisis:s.crisis?.n||null,works:s.works||[],seed:s.seed0||1});
+  const view={era:Math.min(FSScene.max||9,s.era),people:F.people(s.pop),env:s.env,stab:s.stab,placed:s.board.filter(Boolean).map(c=>c.n),crisis:s.crisis?.n||null,works:s.works||[],seed:s.seed0||1},vk=JSON.stringify({...view,people:Math.round(Math.log10(view.people+1)*12),env:Math.round(view.env/3),stab:Math.round(view.stab/5)})+!!globalThis.FS_ART?.eras?.[view.era];
+  if(vk!==sceneKey){sceneKey=vk;FSScene.draw($('#scene'),view)}
   const net=q.food-q.eat,S=[['人口',num(F.people(s.pop)),net>0?'増加中':s.food+net<=0?'減少へ':'横ばい',s.food+net<=0],['食料',num(s.food),sg(net),s.food+net<=0||s.food<-net*2],['資材',num(s.mat),sg(q.mat)],['知識',num(s.know),sg(q.know)],['安定',Math.round(s.stab),'→'+Math.round(q.stabT),s.stab<35||q.stabT<35],['環境',Math.round(s.env),'→'+Math.round(q.envT),s.env<40||q.envT<35]];
   $('#stats').innerHTML=S.map(([a,b,c,l])=>`<div class="${l?'low':''}"><span>${a}</span><b>${b}</b><i>${c}</i></div>`).join('');
   goal(q,g);board(q,g);craft();world(q);book();tip();
@@ -98,14 +100,20 @@ new ResizeObserver(()=>lines()).observe($('main'));
 /* 手作りの合成がまだ残っているか */
 function openSet(){const own=new Set(s.own),o=new Map(),add=x=>o.set(x,(o.get(x)||0)+1);for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!F.X.locked(s,n))for(const [a,b] of N[n].rec)if(own.has(a)&&own.has(b)){add(a);if(b!==a)add(b);}return o}
 function listed(){let l=[...s.own];if(filter==='新')l=l.filter(n=>fresh.has(n));else if(filter==='残'){const o=openSet();l=l.filter(n=>o.has(n))}else if(filter)l=l.filter(n=>N[n].cat===filter);if(word)l=l.filter(n=>n.includes(word)||N[n].k===word||N[n].tags.includes(word));return l.reverse()}
-function gridHTML(){
-  const a=sel.length===1?sel[0]:null,op=openSet();
-  return listed().map(n=>tok(n,{c:(sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(a&&s.tried[F.key(a,n)]?'tried':op.has(n)||N[n].ai?'':'done')})).join('')||'<p style="grid-column:1/-1">見つかりません。</p>';
+/* 駒の一覧。駒の部品は使い回し、変わった所だけを直す（絵の読み直しで重くなるのを防ぐ） */
+const invEl=new Map();
+function drawInv(){
+  const box=$('#inv'),a=sel.length===1?sel[0]:null,op=openSet(),L=listed().map(n=>{
+    const pic=!!globalThis.FS_ART?.tokens?.[n];let e=invEl.get(n);
+    if(!e||e.pic!==pic){const d=document.createElement('div');d.innerHTML=tok(n);e=d.firstChild;e.pic=pic;invEl.set(n,e)}
+    const c='tok '+(sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(a&&s.tried[F.key(a,n)]?'tried':op.has(n)||N[n].ai?'':'done');if(e.className!==c)e.className=c;return e});
+  if(!L.length){box.innerHTML='<p style="grid-column:1/-1">見つかりません。</p>';return}
+  if(box.children.length!==L.length||L.some((e,i)=>box.children[i]!==e))box.replaceChildren(...L);
 }
 function craft(){
   if(!$('#bench')){
     $('#v-craft').innerHTML=`<div id="bench"><div class="slots" id="slots"></div><div id="msg"></div></div><input id="find" type="search" placeholder="名前や印でさがす" aria-label="名前や印でさがす" autocomplete="off"><div class="bar scroll" id="filt"></div><div class="grid" id="inv"></div>`;
-    $('#find').addEventListener('input',e=>{word=e.target.value.trim();$('#inv').innerHTML=gridHTML()});
+    $('#find').addEventListener('input',e=>{word=e.target.value.trim();drawInv()});
   }
   $('#v-craft').classList.toggle('few',s.own.length<13&&!word&&!filter);
   const sl=(n,i)=>n?tok(n,{a:`data-s="${i}"`}):`<button class="empty" data-s="${i}">${i===2?'？':'選ぶ'}</button>`;
@@ -113,7 +121,7 @@ function craft(){
   $('#slots').innerHTML=sl(sh[0],0)+'<span>＋</span>'+sl(sh[1],1)+'<span>＝</span>'+(res?tok(res,{c:'pop',a:'data-s="2"'}):sl(null,2));
   $('#msg').innerHTML=`<p>${esc(msg||'2つを順に選ぶか、長押しで持ち上げて重ねると合成できます。何度でも無料です。')}</p>${msgBtns.map(([k,t])=>`<button data-act="${k}">${t}</button>`).join('')}`;
   $('#filt').innerHTML=[['','すべて'],['残','可能性あり'],['新','新着'],...Object.entries(CN)].map(([k,t])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${t}</button>`).join('');
-  $('#inv').innerHTML=gridHTML();
+  drawInv();
 }
 let res=null;
 function book(){
@@ -309,7 +317,7 @@ document.addEventListener('click',e=>{
   if(d.act){const [k,...v]=d.act.split(':');A[k]?.(v.join(':'));return}
   if(b.id==='turn')return turn();if(b.id==='stay')return turn(true);if(b.id==='menuBtn')return menu();if(b.id==='goal')return goalAct?.();
   if(d.tab)return go(d.tab);
-  if(d.f!==undefined){filter=d.f;$('#inv').innerHTML=gridHTML();craft();return}
+  if(d.f!==undefined){filter=d.f;drawInv();craft();return}
   if(d.pf!==undefined){pf=d.pf;return picker(ps)}
   if(d.put){if(put(ps,d.put))shut();return}
   if(d.relic){onClose=null;queue=[];return newSheet(d.n)}
