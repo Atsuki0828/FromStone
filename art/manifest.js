@@ -379,5 +379,37 @@ globalThis.FS_ART={
     "凍てつく大地": "art/worlds/05.webp",
     "火の山の島": "art/worlds/06.webp",
     "群雄の平原": "art/worlds/07.webp"
+  },
+  "events": {
+    "荒野": "art/events/01.webp",
+    "畑": "art/events/02.webp",
+    "村": "art/events/03.webp",
+    "工房": "art/events/04.webp",
+    "宮廷": "art/events/05.webp",
+    "星空": "art/events/06.webp",
+    "書物": "art/events/07.webp",
+    "祭り": "art/events/08.webp",
+    "国境": "art/events/09.webp",
+    "港": "art/events/10.webp",
+    "市場": "art/events/11.webp",
+    "工場": "art/events/12.webp",
+    "線路": "art/events/13.webp",
+    "街": "art/events/14.webp",
+    "氷": "art/events/15.webp",
+    "宇宙": "art/events/16.webp"
+  },
+  "civs": {
+    "アシュカ": "art/civs/01.webp",
+    "ヴェルナ": "art/civs/02.webp",
+    "タオラン": "art/civs/03.webp",
+    "オルメク川の民": "art/civs/04.webp",
+    "ケムリス": "art/civs/05.webp",
+    "ノルダ": "art/civs/06.webp",
+    "サヴァル": "art/civs/07.webp",
+    "イリオナ": "art/civs/08.webp",
+    "ムワリ": "art/civs/09.webp",
+    "カジャール": "art/civs/10.webp",
+    "ハルシオ": "art/civs/11.webp",
+    "ユルガ": "art/civs/12.webp"
   }
 };

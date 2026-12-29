@@ -202,3 +202,23 @@ header #year{white-space:normal;overflow-wrap:anywhere}
 main section .tip{background:linear-gradient(145deg,#fff2b5,#edc775);color:#3c2a1e;border:1px solid #b58b46;box-shadow:0 2px 0 #54382055}
 main section .tip button{background:#4d3426;color:#fff4d9;border:1px solid #7e5c3c;box-shadow:0 2px 0 #2f1d13}
 @media(max-width:380px){main section .tip{padding:8px 10px;gap:7px}main section .tip button{padding-inline:9px}}
+/* v0.18: 二行の発明名も42pxの絵と同じ余白で読める。旗と出来事の札。 */
+.grid .tok,.slots .tok{justify-content:flex-start;gap:2px;padding-bottom:7px}
+.grid .tok img,.slots .tok img{flex:0 0 42px}
+.grid .tok .m,.slots .tok .m{box-sizing:content-box;min-height:2.34em;max-width:100%;display:grid;align-items:center;line-height:1.17;overflow-wrap:anywhere;word-break:normal;text-wrap:balance}
+.grid .tok .t{max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:1.17}
+#cells .tok.cell{padding-top:18px;min-height:112px}
+.slots .empty{min-height:92px}
+#v-world .nm{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+#v-world .fl{flex:0 0 34px;filter:drop-shadow(0 1px .5px #49302030)}
+#sheet h2,#sheet p,#sheet .act button{overflow-wrap:anywhere}
+#sheet .pick button>span:first-of-type{min-width:0}
+@media(max-width:380px){
+ #sheet{padding-inline:13px}
+ #sheet .big{gap:10px}
+ #sheet .big .tok{width:94px}
+ #sheet .big h2{font-size:23px}
+ #v-world .card{padding-inline:11px}
+ #v-world .card h3{gap:5px;align-items:center}
+ #v-world .nm{gap:5px}
+}
