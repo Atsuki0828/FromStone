@@ -18,8 +18,10 @@ async def play(b,w,h,seed,turns):
       if await z.count(): await pg.locator('#sheet [data-act^="nw:"]').nth(R.randrange(7)).click();await pg.locator('#sheet [data-act=begin]').click();continue
       r=pg.locator('#sheet [data-relic]')
       if await r.count(): await r.first.click();continue
+      k=pg.locator('#sheet [data-act=beyond]')
+      if await k.count(): await pg.screenshot(path=f'{OUT}/win1.png');await k.click();continue
       k=pg.locator('#sheet [data-act=cont]')
-      if await k.count(): await k.click();continue
+      if await k.count(): await pg.screenshot(path=f'{OUT}/win2.png');await k.click();continue
       await pg.locator('#sheet [data-act=close]').last.click()
     raise Exception('札が閉じない')
   for t in range(turns):
@@ -57,10 +59,10 @@ async def play(b,w,h,seed,turns):
     await pg.click('#turn');await pg.wait_for_timeout(30);await clear()
     sw=await pg.evaluate('document.documentElement.scrollWidth')
     if sw>w: errs.append(f'横にはみ出し {sw}>{w} {t}手目')
-    if errs or await pg.evaluate('FSUI.s.won'):break
+    if errs or await pg.evaluate('!!FSUI.s.won2'):break
     if t==turns//2: await pg.reload();await pg.wait_for_timeout(200);await clear()
-  st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,s.won,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
-  await pg.screenshot(path=f'{OUT}/play{w}.png');await pg.click('#menuBtn');await pg.click('[data-act=ask]');await pg.click('[data-act=new]');await pg.screenshot(path=f'{OUT}/new{w}.png');await clear()
+  st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,!!s.won+'/'+!!s.won2,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
+  await clear();await pg.screenshot(path=f'{OUT}/play{w}.png');await pg.click('#menuBtn');await pg.click('[data-act=ask]');await pg.click('[data-act=new]');await pg.screenshot(path=f'{OUT}/new{w}.png');await clear()
   assert await pg.evaluate('FSUI.s.turn')==1,'新しい周回が始まらない'
   print(w,'時代 手 発明 勝利 政体 文明 出来事 =',st,'札の種類',len(shots),'エラー',errs);await c.close();return errs
 async def main():
