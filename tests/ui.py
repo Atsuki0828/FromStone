@@ -28,9 +28,10 @@ async def play(b,w,h,seed,turns):
     while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
     # 合成：実際に駒を2回押す
     for _ in range(3):
-      p=await pg.evaluate("(()=>{const w=FS.ways(FSUI.s);return w.length?w[0].r:null})()")
+      p=await pg.evaluate("(()=>{const s=FSUI.s;if(FS.limited(s)){if(!FS.trials(s))return null;for(const a of FS.focus(s)){const c=FS.partners(s,a),l=c.l.filter(b=>!c.x.includes(b));return [a,Math.random()<.3?l[0]:l.find(b=>{const n=FS.R[FS.key(a,b)];return n&&!s.own.includes(n)})]}return null}const w=FS.ways(s);return w.length?w[0].r:null})()")
       if not p:break
       await pg.click('nav [data-tab=craft]')
+      if await pg.evaluate('FS.limited(FSUI.s)') and await pg.locator('#tri [data-act=clr]').count(): await pg.click('#tri [data-act=clr]')
       for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
     await pg.click('nav [data-tab=board]')
     for _ in range(3):

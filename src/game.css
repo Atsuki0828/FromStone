@@ -48,3 +48,15 @@ button.unk{width:100%;padding:0}
 .ah{position:absolute;right:5px;top:4px;background:var(--ink);color:#ffd23e;font-size:13px;font-weight:700;line-height:18px;width:19px;text-align:center;border-radius:5px}
 .unk small{display:block;font-size:13px;font-weight:700}.unk.pro{border-style:dashed;color:#fff;font-size:16px;font-weight:700;align-content:center}.unk.rdy{background:#ffd23e;color:var(--ink);border-color:#ffd23e}
 .ann li.early{font-weight:700}
+#tri{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin:9px 2px 0}#tri[hidden]{display:none}
+#tri i{width:15px;height:15px;border-radius:50%;border:2px solid #ffffffb0}#tri i.on{background:#ffd23e;border-color:#ffd23e}
+#inv.six{grid-template-columns:repeat(3,1fr)}#inv.six .tok.tried{pointer-events:none}
+#msg p{white-space:pre-line}
+#tri .r{margin-left:auto;display:flex;gap:7px}#tri button{background:#fff;color:var(--ink);border-radius:10px;font-weight:700;font-size:14px;min-height:36px;padding:0 11px}
+/* 青銅器時代からの合成台は低くし、6つの候補を一目で見渡せるようにする */
+.lim #bench{padding-top:9px;padding-bottom:9px}.lim #tri{min-height:36px;margin-top:6px}.lim #msg{margin-top:5px;min-height:0;padding:7px 11px;line-height:1.45}
+.lim #slots .tok,.lim #slots .empty{min-height:66px;height:66px;padding-top:3px;padding-bottom:3px}.lim #slots .tok img{width:32px;height:32px;flex-basis:32px}.lim #slots .tok .k{font-size:22px}.lim #slots .tok .m{min-height:0}
+@media(max-height:850px) and (max-width:899px){.lim[data-tab=craft] #scene{height:0!important;min-height:0!important;overflow:hidden;border:0}}
+@media(max-height:700px) and (max-width:899px){.lim[data-tab=craft] #goal{height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden}}
+/* 図鑑は見えている時代だけを描く */
+#v-book .grid{content-visibility:auto;contain-intrinsic-size:auto 700px}
