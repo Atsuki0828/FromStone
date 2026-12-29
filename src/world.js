@@ -24,7 +24,7 @@ const govs=s=>Object.keys(GOV).filter(g=>!GOV[g].need||own(s,GOV[g].need));
 const govCost=s=>s.gov==='寄り合い'?5:14;
 function setGov(s,g){
   if(g===s.gov||!govs(s).includes(g)||s.turn<(s.govAt||0))return false;
-  s.stab=Math.max(5,s.stab-govCost(s));s.gov=g;s.govAt=s.turn+5;F.note(s,`政治のかたちが「${g}」に変わる。`,'gov');return true;
+  s.stab=Math.max(5,s.stab-govCost(s));s.gov=g;s.govAt=s.turn+5;if(!(s.govSeen??=['寄り合い']).includes(g))s.govSeen.push(g);F.note(s,`政治のかたちが「${g}」に変わる。`,'gov');return true;
 }
 
 /* ---- 他文明 ---- */
