@@ -40,3 +40,5 @@ img[hidden]{display:none!important}
 .few #find,.few #filt{display:none}
 #acts{display:flex;gap:9px;margin:8px 12px 4px}#acts #turn{flex:1.7;width:auto;margin:0}#acts #stay{flex:1;border-radius:12px;border:2px solid #ffffff80;font-weight:700;font-size:15px;color:#fff;padding:0 6px}#stay[hidden]{display:none}
 .nm{display:flex;align-items:center;gap:8px}.fl{width:34px;height:34px;object-fit:contain}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 3px;margin:4px 0 8px}.line i{font-style:normal;color:var(--dim);font-weight:900}
+.ln{display:flex;flex-direction:column;align-items:center;width:62px;text-align:center;line-height:1.15}.ln small{font-size:13px;font-weight:700;overflow-wrap:anywhere}.ln img{width:38px;height:38px;object-fit:contain}.ln .k{font-size:25px;color:var(--c)}
