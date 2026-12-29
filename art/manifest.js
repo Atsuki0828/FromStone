@@ -306,5 +306,24 @@ globalThis.FS_ART={
   "scenes": {
     "win": "art/scenes/win.webp",
     "ruin": "art/scenes/ruin.webp"
+  },
+  "works": {
+    "巨石の環": "art/works/01.webp",
+    "大灌漑網": "art/works/02.webp",
+    "大金字塔": "art/works/03.webp",
+    "空中の庭": "art/works/04.webp",
+    "果てなき城壁": "art/works/05.webp",
+    "世界の書庫": "art/works/06.webp",
+    "帝国の道": "art/works/07.webp",
+    "天を突く聖堂": "art/works/08.webp",
+    "海をつなぐ運河": "art/works/09.webp",
+    "世界一周": "art/works/10.webp",
+    "知の総覧": "art/works/11.webp",
+    "大陸横断鉄道": "art/works/12.webp",
+    "病の根絶": "art/works/13.webp",
+    "全国送電網": "art/works/14.webp",
+    "緑の長城": "art/works/15.webp",
+    "気候の約束": "art/works/16.webp",
+    "天への塔": "art/works/17.webp"
   }
 };
