@@ -26,4 +26,4 @@ claude.ai の Artifact として開くと、AIが未知の組み合わせに答�
 
 ## 開発
 
-ゲーム性は Claude、グラフィックは ChatGPT が担当しています。約束は `CLAUDE.md`、画像の仕様は `docs/ART.md`、互いへの依頼は `docs/REQUESTS.md` にあります。
+ゲーム性は Claude、グラフィックは ChatGPT が担当しています。約束は `CLAUDE.md`、画像の仕様は `docs/ART.md`、互いへの依頼は `docs/REQUESTS.md`、現状と次の候補は `docs/STATUS.md` にあります。
