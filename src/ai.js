@@ -9,7 +9,7 @@ const clean=(v,n)=>String(v??'').replace(/[\s<>&"'|+/\\]/g,'').slice(0,n);
 /* AIの返事を、決められた型と上限に収める */
 function check(x){
   const n=clean(x?.name,10),k=[...clean(x?.kanji,4)][0]||'？';if(!n)return null;
-  const era=Math.max(0,Math.min(9,Math.round(+x.era)||0));
+  const era=Math.max(0,Math.min(10,Math.round(+x.era)||0));
   const tags=[...new Set((Array.isArray(x.tags)?x.tags:[]).map(t=>clean(t,1)).filter(t=>t&&TAGS.includes(t)))].slice(0,2);
   const m=MAIN[x.strong]||'know',w=MAIN[x.weak],fx={[m]:{food:6,mat:6,know:6,stab:7,env:7}[m]};
   if(w&&w!==m)fx[w]={food:-1,mat:-1,know:-1,stab:-3,env:-4}[w];
@@ -32,7 +32,7 @@ B: ${say(b)}
 - 実在の個人名、商品名、作品の登場人物は使わない。
 - どうしても結びつかないときだけ {"none":true} を返す。
 JSONだけを返す:
-{"name":"10文字以内","kanji":"それを表す漢字1文字","era":0から9,"category":"自|技|生|社|文 のどれか","tags":["食水火工商学信兵医動 から1〜2文字"],"strong":"食料|資材|知識|安定|環境 のどれか","weak":"同じ選択肢から弱点を1つ、無ければ空","desc":"30文字以内の、情景が浮かぶ一文"}`);
+{"name":"10文字以内","kanji":"それを表す漢字1文字","era":0から10,"category":"自|技|生|社|文 のどれか","tags":["食水火工商学信兵医動 から1〜2文字"],"strong":"食料|資材|知識|安定|環境 のどれか","weak":"同じ選択肢から弱点を1つ、無ければ空","desc":"30文字以内の、情景が浮かぶ一文"}`);
   if(!v||v.none)return null;
   const x=check(v);if(!x||x.n===a||x.n===b)return null;return x;
 }

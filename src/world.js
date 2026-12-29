@@ -40,7 +40,7 @@ const relT=r=>r>=60?'親密':r>=25?'友好的':r>=-10?'中立':r>=-40?'冷淡':'
 const price=(s,c,b)=>Math.round(b*SC[s.era]*(c.t==='商人気質'?.8:1)*(1-Math.max(-.3,Math.min(.35,c.rel/200))));
 /* 相手が知っていて、こちらに無い発明を1つ */
 function lesson(s,c){
-  const e=Math.floor(c.era),l=Object.keys(N).filter(n=>!N[n].ai&&!own(s,n)&&!s.sealed[n]&&N[n].era<=e&&N[n].era<=s.era+1&&n!=='星の船'&&N[n].rec.length);
+  const e=Math.floor(c.era),l=Object.keys(N).filter(n=>!N[n].ai&&!own(s,n)&&!s.sealed[n]&&N[n].era<=e&&N[n].era<=s.era+1&&n!=='星の船'&&n!=='新しい大地'&&N[n].rec.length);
   if(!l.length)return null;l.sort((a,b)=>N[b].era-N[a].era||(a<b?-1:1));const top=l.filter(n=>N[n].era===N[l[0]].era);
   return top[(c.n.charCodeAt(0)+Math.floor(s.turn/4))%top.length];
 }
@@ -133,7 +133,7 @@ F.X={
  raid(s){const a=met(s),h=a.filter(c=>c.rel<-30);return {need:1+.14*h.length,help:a.filter(c=>c.ally).length*.3,by:h.sort((x,y)=>x.rel-y.rel)[0]}},
  turn(s,ev){
    for(const c of s.civs||[]){
-     const gap=c.era-s.era;c.era=Math.min(9.4,c.era+c.spd*TR[c.t].rate*(gap>1?.25:gap>.4?.7:gap<-1?1.9:1));
+     const gap=c.era-s.era;c.era=Math.min(s.era===10?10.4:9.4,c.era+c.spd*TR[c.t].rate*(gap>1?.25:gap>.4?.7:gap<-1?1.9:1));
      if(!c.met){if(s.era>=c.meet&&s.turn>=s.eraTurn+1&&!ev.some(e=>e.k==='meet')){c.met=true;ev.push({k:'meet',t:c.n,c:c.n});F.note(s,`${c.n}と出会う。`,'dip')}continue}
      const b=TR[c.t].base+(c.pact?22:0)+(c.ally?30:0)-(gap>1.2?8:0);c.rel+=Math.sign(b-c.rel)*Math.min(Math.abs(b-c.rel),.7);
      if(c.pact&&c.rel<0){c.pact=false;ev.push({k:'bad',t:`${c.n}が交易協定を破棄した。`})}
