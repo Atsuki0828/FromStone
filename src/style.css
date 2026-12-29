@@ -199,3 +199,6 @@ header #year{white-space:normal;overflow-wrap:anywhere}
 #sheet .ic{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 1px .5px #49302030)}
 #sheet .pick button>span:first-of-type{overflow-wrap:anywhere}
 @media(max-width:380px){#sheet .pick button{gap:7px;padding-inline:8px}#sheet .ic{width:56px;height:56px}}
+main section .tip{background:linear-gradient(145deg,#fff2b5,#edc775);color:#3c2a1e;border:1px solid #b58b46;box-shadow:0 2px 0 #54382055}
+main section .tip button{background:#4d3426;color:#fff4d9;border:1px solid #7e5c3c;box-shadow:0 2px 0 #2f1d13}
+@media(max-width:380px){main section .tip{padding:8px 10px;gap:7px}main section .tip button{padding-inline:9px}}

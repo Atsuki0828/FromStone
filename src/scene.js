@@ -93,14 +93,21 @@ function draw(el,v){
  const mark=(Array.isArray(v.placed)?v.placed:[]).filter(x=>Object.prototype.hasOwnProperty.call(MARKS,x)).slice(-6);
  const mp=[83,136,250,328,188,286], used=[];
  const actors=[];
- for(let i=0;i<mark.length;i++){const m=mark[i];const x=mp[i],y=m==='帆船'?122:G-2+(i%2)*2;actors.push([y,group(x,y,m==='水道橋'?.73:1,MARKS[m]())]);if(m!=='帆船')used.push(x);}
  const works=(Array.isArray(v.works)?v.works:[]).filter(n=>Object.prototype.hasOwnProperty.call(WORKS,n));
- // 大事業は後列に置き、数が増えても個々の外形を残す。足元は104〜110。
- if(works.length){const ws=Math.min(.94,Math.max(.58,8.5/works.length));const spacing=364/Math.max(1,works.length);
-   for(let i=0;i<works.length;i++){const x=18+spacing*i,y=104+i%2*3;actors.push([y,group(x,y,ws,WORKS[works[i]]())]);if(works.length<=7)used.push(x);}}
+ const workCenters=[];
+ // 大事業は後列に置く。数が増えたら家の数を間引き、建造物の輪郭が隠れにくいようにする。
+ if(works.length){const ws=Math.min(.92,Math.max(.54,8.5/works.length));const margin=works.length<=7?65:45,spacing=(390-margin)/Math.max(1,works.length);
+   for(let i=0;i<works.length;i++){const x=margin+spacing*(i+.12),y=104+i%2*3;actors.push([y,group(x,y,ws,WORKS[works[i]]())]);workCenters.push(x+10*ws);}}
+ const candidates=[72,103,134,165,196,227,258,289,320,351,371];
+ for(let i=0;i<mark.length;i++){const m=mark[i];let x=mp[i];if(works.length&&m!=='帆船'){
+    const dist=q=>Math.min(...workCenters.concat(used).map(z=>Math.abs(z-q)),200);
+    x=candidates.filter(q=>!used.includes(q)).sort((a,b)=>dist(b)-dist(a))[0]??x;
+   }
+   const y=m==='帆船'?122:G-2+(i%2)*2;const ms=m==='水道橋'?.73:(works.length>=10?.78:1);
+   actors.push([y,group(x,y,ms,MARKS[m]())]);if(m!=='帆船')used.push(x);}
  const positions=[150,176,124,204,98,232,262,290,318,346,372,164,218,276,332,69];
  const n=Math.min(13,Math.max(2,2+Math.floor(Math.log10(Math.max(30,Number(v.people)||30)/30)*2.6)+Math.floor(e*.55)));
- let count=0;for(let i=0;i<positions.length&&count<n;i++){const x=positions[(i+seed%3)%positions.length];if(used.some(u=>Math.abs(x-u)<21))continue;const y=G+(i%3)*2-3,k=Math.max(0,e-(i%4===3?2:i%3===2?1:0)),s=.72+(i%3)*.13;actors.push([y,group(x,y,s,HOUSES[k]())]);count++;}
+ let count=0;for(let i=0;i<positions.length&&count<n;i++){const x=positions[(i+seed%3)%positions.length];if(used.some(u=>Math.abs(x-u)<21)||workCenters.some(u=>Math.abs(x-u)<(works.length>7?13:18)))continue;const y=G+(i%3)*2-3,k=Math.max(0,e-(i%4===3?2:i%3===2?1:0)),s=.72+(i%3)*.13;actors.push([y,group(x,y,s,HOUSES[k]())]);count++;}
  if(e<3)actors.push([G+4,group(44,G+3,1.02,HOUSES[0]())]);
  else if(e<7)actors.push([G+4,group(44,G+3,1.04,[0,5,11,16].map(i=>ell(i,0,2.6,1.8,'#d7c7a8',stroke('#816d57',.5))).join(''))]);
  else actors.push([G+3,group(38,G+3,1,HOUSES[4]())]);
