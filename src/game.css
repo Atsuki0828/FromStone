@@ -29,3 +29,4 @@ body[data-tab=world] #v-world{display:block}
 .achs{list-style:none;padding:0;margin:10px 0}.achs li{padding:8px 11px;background:#0000000d;border-radius:10px;margin-bottom:6px;color:var(--dim)}.achs li.ok{background:#fff;color:var(--ink)}.achs b,.achs span{display:block;line-height:1.35}.achs span{font-size:14px}
 #year{white-space:nowrap}
 .idea{margin-top:14px}
+#sheet .note{background:#fff;border-radius:12px;padding:10px 13px;font-size:15px}#sheet .note b{display:block;font-size:13px;color:var(--dim)}
