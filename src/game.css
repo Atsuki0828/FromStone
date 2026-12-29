@@ -30,3 +30,7 @@ body[data-tab=world] #v-world{display:block}
 #year{white-space:nowrap}
 .idea{margin-top:14px}
 #sheet .note{background:#fff;border-radius:12px;padding:10px 13px;font-size:15px}#sheet .note b{display:block;font-size:13px;color:var(--dim)}
+.empty small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.ld{position:absolute;left:6px;top:4px;font-size:13px;font-weight:700;line-height:18px;width:19px;text-align:center;border-radius:5px;color:var(--dim)}
+.ld.fit{background:#ffd23e;color:var(--ink)}
+.steps{display:flex;gap:4px;margin-top:4px}.steps i{height:8px;flex:1;border-radius:4px;background:var(--stone2)}.steps i.on{background:var(--g)}
