@@ -23,6 +23,7 @@ async def play(b,w,h,seed,turns):
       await pg.locator('#sheet [data-act=close]').last.click()
     raise Exception('札が閉じない')
   for t in range(turns):
+    while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
     # 合成：実際に駒を2回押す
     for _ in range(3):
       p=await pg.evaluate("(()=>{const w=FS.ways(FSUI.s);return w.length?w[0].r:null})()")
