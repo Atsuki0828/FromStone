@@ -20,7 +20,9 @@ async def main():
           if await x.count(): await x.first.click();continue
           if await q.locator('#sheet [data-act=cont]').count(): await q.click('#sheet [data-act=cont]');continue
           if await q.locator('#sheet [data-relic]').count(): break
-          await q.locator('#sheet [data-act=close]').last.click()
+          x=q.locator('#sheet [data-act=close]')
+          if not await x.count(): x=q.locator('#sheet .pick button:not([disabled]), #sheet .act button:not([disabled])') # 分かれ道や使者など、選ぶまで閉じない札
+          await x.last.click()
         if await q.evaluate('!!FSUI.s.over'):break
       r=await q.evaluate("[FSUI.s.era,FSUI.s.turn,FSUI.s.over,FSUI.s.gov,FSUI.s.world,[FSUI.s.pop,FSUI.s.food,FSUI.s.mat,FSUI.s.stab,FSUI.s.env].every(Number.isFinite)]")
       print('保存の時代',era,'→',r,errs);bad+=len(errs)+(not r[-1])
