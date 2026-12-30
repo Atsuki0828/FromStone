@@ -12,6 +12,8 @@ async def play(b,w,h,seed,turns):
       t=await pg.inner_text('#sheet h2')
       if len(shots)<40 and t not in shots:
         shots.add(t)
+      o=pg.locator('#sheet [data-act^="take:"]')
+      if await o.count(): await o.nth(R.randrange(3)).click();continue
       o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
       if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       z=pg.locator('#sheet [data-act=begin]')
@@ -50,6 +52,11 @@ async def play(b,w,h,seed,turns):
       if await v.count():
         await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="deal:"]:not([disabled])')
         if await d.count(): await d.nth(R.randrange(await d.count())).click()
+        await clear()
+      m=pg.locator('#v-world .mc.can')
+      if await m.count():
+        await m.first.click();k=pg.locator('#sheet [data-act^="settle:"]:not([disabled])')
+        if await k.count(): await k.click()
         await clear()
       await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
     if t%9==7:

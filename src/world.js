@@ -40,7 +40,7 @@ const relT=r=>r>=60?'親密':r>=25?'友好的':r>=-10?'中立':r>=-40?'冷淡':'
 const price=(s,c,b)=>Math.round(b*SC[s.era]*(c.t==='商人気質'?.8:1)*(1-Math.max(-.3,Math.min(.35,c.rel/200))));
 /* 相手が知っていて、こちらに無い発明を1つ */
 function lesson(s,c){
-  const e=Math.floor(c.era),l=Object.keys(N).filter(n=>!N[n].ai&&!own(s,n)&&!s.sealed[n]&&N[n].era<=e&&N[n].era<=s.era+1&&n!=='星の船'&&n!=='新しい大地'&&N[n].rec.length);
+  const e=Math.floor(c.era),l=Object.keys(N).filter(n=>!N[n].ai&&!N[n].path&&!own(s,n)&&!s.sealed[n]&&N[n].era<=e&&N[n].era<=s.era+1&&n!=='星の船'&&n!=='新しい大地'&&N[n].rec.length);
   if(!l.length)return null;l.sort((a,b)=>N[b].era-N[a].era||(a<b?-1:1));const top=l.filter(n=>N[n].era===N[l[0]].era);
   return top[(c.n.charCodeAt(0)+Math.floor(s.turn/4))%top.length];
 }
