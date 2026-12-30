@@ -2,7 +2,7 @@
 for(const f of ['data','data2','notes','data3','engine','world','events2','events3','worlds','land','early','trial'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
-{for(const e of [2,3,4,5,6,7,8,9,10]){const s=F.fresh(e*7);s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e);const own0=s.own.length,o=F.open(s);let c1=0;
+{for(const e of [1,2,3,4,5,6,7,8,9,10]){const s=F.fresh(e*7);s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e);const own0=s.own.length,o=F.open(s);let c1=0;
   for(const [a,x] of o){const c=F.partners(s,a);assert(c.l.length===6&&new Set(c.l).size===6,'候補は6つ');const h=c.l.filter(b=>{const n=F.R[F.key(a,b)];return n&&!s.own.includes(n)}),p=h.filter(b=>N[F.R[F.key(a,b)]].era>e);
     assert(h.length>=1&&h.length<=3&&p.length<=1,'当たりは1つ以上、予言は1つまで');if(x.h.length)assert(h.length>p.length,'今つくれるものが必ず入る');assert.deepEqual(F.partners(s,a).l,c.l,'候補は変わらない');if(h.length===1)c1++}
   const f=F.focus(s);assert(f.length<=12&&f.length>0);console.log(E[e].n,'持ち物',own0,'一覧',[...o.values()].filter(x=>x.h.length).length,'注目',f.length,'当たりが1つだけの駒',Math.round(c1/o.size*100)+'%')}

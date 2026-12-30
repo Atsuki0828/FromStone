@@ -53,7 +53,7 @@ button.unk{width:100%;padding:0}
 #inv.six{grid-template-columns:repeat(3,1fr)}#inv.six .tok.tried{pointer-events:none}
 #msg p{white-space:pre-line}
 #tri .r{margin-left:auto;display:flex;gap:7px}#tri button{background:#fff;color:var(--ink);border-radius:10px;font-weight:700;font-size:14px;min-height:36px;padding:0 11px}
-/* 青銅器時代からの合成台は低くし、6つの候補を一目で見渡せるようにする */
+/* 新石器時代からの合成台は低くし、6つの候補を一目で見渡せるようにする */
 .lim #bench{padding-top:9px;padding-bottom:9px}.lim #tri{min-height:36px;margin-top:6px}.lim #msg{margin-top:5px;min-height:0;padding:7px 11px;line-height:1.45}
 .lim #slots .tok,.lim #slots .empty{min-height:66px;height:66px;padding-top:3px;padding-bottom:3px}.lim #slots .tok img{width:32px;height:32px;flex-basis:32px}.lim #slots .tok .k{font-size:22px}.lim #slots .tok .m{min-height:0}
 @media(max-height:850px) and (max-width:899px){.lim[data-tab=craft] #scene{height:0!important;min-height:0!important;overflow:hidden;border:0}}
