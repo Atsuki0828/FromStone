@@ -1,0 +1,97 @@
+/* 世界の画面。ui.js から部品を受け取って描く */
+globalThis.FSWORLD=U=>{
+const F=FS,{N,E}=F,V=F.w2,{esc,num,acts,sheet,tok,pic,yr,TN}=U,TY=F.TY,W=()=>U.s.w2;
+const COLT={平原:'#ddd394',流域:'#b9d18c',森林:'#86ae72',丘陵:'#c9b07d',砂漠:'#eed9a4',雪原:'#eef2f0',山脈:'#a18e7f'};
+const MARK={山脈:'M-11 7L-4-6L1 2L5-4L12 7Z',丘陵:'M-10 4Q-4-5 1 4M-1 4Q5-4 10 4',森林:'M-8 6L-4-5L0 6ZM0 7L4-6L9 7Z',砂漠:'M-9 2q5-4 9 0t9 0M-6 7q4-3 7 0',雪原:'M0-6V6M-5-3L5 3M5-3L-5 3',平原:'',流域:''};
+const ink={山脈:'#6d5a4d',丘陵:'#98794a',森林:'#4d7a4a',砂漠:'#c9a55f',雪原:'#a9bcc2'};
+/* 地図を描く。own=持ち主の並び。full=歴史の早送り用に全体を見せる */
+function svg(own,o={}){
+  const s=U.s,w=W(),A=F.atlas(s),seen=new Set(o.full?A.L:w.seen),vis=new Set(seen),col=k=>w.na[k]?.col||'#888';for(const i of seen)for(const j of A.C[i].nb)if(!A.C[j].land){vis.add(j);for(const z of A.C[j].nb)if(!A.C[z].land)vis.add(z)}
+  if(o.full)A.C.forEach(c=>vis.add(c.i));const L=A.L.filter(i=>seen.has(i)),sh=k=>k===0||w.na[k]?.met||o.full;
+  let b='';for(const i of L){const c=A.C[i],k=own[i],on=k>=0&&sh(k);for(const j of c.nb){if(j<i&&seen.has(j)&&A.C[j].land)continue;const q=A.C[j].land?own[j]:-2;if(q!==k&&(on||q>=0&&sh(q)))b+=`${k===0||q===0?`<path d="M${c.edge[j]}" class="bm"/>`:''}<path d="M${c.edge[j]}" class="bd"/>`}}
+  /* 見えている範囲に寄せる。探索が進むと地図が広がる */
+  const X=L.map(i=>A.C[i].x),Y=L.map(i=>A.C[i].y),fit=(a,b,min,max)=>{let w=Math.max(min,b-a+96),x=Math.max(0,Math.min(max-w,(a+b-w)/2));return w>=max?[0,max]:[x,w]};let [vx,vw]=fit(Math.min(...X),Math.max(...X),220,A.W),[vy,vh]=fit(Math.min(...Y),Math.max(...Y),220,A.H);if(o.full){vx=vy=0;vw=A.W;vh=A.H}
+  const fr=o.play?F.settleable(s).filter(x=>x.own===-1&&x.seen&&!x.block):[],res=i=>{const r=A.C[i].res;return r&&(o.full||s.era>=F.RES[r].era-1)?F.RES[r].k:''};
+  const lab=(o.full?w.na.map((c,k)=>k).filter(k=>own.includes(k)):[0,...V.alive(w).filter(k=>w.na[k].met)]).map(k=>{const l=L.filter(i=>own[i]===k);if(!l.length)return '';const h=l.includes(w.na[k].home)?w.na[k].home:l[0],c=A.C[h];return `<g transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="8.5" fill="${col(k)}" class="cap"/><text class="ci" y="4">${k?esc(w.na[k].n[0]):'都'}</text>${k?`<text class="cn" y="${c.y<30?20:-12}">${esc(w.na[k].n)}</text>`:''}</g>`}).join('');
+  const at=i=>A.C[w.na[i].home],ln=(a,b,c)=>`<path d="M${at(a).x} ${at(a).y}Q${(at(a).x+at(b).x)/2+(at(b).y-at(a).y)*.14} ${(at(a).y+at(b).y)/2-(at(b).x-at(a).x)*.14} ${at(b).x} ${at(b).y}" class="${c}"/>`;
+  const act=o.play?V.alive(w).filter(k=>w.na[k].tr).map(k=>ln(0,k,'rt')).join('')+F.threats(s).filter(t=>t.lv>=2&&w.na[t.k].plan&&(w.na[t.k].plan.to===0||w.na[w.na[t.k].plan.to].met)).map(t=>ln(t.k,w.na[t.k].plan.to,'th')).join('')+w.wars.filter(x=>sh(x.a)&&sh(x.d)).map(x=>ln(x.a,x.d,'wr')).join(''):'';
+  return `<svg class="atlas" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="世界地図"><rect width="${A.W}" height="${A.H}" class="fog"/>
+  ${A.C.filter(c=>!c.land&&vis.has(c.i)).map(c=>`<path d="${c.path}" class="sea"/>`).join('')}
+  <g class="shore">${L.map(i=>`<path d="${A.C[i].path}"/>`).join('')}</g>
+  ${L.map(i=>{const c=A.C[i],k=own[i];return `<path d="${c.path}" fill="${COLT[c.t]}" class="ld2" data-r="${i}"/>${k>=0&&sh(k)?`<path d="${c.path}" fill="${col(k)}" class="ow" data-r="${i}"/>`:''}`}).join('')}
+  ${A.riv.map(p=>{const q=p.filter(i=>seen.has(i)||!A.C[i].land);return q.length>1?`<path d="${curve(q.map(i=>A.C[i]),A)}" class="riv"/>`:''}).join('')}
+  ${L.map(i=>{const c=A.C[i],d=c.oas?'M-6 3Q0-3 6 3Q0 8-6 3Z':MARK[c.t];return d?`<path d="${d}" transform="translate(${c.x.toFixed(1)} ${(c.y+(own[i]>=0&&w.na[own[i]]?.home===i?13:0)).toFixed(1)}) scale(.9)" class="mk" stroke="${c.oas?'#3d86a5':ink[c.t]}" fill="${c.oas?'#6fb3cc':c.t==='山脈'||c.t==='森林'?ink[c.t]:'none'}"/>`:''}).join('')}
+  ${b}${fr.map(x=>`<path d="${A.C[x.i].path}" class="fr" data-r="${x.i}"/>`).join('')}${act}
+  ${L.filter(res).map(i=>`<g transform="translate(${(A.C[i].x+9).toFixed(1)} ${(A.C[i].y+11).toFixed(1)})"><rect x="-6.5" y="-6.5" width="13" height="13" rx="3.5" class="rs"/><text class="rt2" y="3.6">${res(i)}</text></g>`).join('')}
+  ${(w.ruin||[]).filter(r=>seen.has(r.i)&&!(own[r.i]>=0&&w.na[own[r.i]]?.home===r.i)&&!o.full).map(r=>`<text x="${A.C[r.i].x-9}" y="${A.C[r.i].y+4}" class="ru">跡</text>`).join('')}${lab}${o.play&&w.sel!=null&&seen.has(w.sel)?`<path d="${A.C[w.sel].path}" class="sl"/>`:''}</svg>`}
+function curve(p){let d=`M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],m=[(a.x+b.x)/2,(a.y+b.y)/2],e=i===p.length-1&&!b.land?m:[b.x,b.y];d+=`Q${(m[0]+(b.y-a.y)*.22).toFixed(1)} ${(m[1]-(b.x-a.x)*.22).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`}return d}
+
+const relW=c=>c.ally?'盟友':c.lord===0?'属国':c.t>=45?'信頼':c.t>=15?'友好':c.t>-15?'様子見':c.t>-45?'警戒':'敵意';
+const flag=(k,c='fl')=>{const x=W().na[k];return globalThis.FS_ART?.tribes?.[x.ty]?`<i class="dot img" style="background:${x.col}">${pic('tribes',x.ty,'')}</i>`:globalThis.FS_ART?.civs?.[x.n]?pic('civs',x.n,c):`<i class="dot" style="background:${x.col}">${esc(x.n[0])}</i>`};
+const cond=()=>{const s=U.s,w=W(),x=V.warOf(w,0);return {x,foe:x?(x.a||x.d):null,me:x?(x.a===0?x.p:-x.p):0}};
+function view(){
+  const s=U.s,w=W(),A=F.atlas(s),{x,foe,me}=cond(),L=V.alive(w).filter(k=>w.na[k].met),act=F.w2Act(s),th=F.threats(s),c=F.settle2Cost(s),g=F.mapGain(s),fr=F.settleable(s).filter(x=>x.own===-1&&x.seen&&!x.block),q=w.req&&F.reqInfo(s);
+  const pw=[0,...L].map(k=>[k,V.power(s,k)]).sort((a,b)=>b[1]-a[1]),mx=pw[0][1],mi=F.milesOf(s),sp=F.supply(s),rk=Object.keys(F.RES).filter(r=>s.era>=F.RES[r].era-1);
+  const best=[...fr].sort((a,b)=>{const v=x=>{const q=F.cellGain(s,x.i);return q.food+q.mat+(A.C[x.i].res&&s.era>=F.RES[A.C[x.i].res].era-1&&!sp[A.C[x.i].res]?9:0)};return v(b)-v(a)}).slice(0,3);
+  return `${q?`<button class="card idea" data-act="wreq"><h3>${q.t}<small>聞く</small></h3></button>`:''}
+  ${x?`<button class="card war" data-act="nat:${foe}"><h3>${esc(w.na[foe].n)}との戦<small>${x.t}手目</small></h3><div class="tug"><i style="width:${Math.max(4,Math.min(96,50+me*8))}%"></i></div><p>${me>=3?'優勢':me<=-3?'劣勢':'互角'}${x.boost?'　発明の援護中':''}</p></button>`:''}
+  ${w.lord!=null?`<button class="card war" data-act="nat:${w.lord}"><h3>${esc(w.na[w.lord].n)}の属国<small>独立を目指す</small></h3><p>資材が14%、知識が6%減る。国力をつけるか、信頼を築くか。宗主国が戦っているときが好機。</p></button>`:''}
+  <div class="card map2">${svg(w.own,{play:1})}<p><b>${act?'世界の一手が残っている':'世界の一手は使った'}</b>　${s.era<0?'':`土地 ${V.cellsOf(w,0).length-1}${g.food+g.mat>.1?`（毎手 食料+${Math.round(g.food)} 資材+${Math.round(g.mat)}）`:''}`}</p>
+  ${best.length?`<div class="bar scroll">${best.map(x=>`<button class="chip" data-act="cell:${x.i}" ${act?'':'disabled'}>${esc(A.C[x.i].nm)}を拓く（資材${c}）</button>`).join('')}</div>`:''}</div>
+  ${th.length?`<div class="card"><h3>情勢<small>情報力 ${['低い','ふつう','高い','とても高い'][F.intel(s)]}　守り ${F.guard(s).toFixed(1)}倍</small></h3>${th.slice(0,3).map(t=>`<p class="${t.me?'warnt':''}">${t.t}</p>`).join('')}</div>`:''}
+  <button class="card" data-act="news"><h3>世界のたより<small>年代記と地図の歩み</small></h3>${w.news.filter(x=>!x.t.startsWith('まだ見ぬ国')).slice(-3).reverse().map(x=>`<p>${yr(x.y)}　${esc(x.t)}</p>`).join('')||'<p>まだ、遠くの便りは届かない。</p>'}</button>
+  <h2 class="sec">世界の国々</h2><div class="card nats">${pw.map(([k,p],i)=>{const c=w.na[k];return `<button data-act="nat:${k}" ${k?'':'disabled'}>${k?flag(k):'<i class="dot" style="background:#ffd23e;color:#241c17">都</i>'}<span><b>${k?esc(c.n):'わたしたち'}</b><small>${k?`${c.ty}・${E[c.era].n}`:E[s.era].n}</small></span><span class="pb"><i style="width:${Math.max(5,p/mx*100)}%;background:${c.col}"></i></span><em>${k?c.lord!=null&&c.lord!==0?(c.lord===w.lord?'同じ属国':`${esc(V.nm(s,c.lord))}の属国`):relW(c):`${i+1}位`}${c.tr?'・交易':''}</em></button>`}).join('')}${L.length?'':'<p class="lead">まだ、ほかの人々とは出会っていない。</p>'}</div>
+  <button class="card" data-act="miles"><h3>世界初の発明<small>わたしたち ${mi.filter(m=>m.by===0).length}　ほかの国 ${mi.filter(m=>m.by).length}　まだ ${mi.filter(m=>m.by==null).length}</small></h3><p>威信 ${Math.round(w.pres)}。会議の票や、仲立ちの成功に効く。</p></button>
+  <div class="card"><h3>土地がくれるもの</h3><p>${F.homeGift(s).d}：〈${TN[F.homeGift(s).tag]}〉+10%${w.origin?`<br>${w.origin}の気風：${F.ORIGIN[w.origin].h}`:`<br>はじまりの気風は、いま<b>${F.originNow(s)}</b>に傾いている（${F.ORIGIN[F.originNow(s)].h}）。旧石器時代に見つけた順と、盤面に置いたもので決まる。`}</p>${rk.length?`<div class="fx">${rk.map(r=>`<span class="${sp[r]?'plus':s.own.includes(F.RES[r].sub)?'':'minus'}">${r} ${sp[r]==='own'?'自国':sp[r]?esc(w.na[sp[r]].n):s.own.includes(F.RES[r].sub)&&s.era>=F.RES[r].era?`「${F.RES[r].sub}」で代替`:'なし'}</span>`).join('')}</div><p class="sub">手に入る資源は、関わる印を1割強くする。無いと8%弱まる。交易相手からも届く。</p>`:''}</div>`}
+function cell(i){
+  const s=U.s,w=W(),A=F.atlas(s),c=A.C[i],k=w.own[i];w.sel=i;if(k>0&&w.na[k].met)return nat(k,i);
+  const T=F.TERR[c.t],x=F.settleable(s).find(x=>x.i===i),g=F.cellGain(s,i),cost=F.settle2Cost(s),rs=c.res&&s.era>=F.RES[c.res].era-1?F.RES[c.res]:null,rn=(w.ruin||[]).find(r=>r.i===i),org=w.org?.[i],need=x?.block==='海'?F.SHIP.filter(z=>z[1]>=x.sea).map(z=>z[0]).reverse():x?.block?F.PASS[x.block]:null;
+  sheet(`<h2>${k===0&&w.na[0].home===i?'わたしたちの都':esc(c.nm)}</h2><p class="sub">${c.oas?'砂漠の泉':c.t}${c.coast?'・海に面する':''}${c.riv?'・大河':''}${c.gate?'・交通の要':''}</p><p>${c.oas?'砂の海に浮かぶ緑。ここを通らずに、砂漠は渡れない。':T.d}</p>
+  <div class="fx"><span class="plus">食料+${g.food.toFixed(1)}</span><span class="plus">資材+${g.mat.toFixed(1)}</span>${T.def>=1.2?'<span class="plus">守りやすい</span>':T.def<1?'<span class="minus">攻められやすい</span>':''}${rs?`<span class="plus">${c.res}</span>`:''}</div>${rs?`<p>${rs.d}</p>`:''}${rn?`<p class="note"><b>遺跡</b>${yr(rn.y)}まで、${esc(rn.n)}という国がここにあった。</p>`:org>0&&org!==k?`<p class="sub">もとは${esc(w.na[org].n)}の人々の土地。</p>`:''}
+  ${k===0||k>0?'':x?.block?`<p><b>${x.block==='海'?'海の向こうにある。':x.block+'に阻まれている。'}</b>${need.slice(0,3).map(n=>`「${n}」`).join('か')}があれば、たどり着ける。</p>`:!x?'<p>まだ、道がつながっていない。</p>':''}`
+  +acts([...(k===-1&&x&&!x.block?[['settle2:'+i,F.w2Act(s)?`拓く（資材${cost}）`:'世界の一手は使った','',!F.w2Act(s)||s.mat<cost]]:[]),['close','閉じる','alt']]))}
+const bar=(t,v,c)=>`<div class="rel"><span>${t}</span><div class="meter ${v<0?'neg':''}"><i style="width:${Math.max(3,Math.abs(v))}%;${c?'background:'+c:''}"></i></div><b>${Math.round(v)}</b></div>`;
+function nat(k,i,msg){
+  k=+k;const s=U.s,w=W(),A=F.atlas(s),c=w.na[k];if(!k||c.dead)return;const H=V.has(c),un=[...H].filter(n=>N[n]&&!s.own.includes(n)&&N[n].era<=s.era).length,rc=F.recall(s,k),D=F.deeds(s,k),L=V.cellsOf(w,k),wr=w.wars.filter(x=>(x.a===k||x.d===k)&&x.a&&x.d),cd=c.cd>s.turn,act=F.w2Act(s),rs=F.supplyOf(s,k);
+  sheet(`<h2>${flag(k,'ic')} ${esc(c.n)}</h2><p class="sub">${c.ty}。${TY[c.ty].d}<br>望み：${TY[c.ty].want}</p>${msg?`<p><b>${msg}</b></p>`:''}${rc?`<p class="quote">${rc}</p>`:''}
+  <div class="fx"><span>${E[c.era].n}</span><span>土地${L.length}</span><span>国力 ${(V.power(s,k)/V.power(s,0)).toFixed(1)}倍</span>${c.ally?'<span class="plus">盟友</span>':''}${c.tr?'<span class="plus">交易</span>':''}${c.lord===0?'<span class="plus">属国</span>':c.lord!=null?`<span>${esc(V.nm(s,c.lord))}の属国</span>`:''}${un?`<span class="minus">こちらの知らない発明 ${un}</span>`:''}${wr.map(x=>`<span class="minus">${esc(V.nm(s,x.a===k?x.d:x.a))}と戦争中</span>`).join('')}</div>
+  ${bar('信頼',c.t)}${bar('畏れ',c.f,'#8a5a3a')}${bar('心',c.c,'#7b4a94')}${rs&&!c.tr?`<p class="sub">交易がひらけば、${rs}</p>`:''}
+  ${c.mem.length?`<p class="sub">覚えていること：${c.mem.slice(-4).map(m=>m.k==='裏切'?'盟約の裏切り':m.k==='寛'?'収められた剣':m.n==='兵'?'ともに戦った日':`「${esc(m.n)}」`).join('、')}</p>`:''}`
+  +(V.warOf(w,0,k)?'':acts([['talk:'+k,!act?'世界の一手は使った':cd?`次の対話まで${c.cd-s.turn}手`:'対話する（発明を見せる）','',!act||cd]]))+(D.length?`<div class="pick" style="margin-top:10px">${D.map(d=>`<button data-act="${d.k==='arms'?'arms:'+k:['war','betray'].includes(d.k)?`sure:${k}:${d.k}`:`deed:${k}:${d.k}`}" ${d.ok?'':'disabled'}><span>${d.t}<small>${d.ok||!d.why?d.d:d.why}</small></span></button>`).join('')}</div>`:'')+acts([['close','閉じる','alt']]))}
+/* 見せる発明の、起こりそうなこと */
+function chips(s,k,n){const o=F.talkFx(s,k,n),c=W().na[k],p=[],m=(t,v,g)=>{if(Math.abs(v)>=3)p.push([`${t}${v>0?'＋':'−'}${Math.abs(v)>=18?(v>0?'＋＋':'−−'):Math.abs(v)>=9?(v>0?'＋':'−'):''}`,g?v>0:null])};m('信頼',o.t,1);m('畏れ',o.f);m('心',o.c,1);if(o.tr)p.push(['交易がひらく',true]);if(o.teach)p.push(['相手が身につける',o.mil?false:null]);if(o.risk)p.push(['病が移る恐れ',false]);if(o.pop>.15)p.push(['相手の民が増える',null]);return p.map(([t,g])=>`<i class="${g==null?'':g?'plus':'minus'}">${t}</i>`).join('')}
+const cards=(k,a)=>`<div class="show">${F.talkCards(U.s,k).map(n=>`<button data-act="${a}:${esc(n)}">${tok(n).replace(/<button/,'<span').replace(/<\/button>$/,'</span>')}<span class="ef">${chips(U.s,k,n)}</span></button>`).join('')}</div>`;
+function talk(k){k=+k;const s=U.s,c=W().na[k],sit=F.situation(s,k),rc=F.recall(s,k);sheet(`<h2>${flag(k,'ic')} ${esc(c.n)}</h2><p class="sub">${F.SIT[sit].n}</p><p class="quote">${rc||F.SIT[sit].o[Math.floor(F.h32(s.seed0,k,c.mem.length,'o')*3)]}</p><p>どの発明を見せようか。</p>${cards(k,'showto:'+k)}`+acts([['nat:'+k,'もどる','alt']]))}
+function result(t,r){const s=U.s;(r?.got||r?.n)&&U.fresh(r.got);sheet(`<h2>${t}</h2><p>${esc(r.t)}</p>${(r.lost||[]).map(x=>`<p class="sub">${esc(x)}</p>`).join('')}${r.n?`<p><b>「${r.n}」を合成できるようになった。</b><br>${N[r.n].dip.k==='秘伝'?'この国に伝わる技だ。':'二つの国の知恵が、ひとつになろうとしている。'}</p>`:''}${r.got?`<p><b>「${esc(r.got)}」を身につけた。</b></p>`:''}`+acts([['close','続ける']]))}
+function req(){const s=U.s,q=F.reqInfo(s);if(!q)return;sheet(`<h2>${W().req.i?flag(W().req.i,'ic')+' ':''}${esc(q.t)}</h2><p class="quote">${esc(q.p)}</p>${q.talk?`<p>どの発明で応えようか。</p>${cards(q.talk,'ans')}`:''}<div class="pick">${q.o.map(o=>`<button data-act="${o[0]==='show'?'bowshow':'ans:'+o[0]}" ${o[3]?'disabled':''}><span>${o[1]}<small>${o[3]||o[2]}</small></span></button>`).join('')}</div>`)}
+function miles(){const s=U.s,w=W();sheet(`<h2>世界初の発明</h2><p class="sub">最初に生み出した国の名は、年表に残る。先を越されても、自分で作れば力になる。</p><ul class="achs">${F.milesOf(s).map(m=>`<li class="${m.by===0?'ok':''}"><b>${m.mine||m.by!=null&&w.na[m.by]?.met||N[m.n].era<=s.era?m.n:'？？？'}</b><span>${m.by===0?'わたしたち':m.by?esc(V.nm(s,m.by)):'まだ誰も'}</span></li>`).join('')}</ul>`+acts([['close','閉じる','alt']]))}
+/* 年代記と、地図の歩みの早送り */
+let tm=null;
+function news(){const w=W(),h=w.hist;clearInterval(tm);sheet(`<h2>世界の歩み</h2><div id="rp"></div><p id="rpt" class="sub"></p><input type="range" id="rpr" min="0" max="${h.length-1}" value="${h.length-1}" aria-label="時代を動かす">`+acts([['replay','はじめから早送り'],['close','閉じる','alt']])+`<h3 style="margin-top:14px">たより</h3><ul class="ann">${[...w.news].reverse().map(x=>`<li class="${x.big?'era':''}"><span>${yr(x.y)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>`);frame(h.length-1);document.querySelector('#rpr').addEventListener('input',e=>{clearInterval(tm);frame(+e.target.value)})}
+function frame(i){const s=U.s,w=W(),f=w.hist[i],e=document.querySelector('#rp');if(!e||!f){clearInterval(tm);return}e.innerHTML=svg([...f[1]].map(c=>c==='.'?-1:parseInt(c,36)),{full:s.over||F.cleared(s)});document.querySelector('#rpr').value=i;const l=s.log.filter(x=>x.y<=f[2]&&['wld','dip','era','first','path','bad'].includes(x.k)).at(-1);document.querySelector('#rpt').textContent=`${yr(f[2])}　${l?l.t:''}`}
+function replay(){clearInterval(tm);const n=W().hist.length;let i=0;frame(0);tm=setInterval(()=>{if(++i>=n||!document.querySelector('#rp'))return clearInterval(tm);frame(i)},Math.max(110,Math.min(420,9000/n)))}
+/* 手番のあとの出来事を、多くても2枚の札にまとめる */
+function after(ev){
+  const s=U.s,w=W(),l=ev.filter(e=>e.k==='w2'),g=a=>l.find(e=>e.a===a),out=[];let m;const A=F.atlas(s),n=k=>esc(w.na[k].n);
+  if(m=g('fall'))out.push(()=>{U.snd.bad();sheet(`<h2>${n(m.i)}の属国となった</h2><p>城門の鍵が、知らない手に渡された。広場の旗が降ろされ、畳まれて、どこかへ運ばれていく。</p><p><b>けれど、火はまだ消えていない。</b></p><p>国力が宗主国の7割に届くか、宗主国がほかの国と戦っているとき、または信頼が55に達したとき、独立を宣言できます。</p>`+acts([['close','いつか、旗を取り戻す']]))});
+  else if(m=g('conquer'))out.push(()=>{U.snd.era();sheet(`<h2>${n(m.i)}は滅びた</h2><p>最後の砦の炊事場に、まだ温かい鍋が残っていた。</p><p>土地はすべて、わたしたちのものになった。この地の人々は、もとの名を忘れない。国が弱れば、再び立ち上がるだろう。</p>`+acts([['close','続ける']]))});
+  else if(m=g('upper'))out.push(()=>{U.snd.found();sheet(`<h2>戦は、こちらに傾いた</h2><p>${n(m.i)}の兵が、谷の向こうまで退いていく。どこで止まるかは、わたしたちしだいだ。</p>`+acts([[`nat:${m.i}`,'これからを決める'],['close','戦い続ける','alt']]))});
+  else if((m=g('war'))&&m.d===0)out.push(()=>{U.snd.bad();sheet(`<h2>${n(m.i)}が攻めてきた</h2><p>${esc(w.news.filter(x=>x.k==='war').at(-1)?.t||'')}</p><p>1手ごとに、国力と地形で優劣が決まります。〈兵〉の印と安定、盟友が力になります。発明を前線に送ることもできます。</p>`+acts([[`arms:${m.i}`,'発明で迎え撃つ'],['close','守りを固める','alt']]))});
+  else if(m=g('rise'))out.push(()=>{U.snd.bad();sheet(`<h2>${n(m.i)}が再び立ち上がった</h2><p>滅びたはずの旗が、朝の丘に立っている。縫い目は新しい。</p>`+acts([['close','時は流れる']]))});
+  else if(m=g('leave'))out.push(()=>{U.snd.bad();sheet(`<h2>${n(m.i)}が独立を宣言した</h2><p>従わせてきた年月の長さだけ、朗読は長かった。</p>`+acts([[`nat:${m.i}`,'国を見る'],['close','受け入れる','alt']]))});
+  const mt=l.filter(e=>e.a==='meet').map(e=>e.i);if(mt.length&&out.length<2)out.push(()=>{U.snd.found();const k=mt[0];sheet(`<h2>${mt.map(n).join('、')}と出会った</h2>${mt.map(k=>`<p>${flag(k)} <b>${n(k)}</b>　${w.na[k].ty}。${TY[w.na[k].ty].d}</p>`).join('')}<p>地平線の向こうで、知らない煙が上がっている。</p>`+acts([['nat:'+k,`${w.na[k].n}を見る`],['close','今は見送る','alt']]))});
+  if(g('req')&&out.length<2)out.push(()=>{U.snd.tap();req()});
+  out.forEach(U.show);const ft=g('front');if(!out.length&&ft){U.toast(ft.got!=null?`${A.C[ft.got].nm}を${ft.win?'手に入れた':'失った'}`:ft.win?'前線を押し返した':'前線が押された');ft.win?U.snd.put():U.snd.miss()}
+  else if(!out.length&&w.cut?.length){const c=w.cut.find(c=>c.k==='first'&&w.na[c.by].met);if(c)U.toast(`${w.na[c.by].n}が、世界初の「${c.n}」を生み出した`)}
+  w.cut=[];return out.length>0||!!ft}
+const done=()=>{U.save();U.render()};
+const A={nat:(v)=>nat(v),cell:v=>cell(+v),wreq:req,talk,news,replay,miles,
+ settle2(i){const r=F.settle2(U.s,+i);if(r==='ok'){U.snd.put();const c=F.atlas(U.s).C[+i];W().sel=null;done();U.shut();U.toast(`${c.nm}を拓いた`)}else U.toast(r==='mat'?'資材が足りません。':'今は拓けません。')},
+ showto(v){const i=v.indexOf(':'),k=+v.slice(0,i),r=F.show(U.s,k,v.slice(i+1));if(!r)return;U.snd.found();done();result(esc(W().na[k].n),r)},
+ ans(id){const q=F.reqInfo(U.s);if(!q)return U.shut();const r=F.answer(U.s,id);if(!r)return;r.fall?U.snd.bad():U.snd.found();done();if(r.end)return U.end(r.end);result(esc(q.t),r)},
+ bowshow(){const k=W().req.i;sheet(`<h2>${esc(W().na[k].n)}</h2><p>どの発明を見せて、退かせようか。</p>${cards(k,'ans')}`+acts([['wreq','もどる','alt']]))},
+ arms(k){k=+k;const s=U.s,b=s.own.filter(n=>N[n].tags.some(t=>['兵','動','火','医','食'].includes(t))&&N[n].era>=s.era-3&&!globalThis.FS_BASE.includes(n)).sort((a,b)=>N[b].tags.includes('兵')-N[a].tags.includes('兵')||N[b].era-N[a].era).slice(0,6);sheet(`<h2>前線へ送る発明</h2><p class="sub">新しい時代のものほど、〈兵〉の印を持つものほど効きます。2手のあいだ続きます。</p><div class="show">${b.map(n=>`<button data-act="deed:${k}:arms:${esc(n)}">${tok(n).replace(/<button/,'<span').replace(/<\/button>$/,'</span>')}</button>`).join('')}</div>`+acts([['close','やめる','alt']]))},
+ sure(v){const [k,d]=v.split(':'),c=W().na[k];sheet(`<h2>${d==='war'?`${esc(c.n)}に攻め込む？`:'盟約を破る？'}</h2><p>${d==='war'?'出会ったことのあるほかの国も、あなた方を警戒するようになります。敗れれば土地を失い、属国になることもあります。':'信頼は大きく失われ、ほかの国々の信頼も下がります。この国は、ずっと忘れません。'}</p>`+acts([[`deed:${k}:${d}`,d==='war'?'鐘を鳴らす':'破る'],['nat:'+k,'思いとどまる','alt']]))},
+ deed(v){const [k,d,...a]=v.split(':'),r=F.deed(U.s,+k,d,a.join(':'));if(!r)return U.toast('今はできません。');['war','betray'].includes(d)?U.snd.bad():U.snd.era();const n=F.checkEnd(U.s);done();if(n)return U.end(n);result(esc(W().na[k].n),r)}};
+return {view,after,A,cell,req,svg};
+};

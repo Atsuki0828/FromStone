@@ -1,5 +1,5 @@
-/* 文明の道・地図・結末の検査。 node tests/path.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','engine','world','events2','events3','worlds','land','early','trial','path'])require('../src/'+f+'.js');
+/* 文明の道の検査（世界と結末は tests/nations.js）。 node tests/path.js 回数 */
+for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||20,P=Object.keys(F.PATH);
 /* --- 規則 --- */
 {for(const w in F.WORLD)for(let i=1;i<=30;i++){const s=F.fresh(i*77,null,{world:w}),c=F.mapCells(s);assert.equal(c.filter(x=>x.f).length,8);assert.equal(c.filter(x=>x.f==='港').length,w==='群雄の平原'?0:2);assert.deepEqual(F.mapCells(JSON.parse(JSON.stringify(s))),c)}
@@ -35,5 +35,4 @@ if(!only||only==='道'){show('道なし',go(null));for(const p of P){G[p]=go([p,
  const mix=[];P.forEach((a,i)=>mix.push(...go([a,P[(i+1)%5],P[(i+2)%5]]).slice(0,Math.ceil(RUNS/2))));show('毎回変える',mix);show('候補から選ぶ',go('候補'));
  const W=s=>s.filter(F.cleared).map(bd),same=[],diff=[];for(const p of P){const l=W(G[p]),x=[];l.forEach((a,i)=>l.forEach((b,j)=>j>i&&x.push(jac(a,b))));same.push(...x);const u={};l.flat().forEach(n=>u[n]=(u[n]||0)+1);console.log(p,'同じ道の重なり',Math.round(av(x)*100)+'%','よく置く',Object.entries(u).sort((a,b)=>b[1]-a[1]).slice(0,9).map(e=>e[0]).join('、'))}
  P.forEach((a,i)=>P.forEach((b,j)=>j>i&&W(G[a]).forEach(x=>W(G[b]).forEach(y=>diff.push(jac(x,y))))));console.log('盤面の重なり 同じ道',Math.round(av(same)*100)+'%','違う道',Math.round(av(diff)*100)+'%');const t=P.map(p=>av(G[p].map(s=>s.turn)));console.log('道ごとの手数の差',Math.round((Math.max(...t)/Math.min(...t)-1)*100)+'%')}
-if(!only||only==='地図'){show('開拓しない',go('候補',{settle:false}));show('開拓する',go('候補'));for(const d of ['穏やか','過酷'])show(d,go('候補',{diff:d}));for(const w in F.WORLD)show(w,go('候補',{world:w}).slice(0,RUNS))}
-if(!only||only==='結末')for(const e of ['網','緑'])for(const p of ['候補',...P.map(p=>[p,p,p])]){const R=go(p,{end:e});show(e+(p==='候補'?'':p[0]),R);console.log('   ',JSON.stringify(R.reduce((o,s)=>{const k=s.ends?.[0]||(s.over?'滅亡':'まだ');o[k]=(o[k]||0)+1;return o},{})))}
+

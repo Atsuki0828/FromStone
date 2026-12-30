@@ -1,9 +1,9 @@
-/* 試作。新石器時代からは、1つ目を選ぶと相手が6つに絞られ、外せるのは1手に3回まで。
+/* 試作。どの時代でも、1つ目を選ぶと相手が6つまでに絞られ、外せるのは1手に3回まで。
    s.tr={e:時代, t:手, left:残り, c:{駒:{l:候補, x:外した相手}}}。候補は当たるまで変わらない */
 (()=>{
 const F=globalThis.FS,{N,E,R,key}=F,X=F.X;
 const MAX=3,SIZE=6,FAR=2,CN={自:'自然',技:'技術',生:'生業',社:'社会',文:'文化'};
-F.TRIALS=MAX;F.limited=s=>s.era>0;
+F.TRIALS=MAX;F.limited=s=>true;
 /* 候補の抽選。災いや出来事の乱数には触れない（同じ大地の条件を変えないため） */
 const roll=(s,...k)=>{let h=(s.seed0||1)>>>0;for(const c of k.join('|'))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
 const state=s=>{if(!s.tr||s.tr.e!==s.era)s.tr={e:s.era,t:s.turn,left:MAX,c:{}};if(s.tr.t!==s.turn){s.tr.t=s.turn;s.tr.left=MAX}return s.tr};
@@ -29,8 +29,8 @@ const live=(s,a,c,o)=>{const l=c.l.filter(b=>!c.x.includes(b)),f=k=>o[k].find(([
 F.partners=(s,a)=>{const o=F.open(s).get(a),t=state(s);if(!o)return null;let c=t.c[a];if(!c||!live(s,a,c,o))c=t.c[a]=deal(s,a,o);return c};
 /* 外れるたびに1つずつ増える手がかり */
 F.clue=(s,a)=>{
-  const c=state(s).c[a],o=F.open(s).get(a);if(!c||!c.x.length||!o)return '';const w=live(s,a,c,o);if(!w)return '';const [b,n]=w,k=c.x.length;
-  return k===1?`生まれるものは「${N[n].d}」`:k===2?`「${N[n].d}」\n相手は〈${CN[N[b].cat]}〉`:`「${N[n].d}」\n相手は${E[N[b].era].n}の〈${CN[N[b].cat]}〉`;
+  const c=state(s).c[a],o=F.open(s).get(a);if(!c||!o)return '';const w=live(s,a,c,o);if(!w)return '';const [b,n]=w,ab=F.knownAbroad?.(s,n),k=c.x.length+(ab?1:0);if(!k)return '';
+  return (ab&&!c.x.length?'隣国では、もう使われている。':'')+(k===1?`生まれるものは「${N[n].d}」`:k===2?`「${N[n].d}」\n相手は〈${CN[N[b].cat]}〉`:`「${N[n].d}」\n相手は${E[N[b].era].n}の〈${CN[N[b].cat]}〉`);
 };
 /* 合成を試す。外れたときだけ回数が減る。free=答えを知っている合成と、AIの答え */
 F.attempt=(s,a,b,free)=>{

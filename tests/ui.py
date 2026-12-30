@@ -8,12 +8,16 @@ async def play(b,w,h,seed,turns):
   await pg.goto('http://127.0.0.1:8123/');await pg.wait_for_timeout(300);R=random.Random(seed);shots=set()
   async def clear():
     for _ in range(12):
-      if not await pg.evaluate("document.querySelector('#dlg').open"):return
+      if not await pg.evaluate("document.querySelector('#dlg').open"):
+        await pg.wait_for_timeout(45)
+        if not await pg.evaluate("document.querySelector('#dlg').open"):return
       t=await pg.inner_text('#sheet h2')
       if len(shots)<40 and t not in shots:
         shots.add(t)
       o=pg.locator('#sheet [data-act^="take:"]')
       if await o.count(): await o.nth(R.randrange(3)).click();continue
+      o=pg.locator('#sheet [data-act^="ans:"]:not([disabled])')
+      if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
       if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       z=pg.locator('#sheet [data-act=begin]')
@@ -47,17 +51,21 @@ async def play(b,w,h,seed,turns):
       row=pg.locator('#sheet .row:not(.no)')
       if not await row.count(): await clear();break
       await row.first.click();await clear()
-    if t%4==1:
-      await pg.click('nav [data-tab=world]');v=pg.locator('#v-world [data-act^="civ:"]')
-      if await v.count():
-        await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="deal:"]:not([disabled])')
-        if await d.count(): await d.nth(R.randrange(await d.count())).click()
+    if t%3==1:
+      await pg.click('nav [data-tab=world]')
+      while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
+      v=pg.locator('#v-world .nats button:not([disabled])');k=pg.locator('#v-world [data-act^="cell:"]:not([disabled])')
+      if await v.count() and (R.random()<.6 or not await k.count()):
+        await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="talk:"]:not([disabled]),#sheet [data-act^="deed:"]:not([disabled]),#sheet [data-act^="arms:"]:not([disabled])')
+        if await d.count():
+          await d.nth(R.randrange(await d.count())).click();o=pg.locator('#sheet [data-act^="showto:"],#sheet .show [data-act^="deed:"]')
+          if await o.count(): await o.nth(R.randrange(await o.count())).click()
         await clear()
-      m=pg.locator('#v-world .mc.can')
-      if await m.count():
-        await m.first.click();k=pg.locator('#sheet [data-act^="settle:"]:not([disabled])')
-        if await k.count(): await k.click()
+      elif await k.count():
+        await k.first.click();z=pg.locator('#sheet [data-act^="settle2:"]:not([disabled])')
+        if await z.count(): await z.click()
         await clear()
+      for a in ('news','miles'): await pg.locator(f'#v-world [data-act={a}]').click();await clear()
       await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
     if t%9==7:
       await pg.click('#menuBtn');await pg.click('[data-act=ann]');bb=await pg.locator('#chart svg').first.bounding_box() if await pg.locator('#chart').count() else None
@@ -69,7 +77,7 @@ async def play(b,w,h,seed,turns):
     if sw>w: errs.append(f'横にはみ出し {sw}>{w} {t}手目')
     if errs or await pg.evaluate('!!FSUI.s.won2'):break
     if t==turns//2: await pg.reload();await pg.wait_for_timeout(200);await clear()
-  st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,!!s.won+'/'+!!s.won2,s.gov,s.civs.filter(c=>c.met).length,s.evs.length].join(' ')})()")
+  st=await pg.evaluate("(()=>{const s=FSUI.s;return [s.era,s.turn,s.own.length,!!s.won+'/'+!!s.won2,s.gov,'土地'+FS.w2.cellsOf(s.w2,0).length,(s.ends||[]).join('・')||'-',s.evs.length].join(' ')})()")
   await clear();await pg.screenshot(path=f'{OUT}/play{w}.png');await pg.click('#menuBtn');await pg.click('[data-act=ask]');await pg.click('[data-act=new]');await pg.screenshot(path=f'{OUT}/new{w}.png');await clear()
   assert await pg.evaluate('FSUI.s.turn')==1,'新しい周回が始まらない'
   print(w,'時代 手 発明 勝利 政体 文明 出来事 =',st,'札の種類',len(shots),'エラー',errs);await c.close();return errs

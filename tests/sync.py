@@ -12,7 +12,9 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();U='http://127.0.0.1:8123/';st=lambda g:g.evaluate("[FSUI.s.turn,FSUI.s.own.length,FSUI.s.seed0]")
     A=await dev(b);await A.goto(U);await A.wait_for_timeout(400)
-    for n in ('木','火','石','石'): await A.click(f'#inv .tok[data-n="{n}"]')
+    for _ in range(2):
+      p=await A.evaluate("(()=>{const s=FSUI.s,a=FS.focus(s)[0],c=FS.partners(s,a);return [a,c.l.find(b=>FS.R[FS.key(a,b)]&&!s.own.includes(FS.R[FS.key(a,b)]))]})()")
+      for n in p: await A.click(f'#inv .tok[data-n="{n}"]')
     for _ in range(3): await A.click('#turn');await A.wait_for_timeout(60)
     await A.wait_for_timeout(3200);a=await st(A);print('端末A',a,'保存先',list(STORE),len(list(STORE.values())[0]),'バイト')
     B=await dev(b);await B.goto(U);await B.wait_for_timeout(900);x=await st(B);print('端末B（初回）',x);assert x==a
