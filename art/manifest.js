@@ -323,7 +323,19 @@ globalThis.FS_ART={
     "農業試験場": "art/tokens/320.webp",
     "見張り塔": "art/tokens/321.webp",
     "山城": "art/tokens/322.webp",
-    "要塞鉄道": "art/tokens/323.webp"
+    "要塞鉄道": "art/tokens/323.webp",
+    "地下水路": "art/tokens/324.webp",
+    "星の航法": "art/tokens/325.webp",
+    "合成弓": "art/tokens/326.webp",
+    "割符": "art/tokens/327.webp",
+    "零": "art/tokens/328.webp",
+    "聖歌": "art/tokens/329.webp",
+    "種子銀行": "art/tokens/330.webp",
+    "海底電線": "art/tokens/331.webp",
+    "不戦の誓い": "art/tokens/332.webp",
+    "共通の物差し": "art/tokens/333.webp",
+    "極地観測": "art/tokens/334.webp",
+    "友好の祭典": "art/tokens/335.webp"
   },
   "eras": {
     "0": "art/eras/0.webp",
@@ -354,7 +366,9 @@ globalThis.FS_ART={
     "ruin": "art/scenes/ruin.webp",
     "win2": "art/scenes/win2.webp",
     "network": "art/scenes/network.webp",
-    "green": "art/scenes/green.webp"
+    "green": "art/scenes/green.webp",
+    "union": "art/scenes/union.webp",
+    "realm": "art/scenes/realm.webp"
   },
   "works": {
     "巨石の環": "art/works/01.webp",
@@ -440,5 +454,13 @@ globalThis.FS_ART={
     "学問": "art/paths/03.webp",
     "農業": "art/paths/04.webp",
     "城塞": "art/paths/05.webp"
+  },
+  "tribes": {
+    "農耕の民": "art/tribes/01.webp",
+    "海の民": "art/tribes/02.webp",
+    "戦の民": "art/tribes/03.webp",
+    "商いの民": "art/tribes/04.webp",
+    "学びの民": "art/tribes/05.webp",
+    "祈りの民": "art/tribes/06.webp"
   }
 };
