@@ -84,6 +84,68 @@ const previous=new WeakMap();
 const TREES=['#8b9550','#74905a','#59774f','#697e54'];
 function tree(x,y,s,k){return group(x,y,s,shadow(12)+box(5,-8,2.5,8,'#82583d')+(k%2===0?shape('M-1-5L6-23L13-5Z',TREES[k%4])+shape('M6-23L13-5H6Z','#4a6340'):shape('M0-6Q-5-12 2-17Q1-25 8-24Q16-25 16-17Q23-12 17-6Z',TREES[k%4])+shape('M10-24Q16-25 16-17Q23-12 17-6H10Z','#527348'))+line('M3-10L6-16','#a2ad68',.65));}
 function person(x,y,s,k,e){const colors=['#ce9569','#8bada5','#c3af68','#ba755d'];const cloth=colors[(k+e)%colors.length];return group(x,y,s,ell(0,.5,3,1,'#4d3629','opacity=".17"')+line('M-1.4-3L-2 0M1.4-3L2 0','#584136',.9)+shape('M-1.8-9L2-9L3-3H-3Z',cloth,.55)+line('M-2-8L-3.5-5M2-8L3.5-5','#75523e',.6)+c(0,-11,2.1,'#e0ae82',stroke(INK,.55))+p('M-2-11Q0-14 2-11L2-12Q0-15-2-12Z','#664031'));}
+/* 文明の道。左から順に並べるのではなく、空いている前列に棟ごとに置く。
+   鉄器・中世・産業革命の分かれ道を境に工法を変え、現代と星間にも対応。 */
+const DISTRICTS={
+ 海洋(e){
+  const quay=box(0,-3,34,4,e<7?'#be8a58':'#a9b5b8')+
+   [2,14,28].map(x=>box(x,-4,3,11,'#795138')).join('')+line('M1-2H32','#f5d599');
+  const cargo=e<7?group(4,-2,1.08,MARKS.帆船()):
+   line('M7-3L13-32L21-3M10-16H18L12-25M2-25L13-34L37-25H2M31-25V-13',INK,1.6)+
+   box(1,-28,37,3,e===10?'#93dce4':'#e5a548')+box(8,-24,10,7,'#cf8740')+box(26,-14,10,7,'#b75539');
+  const beacon=shadow(19)+shape('M1 0L5-28H14L18 0Z','#f5e4c1')+
+   shape('M11-28H14L18 0H13Z','#b59c83')+shape('M3-12L4-19H15L16-12Z',e===10?'#4388ae':'#c84b31')+
+   box(2,-30,15,3,'#776454')+box(4,-38,11,8,'#ffc858')+line('M7-37V-32','#fff8cc',2)+
+   shape('M1-38L9-44L18-38Z','#ac513a')+box(7,-7,4,7,INK);
+  return [quay+cargo,group(0,0,e<5?.7:e<7?.91:1.12,beacon)];
+ },
+ 商業(e){
+  const cloth=e>=9?'#26877e':'#bd4e30';
+  const market=shadow(29)+box(2,-16,2,16,INK)+box(25,-16,2,16,INK)+
+   shape('M-2-13L4-23H25L31-13Z',cloth)+
+   [4,12,20].map(x=>shape('M'+x+'-13l2-10h3l1 10z','#ffe6b8',.45)).join('')+
+   box(1,-6,27,6,'#bb8147')+[6,13,20].map((x,i)=>c(x,-8,3,['#d5552e','#f2b344','#8ea54c'][i],stroke())).join('');
+  const store=shadow(28)+box(0,-17,28,17,'#dfb579')+shape('M0-17L14-27L28-17Z','#944832')+
+   box(6,-13,16,13,'#835336')+line('M7-12L21 0M21-12L7 0','#daab69',1.3);
+  const hall=shadow(24)+shape('M0 0V-26H4V-31H8V-36H16V-31H20V-26H24V0Z',e>=9?'#498989':'#b96038')+
+   line('M1-24H23M1-14H23M10-32H14','#ffe1a2',1.5)+windowRow(24,-21,3,'#ffe4aa')+
+   shape('M7 0V-7Q12-15 17-7V0Z',INK)+(e>=7?c(12,-27,3,'#f9d065',stroke()):'');
+  return e<5?[market,store]:[market,store,hall];
+ },
+ 学問(e){
+  const tower=shadow(18)+box(0,-31,18,31,'#efe0bd')+box(13,-31,5,31,'#b69978')+
+   windowRow(16,-24,2)+windowRow(16,-15,2)+box(-2,-34,22,4,'#63608b')+
+   (e<5?shape('M-3-34L9-43L21-34Z','#62547d'):
+    shape('M1-35A16 16 0 0 1 17-51V-35Z','#d69a42')+line('M3-36L17-49M8-35L17-43','#765329',1));
+  const dome=shadow(30)+box(0,-16,30,16,'#e2d6ba')+windowRow(29,-11,4,'#4e5f75')+
+   shape('M0-16A15 15 0 0 1 30-16Z','#699eb4')+shape('M15-31Q24-26 22-16H30Q29-29 15-31Z','#496588')+
+   line('M2-17H28M6-21Q7-26 12-27','#e2efed',1.5)+
+   group(16,-28,1,shape('M-2-1L16-15L20-9L2 4Z',e===10?'#a9ebef':'#e2b267')+line('M15-16L21-8',INK,2.5));
+  return [WORKS.世界の書庫(),e<7?tower:dome];
+ },
+ 農業(e){
+  const fields=shadow(36)+[0,1,2].map(i=>group(6-i*3,6*i-12,.7+i*.15,
+   shape('M0 0L4-7Q13-12 32-7L36 0Z','#788842')+
+   shape('M4-7Q13-13 32-7Q21-1 4-7Z',i===1?'#96c8b6':'#e9c357'))).join('');
+  const fruit=tree(0,0,1,1)+[3,10,13,6].map((x,i)=>c(x,-15+(i%2?3:-3),2,'#e56d36',stroke(INK,.45))).join('');
+  const glass=shape('M0 0V-14L15-25L30-14V0Z','#abd8d2')+group(9,-1,.68,fruit)+
+   line('M0-14H30M6-14V0M15-25V0M24-14V0','#fff2d1',1.3);
+  const buildings=[fields,e>=7?glass:fruit];
+  if(e>=5)buildings.push(e>=9?MARKS.風力発電():MARKS.風車());
+  return buildings;
+ },
+ 城塞(e){
+  const stone=e<5?'#c19a70':e<7?'#d7c7ab':'#9ca9af';
+  const fort=shadow(34)+box(0,-15,34,15,stone)+[0,8,16,24,30].map(x=>box(x,-19,4,5,stone,0)).join('')+
+   line('M0-11H34M0-6H34M5-11V-6M28-11V-6','#806f5b')+shape('M11 0V-7Q17-15 23-7V0Z',INK)+
+   (e>=7?line('M13-5H21M13-3H21M13-1H21','#c48c52',1):'');
+  const roof=e<5?'M-2-27L8-32L18-27Z':e<7?'M-3-27L8-43L19-27Z':'M-3-27V-32H19V-27Z';
+  const watch=shadow(16)+box(1,-27,14,27,stone)+box(11,-27,4,27,'#817269')+
+   box(-1,-27,18,9,stone)+box(3,-24,10,3,INK)+shape(roof,e===10?'#66bfc9':'#974530')+
+   line('M8-32V-51',INK,1.4)+shape('M8-51Q14-53 23-48L19-46L23-43Q16-46 8-43Z','#cb4932');
+  return [fort,group(0,0,e<5?.76:1,watch)];
+ }
+};
 function crisis(type){
  if(type==='襲来')return group(340,108,1,Array.from({length:4},(_,i)=>group(i*12,0,.9,line('M0 0V-26','#6f4333',1.3)+shape('M1-26L10-22L1-18Z','#b65743')+person(0,0,.8,i,3))).join(''));
  if(type==='寒波')return r(0,0,W,H,'#c9dce8','opacity=".15"')+Array.from({length:28},(_,i)=>c((i*149+i*i*7)%400,(i*53+i*i*3)%122,1+(i%3)*.35,'#fcf7ed','opacity=".9"')).join('');
@@ -131,6 +193,18 @@ function draw(el,v){
    }
    const y=m==='帆船'?122:G-2+(i%2)*2;const ms=m==='水道橋'?.73:(works.length>=10?.78:1);
    actors.push([y,group(x,y,ms,MARKS[m]())]);if(m!=='帆船')used.push(x);}
+ if(Object.prototype.hasOwnProperty.call(DISTRICTS,v.path)){
+  const occupied=workCenters.concat(used.map(x=>x+12));
+  if(mark.includes('帆船'))occupied.push(mp[mark.indexOf('帆船')]+12);
+  DISTRICTS[v.path](e).forEach((body,i)=>{
+   // 密集時も発明の目印と重なりにくくし、両端が切れる縦長画面では中央を優先。
+   const score=x=>Math.min(42,...occupied.map(z=>Math.abs(z-x-12)))-Math.abs(x-[150,240,300][i])*.07;
+   const x=candidates.slice(0,-2).reduce((a,b)=>score(a)>=score(b)?a:b);
+   const y=v.path==='海洋'&&i===0?119:G+2;
+   actors.push([y,group(x,y,.95,body,'class="fs-district"')]);
+   occupied.push(x+12);used.push(x);
+  });
+ }
  const positions=[150,176,124,204,98,232,262,290,318,346,372,164,218,276,332,69];
  const n=Math.min(16,Math.max(2,2+Math.floor(Math.log10(Math.max(30,Number(v.people)||30)/30)*2.6)+Math.floor(e*.55)+Math.floor(city*4)));
  let count=0;for(let i=0;i<positions.length&&count<n;i++){const x=positions[(i+seed%3)%positions.length];if(used.some(u=>Math.abs(x-u)<21)||workCenters.some(u=>Math.abs(x-u)<(works.length>7?13:18)))continue;const y=G+(i%3)*2-3,k=Math.max(0,e-(i%4===3?2:i%3===2?1:0)),s=.72+(i%3)*.13;actors.push([y,group(x,y,s,HOUSES[k]())]);count++;}
