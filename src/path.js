@@ -89,8 +89,8 @@ X.init=s=>{old.init(s);fill(s)};X.migrate=s=>{old.migrate(s);fill(s)};
 X.locked=(s,n)=>N[n].path&&!s.pathInv?.[n]?'path':old.locked(s,n);
 X.goals=s=>Object.keys(s.pathInv||{});
 X.mult=(s,n,i)=>{let m=old.mult(s,n,i);if(s.paths?.length)for(const p of PN){const v=level(s,p);if(v){const t=PATH[p].tag,x=N[n].tags;if(x.includes(t[0]))m+=v;else if(x.includes(t[1]))m+=v/2}}return m};
-/* 今の道の印を分け合う隣どうしは、結びつきが2割から4割になる */
-X.bond=(s,a,b)=>{const p=cur(s);return p&&PATH[p].tag.some(t=>N[a].tags.includes(t)&&N[b].tags.includes(t))?2:1};
+/* 今の道の印を分け合う隣どうしは、結びつきが2倍になる */
+X.bond=(s,a,b)=>{const p=cur(s);return p&&PATH[p].tag.some(t=>F.tagsOf(s,a).includes(t)&&F.tagsOf(s,b).includes(t))?2:1};
 X.rates=(s,t)=>{
   const l={...old.rates(s,t)},p=cur(s),k=SC[s.era],g=F.mapGain(s);
   if(p==='海洋')for(const c of s.civs||[])if(c.met&&c.pact){t.mat+=1.1*k;t.food+=.6*k}
