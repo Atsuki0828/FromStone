@@ -11,13 +11,15 @@ async def main():
     async def clear():
       nonlocal over,hit
       for _ in range(12):
-        if not await pg.evaluate("document.querySelector('#dlg').open"):return
+        if not await pg.evaluate("document.querySelector('#dlg').open"):
+          await pg.wait_for_timeout(45)
+          if not await pg.evaluate("document.querySelector('#dlg').open"):return
         t=await pg.inner_text('#sheet')
         if '襲われた' in t: hit+=1
         if '文明は滅びた' in t: over=True;return
-        for q in ('[data-act^="take:"]','[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
+        for q in ('[data-act^="take:"]','[data-act^="ans:"]:not([disabled])','[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
           o=pg.locator('#sheet '+q);n=await o.count()
-          if n: await o.nth(R.randrange(n) if 'evt' in q or 'take' in q else 0).click();break
+          if n: await o.nth(R.randrange(n) if 'evt' in q or 'take' in q or 'ans' in q else 0).click();break
         else: await pg.locator('#sheet [data-act=close]').last.click()
     for t in range(170):
       for _ in range(4):
@@ -35,11 +37,11 @@ async def main():
         await pg.click('nav [data-tab=world]');await pg.click('[data-act=works]');w=pg.locator('#sheet [data-act^="work:"]:not([disabled])')
         if await w.count(): await w.first.click()
         await clear()
-      if t%6==3:
-        v=pg.locator('#v-world [data-act^="civ:"]');n=await v.count()
-        if n:
-          await v.nth(R.randrange(n)).click();d=pg.locator('#sheet [data-act^="deal:"]:not([disabled])');m=await d.count()
-          if m: await d.nth(R.randrange(m)).click()
+      if t%2:
+        v=pg.locator('#v-world [data-act^="cell:"]:not([disabled])')
+        if await v.count():
+          await v.first.click();d=pg.locator('#sheet [data-act^="settle2:"]:not([disabled])')
+          if await d.count(): await d.click()
           await clear()
       await pg.click('#turn');await pg.wait_for_timeout(25);await clear()
       if over or er or await pg.evaluate('!!FSUI.s.won2'):break

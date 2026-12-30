@@ -24,7 +24,9 @@ async def main():
       await pg.wait_for_timeout(400);await pg.screenshot(path=tag+'c.png');n0=await ev('FSUI.s.own.length')
       g=await ev(f"FS.partners(FSUI.s,'{a}').l.find(b=>{{const n=FS.R[FS.key('{a}',b)];return n&&!FSUI.s.own.includes(n)}})");await pg.click(f'#inv .tok[data-n="{g}"]');assert '使い切った' in await text() and await ev('FSUI.s.own.length')==n0
       await pg.reload();await pg.wait_for_timeout(1200);assert await ev('FS.trials(FSUI.s)')==0,'読み直しても回数は戻らない'
-      await pg.click('#turn');await pg.wait_for_timeout(200);await ev("()=>{const d=document.querySelector('#dlg');if(d.open)d.close();FSUI.s.event=null}");assert await ev('FS.trials(FSUI.s)')==3
+      await ev('FSUI.s.w2.reqAt=999');await pg.click('#turn')
+      for _ in range(6):
+        await pg.wait_for_timeout(120);await ev("()=>{const d=document.querySelector('#dlg');if(d.open)d.close();FSUI.s.event=null}");assert await ev('FS.trials(FSUI.s)')==3
       await pg.click('nav [data-tab=craft]')
       while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
       await pg.click('[data-f="残"]');await pg.click(f'#inv .tok[data-n="{a}"]');assert await pg.locator('#inv .tok.tried').count()>=2;assert '手がかり' in await text();await pg.click(f'#inv .tok[data-n="{g}"]');await pg.wait_for_timeout(600);await pg.screenshot(path=tag+'d.png');print(w,'当たり:',(await text()).replace('\\n',' ')[:60])

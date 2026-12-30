@@ -1,5 +1,5 @@
 /* 試作（相手6つ・外せるのは1手3回）の検査。 node tests/trial.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','engine','world','events2','events3','worlds','land','early','trial','path'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
 {for(const e of [1,2,3,4,5,6,7,8,9,10]){const s=F.fresh(e*7);s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e);const own0=s.own.length,o=F.open(s);let c1=0;
@@ -11,7 +11,7 @@ const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
  assert.equal(F.attempt(s,a,bad[3]).r,'spent');s.turn++;assert.equal(F.trials(s),3);assert.deepEqual(F.partners(s,a).x,bad.slice(0,3),'外した相手は手番をまたいで消えたまま');
  const good=c.l.find(b=>F.R[F.key(a,b)]);assert(['new','sealed'].includes(F.attempt(s,a,good).r));assert.equal(F.trials(s),3,'当たれば減らない');
  const t=JSON.parse(JSON.stringify(s));assert.deepEqual(F.partners(t,F.focus(s)[0]),F.partners(s,F.focus(s)[0]),'保存しても同じ候補');
- const g=F.fresh(1);assert(!F.limited(g));
+ {const g=F.fresh(1);assert(F.limited(g),'旧石器から同じ合成');for(const a of g.own){const c=F.partners(g,a);assert(c.l.length>=1&&c.l.length<=6)}assert(F.partners(g,'木').l.length>=2)}
  s.sealed={};const nx=Object.keys(N).filter(n=>N[n].era===5).slice(0,6);nx.forEach(n=>s.sealed[n]=1);s.era=5;assert.equal(F.bloom(s,3).length,3);assert(F.E[5].keys.filter(k=>nx.includes(k)).every(k=>s.own.includes(k)),'鍵から先に花開く');const ev=F.endTurn(s);assert.equal(ev.filter(e=>e.k==='bloom').length,1);console.log('規則 OK')}
 /* --- 難しさ。wise=当たりを一目で見抜く割合、tries=1手に使う気力（押す回数） --- */
 function play(seed,diff,wise,o={}){
