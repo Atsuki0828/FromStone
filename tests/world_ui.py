@@ -14,7 +14,7 @@ async def main():
       free=lambda:ev("()=>{const s=FSUI.s;s.w2.act=0;s.w2.na.forEach(c=>c.cd=0);FSUI.render()}")
       await pg.click('nav [data-tab=world]');await tips();await pg.wait_for_timeout(300);await shot('a')
       # 地図の土地を押して拓く
-      i=await ev("FS.settleable(FSUI.s).find(x=>!x.block&&x.own===-1)?.i");q=await ev(f"(()=>{{const e=document.querySelector('.atlas .fr[data-r=\"{i}\"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]}})()");await pg.mouse.click(*q);await pg.wait_for_timeout(200)
+      i=await ev("FS.settleable(FSUI.s).find(x=>!x.block&&x.own===-1)?.i");q=await ev(f"(()=>{{const e=document.querySelector('.atlas .fr[data-r=\"{i}\"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]}})()");await pg.mouse.click(*q);await pg.wait_for_function("document.querySelector('#dlg').open&&document.querySelector('#sheet h2')")
       if not await pg.locator('#sheet [data-act^="settle2:"]').count(): await ev("document.querySelector('#dlg').close()");await pg.locator('.map2 [data-act^="cell:"]').first.click()
       await pg.locator('#sheet [data-act^="settle2:"]').click();assert await ev("FS.w2.cellsOf(FSUI.s.w2,0).length")==2 and not await ev("FS.w2Act(FSUI.s)")
       # 地形に阻まれた土地の説明
