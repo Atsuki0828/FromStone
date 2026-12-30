@@ -11,6 +11,8 @@ F.TIPS=[
 ['link','board',s=>s.board.filter(Boolean).length>=3,'駒を押して「場所を移す」と、行動なしで並べ替えられます。同じ印を隣どうしに、合う土地の上に置くのがこつです。'],
 ['key','board',s=>s.turn>=4,'次の時代へは「鍵の発明」2つ、人口、知識の蓄えが要ります。盤面の下の条件か、画面中ほどの「ひらめき」を見てください。'],
 ['world','world',s=>1,'ここで決めたことは、盤面全体に効きます。政治のかたちは後から変えられます。'],
+['map','world',s=>s.era>=1,'地図の点線の土地は、資材で拓けます。港や鉱山は毎手の実りになります。'],
+['path','world',s=>(s.paths||[]).length>0,'道に合う印を隣り合わせに置くと、結びつきが4割増しになります。専用の発明は「注目」の駒から見つかります。'],
 ['work','world',s=>F.canWork(s).length>0,'大事業に着工できます。資材が余ったら、1手に1段ずつ注ぎましょう。'],
 ['civ','world',s=>F.met(s).length>0,'まずは贈り物で仲良くなると、技術を学んだり協定を結んだりできます。'],
 ['book','book',s=>1,'発明を押すと、作り方と史実のひとことが読めます。「？」を押すと、まだ見ぬ発明の謎かけが出ます。']];
@@ -24,6 +26,8 @@ F.epilogue=s=>{
   P.push(TOP[k]);
   const g=(s.govSeen||[]).filter(x=>x!=='寄り合い'),w=s.works||[],al=(s.civs||[]).filter(c=>c.ally).map(c=>c.n),foe=(s.civs||[]).filter(c=>c.met&&c.rel<-30).map(c=>c.n);
   P.push((first?`はじまりは「${first}」だった。`:'')+(g.length?`人々は${g.length>2?g.slice(0,2).join('、')+'など'+g.length+'つの政治':g.join('と')}を経験し、最後に「${s.gov}」を選んだ。`:'王も議会も持たず、最後まで寄り合いで決めた。'));
+  if(s.paths?.length)P.push(s.paths.length>1&&new Set(s.paths.map(x=>x.p)).size===1?`はじめに選んだ${F.PATH[s.paths[0].p].word}の道を、一度も離れなかった。`:`${s.paths.map(x=>F.PATH[x.p].word).filter((x,i,a)=>x!==a[i-1]).join('、')}。分かれ道に立つたび、人々は長く話し合った。`);
+  if((s.map?.o.length||1)>5)P.push(`拓いた土地は${s.map.o.length-1}。地図の余白は、少しずつ名前で埋まっていった。`);
   if(w.length)P.push(`大地には、${w.slice(-3).map(x=>`「${x}」`).join('')}${w.length>3?`をはじめ${w.length}の大事業`:''}が残る。`+(w.length>=8?'旅人は、一生かけても全部は見られないと言う。':''));
   if(s.earlyN)P.push(`時代に先んじた発明は${s.earlyN}つ。${s.earlyY>=1000?'千年早い夢を、笑わずに聞く人々がいた。':'少し早すぎた夢を、笑わずに聞く人々がいた。'}`);
   const bad=n('bad'),good=n('good');

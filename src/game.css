@@ -60,3 +60,16 @@ button.unk{width:100%;padding:0}
 @media(max-height:700px) and (max-width:899px){.lim[data-tab=craft] #goal{height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden}}
 /* 図鑑は見えている時代だけを描く */
 #v-book .grid{content-visibility:auto;contain-intrinsic-size:auto 700px}
+/* 世界地図 */
+#map{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#0003;border-radius:12px;padding:3px;margin-bottom:9px}
+#map svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none}#map line{stroke:#241c17;stroke-width:3;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.mc{aspect-ratio:1/.86;min-height:44px;border-radius:8px;padding:0;display:grid;place-items:center;color:#241c17;font-weight:900;font-size:16px}
+.mc i{font-style:normal;opacity:.75}.mc b{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#241c17;color:#fff;font-size:16px;z-index:1}.mc .ft{background:#fff;color:#241c17;border-radius:8px}
+.t川{background:#a9cfd8}.t山{background:#b9a893}.t森{background:#8fb07c}.t野{background:#d3cf93}.t海{background:#7fb0cf}.t丘{background:#c9b98a}
+.mc.fog{filter:saturate(.25) brightness(.72)}.mc.can{outline:3px dashed #241c17;outline-offset:-4px}
+.mc.me{box-shadow:inset 0 0 0 4px #ffd23e}.mc.me b:not(.ft){background:#ffd23e;color:#241c17}
+.mc.cv{box-shadow:inset 0 0 0 4px #a3432f}.mc.c1{box-shadow:inset 0 0 0 4px #3c5a99}.mc.c2{box-shadow:inset 0 0 0 4px #6b3f82}.mc.c0 b{background:#a3432f}.mc.c1 b{background:#3c5a99}.mc.c2 b{background:#6b3f82}
+/* 道 */
+.pick.paths button{align-items:flex-start}.pick.paths b{font-size:19px}.pick.paths em{font-style:normal;font-size:13px;background:#ffd23e;border-radius:7px;padding:1px 7px;margin-left:8px}.pick.paths .fx{margin:6px 0}
+.ph{display:flex;align-items:center;gap:8px;margin:14px 0 8px}.ph small{margin-left:auto;font:700 13px 'Zen Kaku Gothic New',sans-serif}
+.need{list-style:none;padding:0;margin:4px 0 0}.need li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.need li.ok{color:var(--g);font-weight:700}

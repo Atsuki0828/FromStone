@@ -15,9 +15,9 @@ async def main():
         t=await pg.inner_text('#sheet')
         if '襲われた' in t: hit+=1
         if '文明は滅びた' in t: over=True;return
-        for q in ('[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
+        for q in ('[data-act^="take:"]','[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
           o=pg.locator('#sheet '+q);n=await o.count()
-          if n: await o.nth(R.randrange(n) if 'evt' in q else 0).click();break
+          if n: await o.nth(R.randrange(n) if 'evt' in q or 'take' in q else 0).click();break
         else: await pg.locator('#sheet [data-act=close]').last.click()
     for t in range(170):
       for _ in range(4):
