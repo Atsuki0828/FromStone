@@ -1,5 +1,5 @@
 /* 生きている世界の検査。 node tests/nations.js 回数 [部分] */
-for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,V=F.w2,assert=require('assert'),RUNS=+process.argv[2]||20,only=process.argv[3];
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pct=(a,f)=>Math.round(a.filter(f).length/a.length*100)+'%';
 /* style: 鎖国=世界に何もしない 籠城=鎖国しつつ〈兵〉で備える 開拓 友好 威圧 征服 気まま */

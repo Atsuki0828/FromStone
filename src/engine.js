@@ -29,13 +29,15 @@ function note(s,t,k){s.log.push({y:Math.round(s.year),t,k,e:s.era});if(s.log.len
 
 const nb=(i,len)=>{const r=[];if(i%4)r.push(i-1);if(i%4<3&&i+1<len)r.push(i+1);if(i>=4)r.push(i-4);if(i+4<len)r.push(i+4);return r};
 function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))}
-function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
-function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k+=globalThis.FS.X?.bond?.(s,c.n,s.board[j].n)||1;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
+/* 隣どうしの結びつきの強さ（0＝なし 1＝同じ印 それ以上＝濃い印） */
+const bond=(s,a,b)=>{const f=globalThis.FS?.X?.link;return f?f(s,a,b):shares(a,b)?1:0},LINK=.12;
+function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&bond(s,c.n,s.board[j].n))L.push([i,j])});return L}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]){const v=bond(s,c.n,s.board[j].n);if(v)k+=v*(globalThis.FS.X?.bond?.(s,c.n,s.board[j].n)||1)}return 1+LINK*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
   const t={food:8,mat:1+2.4*SC[s.era]+s.pop*.05,know:1+s.pop*.03,stab:0,env:0},tag={};
-  s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m});
+  s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m;for(const g of s.mk?.[c.n]||[])tag[g]=(tag[g]||0)+(1+N[c.n].era)*m*.4});globalThis.FS.X?.pairs?.(s,t,tag);
   const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
   const envT=Math.max(0,Math.min(100,96-Math.min(9,s.era)*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
@@ -103,7 +105,7 @@ function combine(s,a,b){
   if(N[n].era>s.era){const f=!s.sealed[n];s.sealed[n]=1;(s.how??={})[n]??=[a,b];return {r:'sealed',n,first:f}}
   (s.how??={})[n]=[a,b];gain(s,n);return {r:'new',n};
 }
-function gain(s,n){s.own.push(n);delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
+function gain(s,n){s.own.push(n);globalThis.FS.X?.gained?.(s,n);if(s.far)delete s.far[n];delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
 function place(s,i,n){
   if(s.over||i<0||i>=s.board.length||!s.own.includes(n)||s.board.some(c=>c&&c.n===n))return 'no';
   const c=cost(s,n);if(s.ap<1)return 'ap';if(s.mat<c)return 'mat';
@@ -174,13 +176,13 @@ function judge(s){
   const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=popNeed(s)*1.05-q.food;
   const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
   const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length,lean=globalThis.FS.X?.lean?.(s);
-  return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).filter(j=>s.board[j]&&shares(s.board[j].n,n)).length;
+  return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).reduce((v,j)=>v+(s.board[j]?bond(s,s.board[j].n,n):0),0),pr=globalThis.FS.X?.pairAt?.(s,n,i),y=pr?globalThis.FS.pairFx(pr.n):{};for(const g in y)x[g]=(x[g]||0)+y[g];
     return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
   const used=new Set(s.board.filter(Boolean).map(c=>c.n)),keys=E[s.era].keys,stat=['food','mat','know','stab','env'].includes(f),j=judge(s);
-  let l=s.own.filter(n=>!used.has(n)&&N[n]);if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:N[n].tags.includes(f));
+  let l=s.own.filter(n=>!used.has(n)&&N[n]);if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:(s.mk?.[n]||[]).includes(f)||N[n].tags.includes(f));
   const m=new Map(l.map(n=>[n,stat?nodeFx(n)[f]:j(n,i)]));return l.sort((a,b)=>m.get(b)-m.get(a));
 }
 /* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */

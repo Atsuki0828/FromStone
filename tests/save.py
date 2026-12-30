@@ -12,8 +12,10 @@ async def main():
       for t in ('board','craft','world','book'): await q.click(f'nav [data-tab={t}]')
       for _ in range(12):
         await q.click('#turn');await q.wait_for_timeout(40)
-        for _ in range(6):
-          if not await q.evaluate("document.querySelector('#dlg').open"):break
+        for _ in range(30):
+          if not await q.evaluate("document.querySelector('#dlg').open"):
+            await q.wait_for_timeout(40) # 次の札が続けて出ることがある
+            if not await q.evaluate("document.querySelector('#dlg').open"):break
           x=q.locator('#sheet [data-act^="evt:"]:not([disabled])')
           if await x.count(): await x.first.click();continue
           if await q.locator('#sheet [data-act=cont]').count(): await q.click('#sheet [data-act=cont]');continue

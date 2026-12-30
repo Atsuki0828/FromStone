@@ -16,9 +16,11 @@ F.open=s=>{
   return o;
 };
 function deal(s,a,o){
-  const want=new Set(F.ways(s).filter(w=>w.key).map(w=>w.n)),order=l=>[...l].sort((x,y)=>(!!s.hints[y[1]]-!!s.hints[x[1]])||(want.has(y[1])-want.has(x[1]))||roll(s,a,...x)-roll(s,a,...y));
+  const want=new Set(F.ways(s).filter(w=>w.key).map(w=>w.n)),H=F.hue?.(s)||{},near=n=>Math.max(0,...N[n].tags.map(t=>H[t]||0)),order=l=>[...l].sort((x,y)=>(!!s.hints[y[1]]-!!s.hints[x[1]])||(want.has(y[1])-want.has(x[1]))||roll(s,a,...x)-near(x[1])*.8-roll(s,a,...y)+near(y[1])*.8);
   const pick=[],put=x=>{if(x&&!pick.includes(x[0]))pick.push(x[0])};
-  order(o.h).slice(0,o.h.length>5?2:1).forEach(put);if(o.p.length&&(!o.h.length||roll(s,a,'予',s.era,o.p.length)<.4))put(order(o.p)[0]);
+  /* 行き先の違う当たりを3つまで。どれを作るかを選べるように */
+  {const seen=new Set(),kinds=new Set(o.h.map(x=>x[1])).size;for(const x of order(o.h)){if(pick.length>=(kinds>4?3:kinds>1?2:1))break;if(!seen.has(x[1])){seen.add(x[1]);put(x)}}}
+  if(o.p.length&&(!o.h.length||roll(s,a,'予',s.era,o.p.length)<.4))put(order(o.p)[0]);
   /* 外れ役：当たりと同じ分野を2つまぜ、見た目だけでは選べないようにする */
   const cat=N[pick[0]].cat,pool=s.own.filter(b=>b!==a&&!pick.includes(b)&&!N[b].ai&&!R[key(a,b)]).map(b=>[b,roll(s,a,b,s.era)+(s.tried[key(a,b)]?2:0)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
   for(const b of [...pool.filter(b=>N[b].cat===cat).slice(0,2),...pool.filter(b=>N[b].cat!==cat),...pool])if(pick.length<SIZE&&!pick.includes(b))pick.push(b);

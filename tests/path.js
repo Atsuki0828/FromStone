@@ -1,5 +1,5 @@
 /* 文明の道の検査（世界と結末は tests/nations.js）。 node tests/path.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||20,P=Object.keys(F.PATH);
 /* --- 規則 --- */
 {for(const w in F.WORLD)for(let i=1;i<=30;i++){const s=F.fresh(i*77,null,{world:w}),c=F.mapCells(s);assert.equal(c.filter(x=>x.f).length,8);assert.equal(c.filter(x=>x.f==='港').length,w==='群雄の平原'?0:2);assert.deepEqual(F.mapCells(JSON.parse(JSON.stringify(s))),c)}
