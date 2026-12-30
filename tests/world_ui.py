@@ -14,7 +14,9 @@ async def main():
       free=lambda:ev("()=>{const s=FSUI.s;s.w2.act=0;s.w2.na.forEach(c=>c.cd=0);FSUI.render()}")
       await pg.click('nav [data-tab=world]');await tips();await pg.wait_for_timeout(300);await shot('a')
       # 地図の土地を押して拓く
-      i=await ev("FS.settleable(FSUI.s).find(x=>!x.block&&x.own===-1)?.i");q=await ev(f"(()=>{{const e=document.querySelector('.atlas .fr[data-r=\"{i}\"]').getBoundingClientRect();return [e.x+e.width/2,e.y+e.height/2]}})()");await pg.mouse.click(*q);await pg.wait_for_function("document.querySelector('#dlg').open&&document.querySelector('#sheet h2')")
+      # 都と資源の印の真上を押しても、その土地に届くこと
+      miss=await ev("""()=>{const a=document.querySelector('svg.atlas');let m=0,n=0;for(const e of a.querySelectorAll('.rs,.cap')){e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect(),X=q.x+q.width/2,Y=q.y+q.height/2;if(X<2||X>innerWidth-2)continue;n++;if(!document.elementFromPoint(X,Y)?.closest('[data-r]'))m++}return [m,n]}""");assert miss[0]==0 and miss[1]>3,miss
+      q=await ev("""()=>{for(const x of FS.settleable(FSUI.s).filter(x=>!x.block&&x.own===-1)){const e=document.querySelector(`.atlas .fr[data-r="${x.i}"]`);e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();for(const a of [.5,.35,.65])for(const b of [.5,.35,.65]){const X=q.x+q.width*a,Y=q.y+q.height*b;if(document.elementFromPoint(X,Y)?.closest('[data-r]')?.dataset.r==x.i)return [X,Y]}}}""");await pg.mouse.click(*q);await pg.wait_for_function("document.querySelector('#dlg').open&&document.querySelector('#sheet h2')")
       if not await pg.locator('#sheet [data-act^="settle2:"]').count(): await ev("document.querySelector('#dlg').close()");await pg.locator('.map2 [data-act^="cell:"]').first.click()
       await pg.locator('#sheet [data-act^="settle2:"]').click();assert await ev("FS.w2.cellsOf(FSUI.s.w2,0).length")==2 and not await ev("FS.w2Act(FSUI.s)")
       # 地形に阻まれた土地の説明
