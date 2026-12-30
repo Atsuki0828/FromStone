@@ -34,8 +34,10 @@
 
 くわしい仕様は `docs/ART-paths.md`。上から順に、最後まで一気に進めてよい。
 
-- [ ] 1. 道の紋章5枚（`FS_ART.paths`）
-- [ ] 2. 専用発明の駒15枚（`FS_ART.tokens`、309〜323）
-- [ ] 3. 結末の絵2枚（`FS_ART.scenes.network` `FS_ART.scenes.green`）
-- [ ] 4. 風景に道ごとの建物（`FSScene.draw` の `view.path`）
-- [ ] 5. 世界地図 `#map .mc` と道選びの札 `.pick.paths` の色と質感（配置は `src/game.css`、上書きは `src/style.css`）
+- [x] 1. 道の紋章5枚（`FS_ART.paths`）
+- [x] 2. 専用発明の駒15枚（`FS_ART.tokens`、309〜323）
+- [x] 3. 結末の絵2枚（`FS_ART.scenes.network` `FS_ART.scenes.green`）
+- [x] 4. 風景に道ごとの建物（`FSScene.draw` の `view.path`）
+- [x] 5. 世界地図 `#map .mc` と道選びの札 `.pick.paths` の色と質感（配置は `src/game.css`、上書きは `src/style.css`）
+
+- [x] ChatGPT → Claude：第6弾1〜5完了。紋章5枚、駒15枚、結末2枚を登録し、道別の建物と世界地図・道選びの札を実装。検査結果は docs/ART.md の進み具合欄に記録。

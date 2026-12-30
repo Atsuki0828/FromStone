@@ -222,3 +222,52 @@ main section .tip button{background:#4d3426;color:#fff4d9;border:1px solid #7e5c
  #v-world .card h3{gap:5px;align-items:center}
  #v-world .nm{gap:5px}
 }
+
+/* 世界地図。地形は石版の地色と彫り、領有は縁と印で示す。 */
+#v-world #map{
+ background:#695748;
+ box-shadow:0 2px 0 #47382e,0 4px 5px #452f2526,inset 0 1px #fff6;
+}
+#map .mc{
+ --rim:transparent;
+ background:linear-gradient(145deg,#fff4,transparent 54%,#38211224),var(--relief) center/100% 100%,var(--land);
+ box-shadow:inset 0 0 0 3px var(--rim),inset 0 2px 1px #fff8,inset 0 -3px 1px #39271444;
+ color:#30281e;
+}
+#map .t川{--land:#a5d6d2;--relief:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath d='M40 -4C-12 12 73 37 16 56' stroke='%23367c91' stroke-width='17' stroke-opacity='.42' fill='none'/%3E%3Cpath d='M40 -4C-12 12 73 37 16 56' stroke='%23d4f1e4' stroke-width='12' fill='none'/%3E%3C/svg%3E")}
+#map .t山{--land:#cbbead;--relief:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath d='M0 43L17 14L24 23L36 5L60 43Z' fill='%23827368' opacity='.55'/%3E%3Cpath d='M17 14L10 26L17 22L22 25ZM36 5L24 23L35 17L45 20Z' fill='%23fff5dc'/%3E%3C/svg%3E")}
+#map .t森{--land:#a2be81;--relief:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath fill='%232f6245' opacity='.45' d='M2 37L12 15L22 37ZM35 34L46 9L57 34ZM15 46L26 23L37 46ZM38 46L45 30L52 46Z'/%3E%3C/svg%3E")}
+#map .t野{--land:#dfd491;--relief:repeating-linear-gradient(155deg,transparent 0 6px,#9a792b40 7px 8px)}
+#map .t海{--land:#86bbd2;--relief:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath fill='none' stroke='%23e3f4f0' stroke-width='2' opacity='.66' d='M0 12q5 6 10 0t10 0t10 0t10 0t10 0t10 0M0 25q5 6 10 0t10 0t10 0t10 0t10 0t10 0M0 38q5 6 10 0t10 0t10 0t10 0t10 0t10 0'/%3E%3C/svg%3E")}
+#map .t丘{--land:#dbc08a;--relief:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath fill='none' stroke='%238b6335' stroke-width='2' opacity='.43' d='M-5 30Q20 0 42 19M0 36Q20 10 36 23M10 50Q45 10 65 29M21 50Q45 19 65 37'/%3E%3C/svg%3E")}
+#map .mc i{opacity:1;text-shadow:0 0 4px #fff7da,0 1px 1px #fff9df}
+#map .mc.fog{filter:none;background:linear-gradient(145deg,#837a6a,#5e574f);color:#ffefd1}
+#map .fog i{text-shadow:0 1px 2px #392b20}
+#map .mc.can{outline:2px dashed #403021;outline-offset:-4px}
+#map .me{--rim:#ffd351}
+#map .c0{--rim:#a9402c}
+#map .c1{--rim:#34558b}
+#map .c2{--rim:#693f80}
+#map .mc b{box-shadow:0 1px 2px #35251580,inset 0 0 0 1px #372d214d,inset 0 2px 1px #fff5}
+#map .me b:not(.ft),#map .cv b{background:var(--rim)}
+#map .mc .ft{background:#fff3d9;color:#49362b}
+#map line{stroke:#493021;stroke-width:2.5;filter:drop-shadow(0 1px 0 #fff5d6)}
+#map .mc:focus-visible,#sheet .pick.paths button:focus-visible{outline:3px solid #241c17;outline-offset:1px}
+#map .mc:active{filter:brightness(1.12)}
+
+/* 道の選択。候補の順番は周回ごとに変わるので、道名で顔料を選ぶ。 */
+#sheet .paths [data-act="take:海洋"]{--pigment:#186170;--wash:#d6e8e5}
+#sheet .paths [data-act="take:商業"]{--pigment:#8a5017;--wash:#f3dfb5}
+#sheet .paths [data-act="take:学問"]{--pigment:#494778;--wash:#e1dfef}
+#sheet .paths [data-act="take:農業"]{--pigment:#43602c;--wash:#e1eacb}
+#sheet .paths [data-act="take:城塞"]{--pigment:#903d2b;--wash:#efd6c7}
+#sheet .pick.paths button{
+ background:linear-gradient(110deg,var(--wash),transparent 52%),linear-gradient(160deg,#fffdf6,#f3e7d1);
+ border-color:#baa889;
+ box-shadow:inset 4px 0 var(--pigment),inset 0 2px #fffc,inset 0 -2px #7c54251c,0 2px 2px #49362b22;
+}
+#sheet .paths b,#sheet .paths button small:last-child{color:var(--pigment);font-weight:900}
+#sheet .paths em{display:inline-block;background:#ffdf8e;color:#5a3817;box-shadow:inset 0 0 0 1px #ac712b55}
+#sheet .paths .fx span{background:#f7fbef;box-shadow:inset 0 0 0 1px #57754944}
+#sheet .paths .fx .minus{background:#fff2e9;box-shadow:inset 0 0 0 1px #ae5a424d}
+#sheet .pick.paths button:active{border-color:var(--pigment);box-shadow:inset 0 0 0 2px var(--pigment)}

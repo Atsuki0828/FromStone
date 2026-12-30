@@ -308,7 +308,22 @@ globalThis.FS_ART={
     "火星の森": "art/tokens/305.webp",
     "宇宙昇降機": "art/tokens/306.webp",
     "星間交易": "art/tokens/307.webp",
-    "新しい大地": "art/tokens/308.webp"
+    "新しい大地": "art/tokens/308.webp",
+    "三段櫂船": "art/tokens/309.webp",
+    "造船所": "art/tokens/310.webp",
+    "定期航路": "art/tokens/311.webp",
+    "隊商宿": "art/tokens/312.webp",
+    "商館": "art/tokens/313.webp",
+    "証券取引所": "art/tokens/314.webp",
+    "学堂": "art/tokens/315.webp",
+    "天文台": "art/tokens/316.webp",
+    "研究所": "art/tokens/317.webp",
+    "千枚田": "art/tokens/318.webp",
+    "輪作": "art/tokens/319.webp",
+    "農業試験場": "art/tokens/320.webp",
+    "見張り塔": "art/tokens/321.webp",
+    "山城": "art/tokens/322.webp",
+    "要塞鉄道": "art/tokens/323.webp"
   },
   "eras": {
     "0": "art/eras/0.webp",
@@ -337,7 +352,9 @@ globalThis.FS_ART={
   "scenes": {
     "win": "art/scenes/win.webp",
     "ruin": "art/scenes/ruin.webp",
-    "win2": "art/scenes/win2.webp"
+    "win2": "art/scenes/win2.webp",
+    "network": "art/scenes/network.webp",
+    "green": "art/scenes/green.webp"
   },
   "works": {
     "巨石の環": "art/works/01.webp",
@@ -416,5 +433,12 @@ globalThis.FS_ART={
     "カジャール": "art/civs/10.webp",
     "ハルシオ": "art/civs/11.webp",
     "ユルガ": "art/civs/12.webp"
+  },
+  "paths": {
+    "海洋": "art/paths/01.webp",
+    "商業": "art/paths/02.webp",
+    "学問": "art/paths/03.webp",
+    "農業": "art/paths/04.webp",
+    "城塞": "art/paths/05.webp"
   }
 };
