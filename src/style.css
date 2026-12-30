@@ -271,3 +271,79 @@ main section .tip button{background:#4d3426;color:#fff4d9;border:1px solid #7e5c
 #sheet .paths .fx span{background:#f7fbef;box-shadow:inset 0 0 0 1px #57754944}
 #sheet .paths .fx .minus{background:#fff2e9;box-shadow:inset 0 0 0 1px #ae5a424d}
 #sheet .pick.paths button:active{border-color:var(--pigment);box-shadow:inset 0 0 0 2px var(--pigment)}
+
+/* v2.0 大陸と年代記。地域の形、地形色、国ごとの色は worldui.js の SVG を使う。 */
+svg.atlas{
+ background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 6px),
+            radial-gradient(ellipse at 36% 24%,#736b5d,#4a4843);
+ box-shadow:0 0 0 1px #624c37,0 2px 3px #40241135;
+}
+svg.atlas .fog{fill:transparent}
+svg.atlas .sea{fill:#5798a1;stroke:#5798a1;stroke-width:1.1}
+svg.atlas .shore path{fill:#a8d2c5;stroke:#a8d2c5;stroke-width:8}
+svg.atlas .shore{filter:drop-shadow(0 1px 1px #254f57)}
+svg.atlas .ld2{stroke:#755b3f;stroke-opacity:.34;stroke-width:.85;stroke-linejoin:round}
+svg.atlas .ow{fill-opacity:.57}
+svg.atlas .bd,svg.atlas .bm{stroke-linecap:round;stroke-linejoin:round}
+svg.atlas .bd{stroke:#49372c;stroke-width:1.65}
+svg.atlas .bm{stroke:#ffdb60;stroke-width:5.8}
+svg.atlas .riv{stroke:#287fa1;stroke-width:2.7;filter:drop-shadow(0 1px 0 #e2f5df)}
+svg.atlas .mk{opacity:.96;stroke-width:1.55;filter:drop-shadow(0 1px 0 #fff1c3)}
+/* 拓ける土地は破線、選択中は実線。交易・脅威・戦争の線とは色と間隔を変える。 */
+svg.atlas .fr{
+ fill:#fff6c9;fill-opacity:.22;stroke:#644c2b;stroke-width:1.65;stroke-dasharray:3 4;
+ stroke-linejoin:round;filter:drop-shadow(0 1px .6px #fffbe3);
+}
+svg.atlas .sl{stroke:#ffda37;stroke-width:3.3;stroke-linejoin:round;filter:drop-shadow(0 0 1px #382a1f)}
+svg.atlas .rt,svg.atlas .th,svg.atlas .wr{filter:drop-shadow(0 1px 0 #fff6d4)}
+svg.atlas .rt{stroke:#124c58;stroke-width:2.7;stroke-dasharray:.5 5}
+svg.atlas .th{stroke:#a83422;stroke-width:2.5;stroke-dasharray:8 6}
+svg.atlas .wr{stroke:#a83422;stroke-width:4}
+svg.atlas .cap{stroke:#39291e;stroke-width:1.5;filter:drop-shadow(0 1px .6px #fff3ce)}
+svg.atlas .ci{stroke:#37271c;fill:#fffbea}
+svg.atlas .cn,svg.atlas .ru{paint-order:stroke;stroke:#fff4d7;stroke-width:3px;stroke-linejoin:round;fill:#35271d}
+svg.atlas .rs{fill:#47362b;stroke:#fff1ce;stroke-width:1.2}
+svg.atlas .rt2{fill:#fff9e8}
+#v-world .map2 .chip{color:#423222;background:#fff8e6;border-color:#ae9673;box-shadow:inset 0 -2px #7c592724}
+#v-world .map2 .chip:disabled{background:#e5dece;color:#736756;box-shadow:none}
+#sheet #rpr{accent-color:#386a68}
+
+/* 気質の印を明るい石地に置き、外周には地図と同じ国の色を残す。 */
+#v-world .nats .dot,#sheet h2 .dot{
+ box-shadow:0 0 0 1px #513b2a88,inset 0 1px #fff6,0 2px 2px #432c1826;
+}
+#sheet h2 .dot.img{width:56px;height:56px;margin-right:3px}
+.dot.img img{object-fit:contain;background:radial-gradient(circle closest-side,#fff8e5 79%,#cbb698 81%,transparent 84%)}
+#v-world .nats button+button{border-top-color:#8e735540}
+#v-world .nats small,#v-world .nats em{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#v-world .nats small{color:#695a49}
+#v-world .nats em{color:#4f3824}
+#v-world .nats .pb,#sheet .rel .meter{
+ background:#ded4be;box-shadow:inset 0 1px 2px #47312144,0 1px #fff9;
+}
+#v-world .nats .pb i,#sheet .rel .meter i{
+ border-radius:5px;box-shadow:inset 0 1px #fff5,inset 0 -2px #3b281d38;
+}
+#sheet .rel .meter:not(.neg) i{background-color:#327362}
+#sheet .rel .meter.neg i{background-color:#ad412e}
+#sheet .rel b{font-variant-numeric:tabular-nums}
+#sheet .quote{
+ background:linear-gradient(100deg,#e8ddc3,transparent);border-left-color:#956531;
+ color:#493322;border-radius:2px 10px 10px 2px;
+}
+#sheet .show button{border-radius:14px}
+#sheet .show .tok{
+ background:linear-gradient(140deg,#fffcef,#efe3ca);border-color:#b99f79;
+ box-shadow:inset 1px 1px #fff,inset 0 -3px #98724633,0 2px 2px #49362b30;
+}
+#sheet .show .tok .m{overflow-wrap:anywhere;line-height:1.25}
+#sheet .show .ef i{
+ background:#ece3d1;color:#48392d;box-shadow:inset 0 0 0 1px #81654440;
+ font-size:13px;line-height:1.4;overflow-wrap:anywhere;text-wrap:balance;
+}
+#sheet .show .ef .plus{background:#e0eddc;color:#255636;box-shadow:inset 0 0 0 1px #456d413d}
+#sheet .show .ef .minus{background:#f8dfd1;color:#8e3022;box-shadow:inset 0 0 0 1px #a54d3440}
+#v-world .nats button:enabled:active,#sheet .show button:active .tok{background:#ead8ae}
+#v-world .map2 .chip:focus-visible,#v-world .nats button:focus-visible,#sheet .show button:focus-visible{
+ outline:3px solid #244e51;outline-offset:1px;
+}
