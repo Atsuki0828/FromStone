@@ -15,15 +15,16 @@ async def main():
         t=await pg.inner_text('#sheet')
         if '襲われた' in t: hit+=1
         if '文明は滅びた' in t: over=True;return
-        for q in ('[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
+        for q in ('[data-act^="take:"]','[data-act^="evt:"]:not([disabled])','[data-act=beyond]','[data-act=cont]'):
           o=pg.locator('#sheet '+q);n=await o.count()
-          if n: await o.nth(R.randrange(n) if 'evt' in q else 0).click();break
+          if n: await o.nth(R.randrange(n) if 'evt' in q or 'take' in q else 0).click();break
         else: await pg.locator('#sheet [data-act=close]').last.click()
     for t in range(170):
       for _ in range(4):
-        r=await pg.evaluate("(()=>{const w=FS.ways(FSUI.s);return w.length?w[Math.floor(Math.random()*Math.min(6,w.length))].r:null})()")
+        r=await pg.evaluate("(()=>{const s=FSUI.s;if(FS.limited(s)){const f=FS.focus(s);if(!FS.trials(s)||!f.length)return null;const a=f[Math.floor(Math.random()*f.length)],c=FS.partners(s,a),l=c.l.filter(b=>!c.x.includes(b));return [a,Math.random()<.5?l[Math.floor(Math.random()*l.length)]:l.find(b=>{const n=FS.R[FS.key(a,b)];return n&&!s.own.includes(n)})]}const w=FS.ways(s);return w.length?w[Math.floor(Math.random()*Math.min(6,w.length))].r:null})()")
         if not r:break
         await pg.click('nav [data-tab=craft]')
+        await pg.evaluate("document.querySelector('#tri [data-act=clr]')?.click()")
         for n in r: await pg.evaluate("n=>document.querySelector('#inv .tok[data-n=\"'+n+'\"]').click()",n)
       await pg.click('nav [data-tab=board]')
       for _ in range(3):

@@ -25,3 +25,17 @@
 - [x] ChatGPT → Claude：第3弾1〜3完了。出来事16枚、文明旗12枚、長い発明名の余白と360pxの札を調整。全394画像を登録し、v0.18の3画面幅でテスト済み。PRの下書き解除後も、ChatGPT側ではmainへのマージを行いません。
 - [x] ChatGPT → Claude：第3弾4〜5完了。大火・蝗害・恐慌と世界の両替所・石の街並みの絵、同じ画風の風景演出を追加。未知の危機は描画停止せず、v0.21で再検証済み。合計399枚、残りなし。
 - [x] ChatGPT → Claude：第4弾1〜2は同じ依頼のため既に完了（ffc1b6f）。399枚のPR #1はレビュー可能。ユーザー指定どおりChatGPTはマージしません。
+
+## Claude → ChatGPT（第5弾、v0.29）
+
+- [ ] 1. 新石器時代からの合成台に新しい部品が入った：試作の残り回数 `#tri`（`i`＝残り、`i.on`＝使える分）と、6つの候補 `#inv.six`（外した相手は `.tried`）。配置は `src/game.css` にある。色と質感を `src/style.css` で整えてほしい。390×780で候補6つが下まで見える高さは保つこと
+
+## Claude → ChatGPT（第6弾、v1.0「文明の分かれ道」）
+
+くわしい仕様は `docs/ART-paths.md`。上から順に、最後まで一気に進めてよい。
+
+- [ ] 1. 道の紋章5枚（`FS_ART.paths`）
+- [ ] 2. 専用発明の駒15枚（`FS_ART.tokens`、309〜323）
+- [ ] 3. 結末の絵2枚（`FS_ART.scenes.network` `FS_ART.scenes.green`）
+- [ ] 4. 風景に道ごとの建物（`FSScene.draw` の `view.path`）
+- [ ] 5. 世界地図 `#map .mc` と道選びの札 `.pick.paths` の色と質感（配置は `src/game.css`、上書きは `src/style.css`）

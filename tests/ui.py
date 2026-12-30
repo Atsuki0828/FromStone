@@ -12,6 +12,8 @@ async def play(b,w,h,seed,turns):
       t=await pg.inner_text('#sheet h2')
       if len(shots)<40 and t not in shots:
         shots.add(t)
+      o=pg.locator('#sheet [data-act^="take:"]')
+      if await o.count(): await o.nth(R.randrange(3)).click();continue
       o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
       if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       z=pg.locator('#sheet [data-act=begin]')
@@ -28,9 +30,10 @@ async def play(b,w,h,seed,turns):
     while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
     # 合成：実際に駒を2回押す
     for _ in range(3):
-      p=await pg.evaluate("(()=>{const w=FS.ways(FSUI.s);return w.length?w[0].r:null})()")
+      p=await pg.evaluate("(()=>{const s=FSUI.s;if(FS.limited(s)){if(!FS.trials(s))return null;for(const a of FS.focus(s)){const c=FS.partners(s,a),l=c.l.filter(b=>!c.x.includes(b));return [a,Math.random()<.3?l[0]:l.find(b=>{const n=FS.R[FS.key(a,b)];return n&&!s.own.includes(n)})]}return null}const w=FS.ways(s);return w.length?w[0].r:null})()")
       if not p:break
       await pg.click('nav [data-tab=craft]')
+      if await pg.evaluate('FS.limited(FSUI.s)') and await pg.locator('#tri [data-act=clr]').count(): await pg.click('#tri [data-act=clr]')
       for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
     await pg.click('nav [data-tab=board]')
     for _ in range(3):
@@ -49,6 +52,11 @@ async def play(b,w,h,seed,turns):
       if await v.count():
         await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="deal:"]:not([disabled])')
         if await d.count(): await d.nth(R.randrange(await d.count())).click()
+        await clear()
+      m=pg.locator('#v-world .mc.can')
+      if await m.count():
+        await m.first.click();k=pg.locator('#sheet [data-act^="settle:"]:not([disabled])')
+        if await k.count(): await k.click()
         await clear()
       await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
     if t%9==7:

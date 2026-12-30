@@ -30,7 +30,7 @@ function note(s,t,k){s.log.push({y:Math.round(s.year),t,k,e:s.era});if(s.log.len
 const nb=(i,len)=>{const r=[];if(i%4)r.push(i-1);if(i%4<3&&i+1<len)r.push(i+1);if(i>=4)r.push(i-4);if(i+4<len)r.push(i+4);return r};
 function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))}
 function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&shares(c.n,s.board[j].n))L.push([i,j])});return L}
-function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k++;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]&&shares(c.n,s.board[j].n))k+=globalThis.FS.X?.bond?.(s,c.n,s.board[j].n)||1;return 1+.2*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
@@ -43,7 +43,7 @@ function rates(s){
   const stabT=Math.max(0,Math.min(100,54-Math.min(9,s.era)*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
   return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
-const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22));
+const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22)*(s.early?.[n]&&N[n].era>s.era?1.5:1));
 
 function ruin(s){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}
 const CR={
@@ -60,7 +60,7 @@ function defence(s,name,q){
   const c=CR[name];let need=(1+s.era)*(2+s.era*.09),p=0;for(const t of c.tags)p+=(q.tag[t]||0);
   if(name==='襲来'){const r=globalThis.FS.X?.raid(s);if(r){p+=need*r.help;need*=r.need}}
   if(name==='反乱')p+=Math.max(0,s.stab-35)/30*need;
-  need*=globalThis.FS.X?.need?.(s)||1;p+=need*(globalThis.FS.X?.help?.(s,name)||0);
+  need*=globalThis.FS.X?.need?.(s,name)||1;p+=need*(globalThis.FS.X?.help?.(s,name)||0);
   if(c.env)p=p*.5+Math.max(0,s.env-25)/35*need;
   return {p,need,r:1-Math.min(1,p/need)};
 }
@@ -115,15 +115,19 @@ const thinkCost=s=>Math.round(14*SC[s.era]*2**(s.think||0));
 function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)return false;s.know-=c;s.think=(s.think||0)+1;s.ap++;return true}
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 /* 次の時代へ進むのに要る知識（進んでも減らない） */
-const lore=s=>Math.round((s.era?55:14)*SC[s.era]);
+const lore=s=>Math.round((s.era?55:14)*SC[s.era]*(globalThis.FS?.X?.lore?.(s)||1));
+const popNeed=s=>Math.round(E[s.era].pop*(globalThis.FS?.X?.pop?.(s)||1));
 function gate(s){
   const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era>=9,need=last?1:2;
   const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:on(n)})),k=keys.filter(x=>x.on).length;
   const L=[{t:last?`「${e.keys[0]}」を盤面に置く`:'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
-    {t:'人口の規模',v:`${Math.floor(s.pop)}/${e.pop}`,ok:s.pop>=e.pop},{t:'知識の蓄え',v:`${Math.floor(s.know)}/${lore(s)}`,ok:s.know>=lore(s)},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
+    {t:'人口の規模',v:`${Math.floor(s.pop)}/${popNeed(s)}`,ok:s.pop>=popNeed(s)},{t:'知識の蓄え',v:`${Math.floor(s.know)}/${lore(s)}`,ok:s.know>=lore(s)},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
   if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
   return {L,ok:L.every(x=>x.ok)};
 }
+/* 時代が追いついた予言。鍵の発明から先に花開く */
+const due=s=>Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era).sort((a,b)=>E[s.era].keys.includes(b)-E[s.era].keys.includes(a));
+function bloom(s,m){const l=due(s).slice(0,m);l.forEach(n=>gain(s,n));return l}
 function advance(s){
   if(!gate(s).ok||s.over)return null;
   if(s.era===10){if(!s.won2){s.won2=true;note(s,'新しい大地に、最初の足あとがつく。','era')}return {win:true}}
@@ -131,19 +135,19 @@ function advance(s){
   s.era++;const gap=E[s.era].y-s.year;if(gap>0)s.year+=gap*.85; /* 新しい技術が世に広まるまでの年月 */s.eraTurn=s.turn;s.stab=Math.min(100,s.stab+8);s.ap=3;
   while(s.board.length<E[s.era].slots)s.board.push(null);
   note(s,`${E[s.era].n}が始まる。`,'era');
-  const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=s.era);got.forEach(n=>gain(s,n));
-  return {got,diff:E[s.era].y-s.year};
+  const caught=globalThis.FS.catchUp?.(s)||[],got=bloom(s,3);
+  return {caught,got,rest:due(s).length,diff:E[s.era].y-s.year};
 }
 /* 星の船を打ち上げた後、星間時代へ */
 function beyond(s){
   if(!s.won||s.era!==9)return null;s.era=10;s.eraTurn=s.turn;s.year=Math.max(s.year+30,E[10].y);s.stab=Math.min(100,s.stab+15);s.ap=3;while(s.board.length<E[10].slots)s.board.push(null);
-  note(s,'星間時代が始まる。','era');const got=Object.keys(s.sealed).filter(n=>N[n]&&N[n].era<=10);got.forEach(n=>gain(s,n));return got;
+  note(s,'星間時代が始まる。','era');globalThis.FS.catchUp?.(s);return bloom(s,3);
 }
 /* 今すぐ作れる未発見の合成。鍵につながるものを先に */
 function ways(s){
   const own=new Set(s.own),out=[];
-  for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era&&!N[n].ai&&!globalThis.FS.X?.locked?.(s,n)){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
-  const want=new Set(),q=E[s.era].keys.filter(k=>!own.has(k));
+  for(const n in N)if(!own.has(n)&&N[n].era<=s.era&&!N[n].ai&&!globalThis.FS.X?.locked?.(s,n)){const r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b));if(r)out.push([n,r])}
+  const want=new Set(),q=[...E[s.era].keys,...(globalThis.FS.X?.goals?.(s)||[])].filter(k=>!own.has(k));
   while(q.length){const n=q.pop();if(want.has(n))continue;want.add(n);const rs=N[n].rec.map(r=>r.filter(x=>!own.has(x))).sort((a,b)=>a.length-b.length);if(rs[0])q.push(...rs[0])}
   return out.sort((a,b)=>(want.has(b[0])-want.has(a[0]))||N[a[0]].era-N[b[0]].era).map(x=>({n:x[0],r:x[1],key:want.has(x[0])}));
 }
@@ -152,9 +156,12 @@ function hint(s){
   const cur=w.find(x=>s.hints[x.n]&&s.hints[x.n]<3)||w[0],lv=(s.hints[cur.n]||0)+1,c=Math.round((2+2*lv)*SC[s.era]);
   return {...cur,lv,c};
 }
+/* 狙った発明の手がかり。lv: 1=謎かけだけ 2=片方 3=両方 */
+function riddle(s,n){const own=new Set(s.own),r=N[n].rec.find(([a,b])=>own.has(a)&&own.has(b))||null,lv=Math.max(1,s.hints[n]||1),lk=!!globalThis.FS.X?.locked?.(s,n);return {n,r:lk?null:r,lk,lv,c:Math.round((2+2*(lv+1))*SC[s.era])}}
+function buyRiddle(s,n){const q=riddle(s,n);if(!q.r||q.lv>2||s.know<q.c)return false;s.know-=q.c;s.hints[n]=q.lv+1;return true}
 function buyHint(s){const h=hint(s);if(!h||s.know<h.c)return null;s.know-=h.c;s.hints[h.n]=h.lv;return h}
 function missText(s,a,b){
-  const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&!s.sealed[n]&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
+  const own=new Set(s.own),left=x=>{const o=[];for(const n in N)if(!own.has(n)&&N[n].era<=s.era)for(const r of N[n].rec)if(r.includes(x)&&own.has(r[0])&&own.has(r[1]))o.push(r[0]===x?r[1]:r[0]);return o};
   const CN={自:'自然',技:'技術',生:'生業',社:'社会',文:'文化'},A=left(a),B=left(b);
   if(A.some(x=>N[x].cat===N[b].cat&&x!==b))return `惜しい。「${a}」は、別の〈${CN[N[b].cat]}〉となら結びつく。`;
   if(B.some(x=>N[x].cat===N[a].cat&&x!==a))return `惜しい。「${b}」は、別の〈${CN[N[a].cat]}〉となら結びつく。`;
@@ -164,11 +171,11 @@ function missText(s,a,b){
 }
 /* 今の困りごとに照らした、発明 n を枠 i に置く価値 */
 function judge(s){
-  const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=E[s.era].pop*1.05-q.food;
+  const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=popNeed(s)*1.05-q.food;
   const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
-  const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length;
+  const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length,lean=globalThis.FS.X?.lean?.(s);
   return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).filter(j=>s.board[j]&&shares(s.board[j].n,n)).length;
-    return (x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+    return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
@@ -192,5 +199,5 @@ function lineage(s,n){
   const path=go(n,new Set());return {path,all:all.size};
 }
 const people=p=>{const v=30*Math.pow(p/10,4.55);return v};
-globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,advance,beyond,ways,hint,buyHint,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
+globalThis.FS={E,N,R,SC,CR,key,fresh,note,links,mult,nodeFx,rates,cost,defence,endTurn,combine,gain,place,remove,swap,gate,lore,popNeed,due,bloom,advance,beyond,ways,hint,buyHint,riddle,buyRiddle,missText,recommend,swapIdea,lineage,stale,think,thinkCost,people,shares,stepOf,nb,addAI,addAIRecipe};
 })();

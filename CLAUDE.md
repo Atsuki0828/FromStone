@@ -7,17 +7,17 @@
 
 | 担当 | ファイル | 作業ブランチ |
 |---|---|---|
-| Claude（ゲーム性） | `index.html` `src/data*.js` `src/notes.js` `src/engine.js` `src/world.js` `src/worlds.js` `src/land.js` `src/game.css` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
+| Claude（ゲーム性） | `index.html` `src/data*.js` `src/notes.js` `src/engine.js` `src/world.js` `src/worlds.js` `src/land.js` `src/early.js` `src/trial.js` `src/path.js` `src/story.js` `src/ev*.js` `src/game.css` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
 | ChatGPT（グラフィック） | `art/**` `src/scene.js` `src/style.css` `docs/ART.md` の進み具合欄 | `chatgpt/art` |
 
 相手のファイルに変更が要るときは、直さずに `docs/REQUESTS.md` に1行足す。`main` へは直接入れず、Pull Request にする。
 
 ## 境目の約束（変えるときは両者の合意が要る）
 
-- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ|大火|蝗害|恐慌, works 完成した大事業名の配列, seed}`。何度呼ばれてもよいこと。11番目の時代（10＝星間時代）の描画に対応したら `FSScene.max=10` を設定する。それまでは 9 が渡される。
+- `FSScene.draw(el, view)`：風景を描き直す。`view = {era 0-9, people 人数, env 0-100, stab 0-100, placed 発明名の配列, crisis null|疫病|寒波|襲来|干ばつ|反乱|土砂崩れ|大火|蝗害|恐慌, works 完成した大事業名の配列, path null|海洋|商業|学問|農業|城塞（v1.0で追加。使わなくても動く）, seed}`。何度呼ばれてもよいこと。11番目の時代（10＝星間時代）の描画に対応したら `FSScene.max=10` を設定する。それまでは 9 が渡される。
 - `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
 - `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
-- `FS_ART.works[大事業名]` `FS_ART.govs[政体名]` `FS_ART.worlds[大地名]` `FS_ART.civs[文明名]`：56pxで出る印（256×256、透明）。`FS_ART.crises[危機名]` `FS_ART.scenes.win` `FS_ART.scenes.ruin` `FS_ART.scenes.win2` `FS_ART.events[場面名]`：札の上に出る横長の絵（800×400）。どれも無ければ出さない。
+- `FS_ART.works[大事業名]` `FS_ART.govs[政体名]` `FS_ART.worlds[大地名]` `FS_ART.civs[文明名]` `FS_ART.paths[道名]`：56pxで出る印（256×256、透明）。`FS_ART.crises[危機名]` `FS_ART.scenes.win` `FS_ART.scenes.ruin` `FS_ART.scenes.win2` `FS_ART.scenes.network` `FS_ART.scenes.green` `FS_ART.events[場面名]`：札の上に出る横長の絵（800×400）。どれも無ければ出さない。
 - 画面の id と class（`.tok .k .m .t .cell .empty #bench #inv #stats #goal #sheet .row .chip` など）は名前を変えない。
 - `src/game.css` は新しい部品の配置だけを持つ。`style.css` の後に読み込まれるので、見た目を変えたいときは詳細度を上げて `style.css` 側で上書きする。対象は `.card .meter .flag .pick .sec .ld .steps .note .achs #chart`。
 - 発明の名前は保存データの鍵。変更・削除しない。追加はよい。
@@ -27,7 +27,10 @@
 
 - `node tests/check.js`：合成の重複、全発明への到達、画像の有無
 - `node tests/bot.js 0`：おすすめに従う人は全員到達（70〜90手）、無策の人は全員滅亡、が目安。`node tests/bot.js 2` で腕前別、`node tests/bot.js 2 worlds` で大地別
-- `python3 -m http.server 8123` の後、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
+- `node tests/early.js 30`：時代の先取り。選んで使えば少し得、手当たり次第だと損、が目安
+- `node tests/path.js 30`：道・地図・結末。道ごとの手数の差1割以内、違う道の盤面の重なり2割以下、滅亡0が目安。`python3 tests/path_ui.py` はその画面
+- `node tests/trial.js 30`：試作。標準で、当てずっぽうは約100手、よく考える人は約50手、滅亡0が目安。`python3 tests/trial_ui.py` はその画面
+- `python3 -m http.server 8123` の後、`python3 tests/early_ui.py`（先取りの画面）、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
 
 公開用の組み立ては `node tools/pack.js 出力先`（画像を1つにまとめる）。
 
