@@ -17,8 +17,8 @@ function follow(s,ev){const w=W(s);for(const x of w.wars)if(x.aid!=null&&x.a&&x.
 
 /* ---- 国境の小競り合い ---- */
 const edge=(s,k)=>V.adj(s,k).has(0)||V.adj(s,0).has(k);
-function raid(s,ev){const w=W(s);if(w.req||s.era<1||s.turn<11||warOf(w,0)||w.lord!=null||w.peace>s.turn||s.crisis||s.event!=null||(w.calm||0)>s.turn||s.turn-(w.raidT??-9)<9||s.turn-s.eraTurn>14)return; /* 足踏みで苦しい時には重ねない */
-  const P=s.diff==='穏やか'?.05:s.diff==='過酷'?.2:.14,L=alive(w).filter(k=>{const c=w.na[k];return c.met&&!c.ally&&c.lord!==0&&c.t<22&&!warOf(w,k)&&(c.truce[0]||0)<=s.turn&&c.f<62&&edge(s,k)});if(!L.length||rnd(w)>P)return;
+function raid(s,ev){const w=W(s);if(w.req||s.era<1||s.turn<11||warOf(w,0)||w.lord!=null||w.peace>s.turn||s.crisis||s.event!=null||(w.calm||0)>s.turn||s.turn-(w.raidT??-9)<(s.f3?6:9)||s.turn-s.eraTurn>14)return; /* 足踏みで苦しい時には重ねない */
+  const P=s.diff==='穏やか'?.05:s.diff==='過酷'?(s.f3?.3:.2):s.f3?.24:.14,L=alive(w).filter(k=>{const c=w.na[k];return c.met&&!c.ally&&c.lord!==0&&c.t<22&&!warOf(w,k)&&(c.truce[0]||0)<=s.turn&&c.f<62&&edge(s,k)});if(!L.length||rnd(w)>P)return;
   const k=L.sort((a,b)=>(w.na[a].t-F.TY[w.na[a].ty].war*14)-(w.na[b].t-F.TY[w.na[b].ty].war*14))[0];w.raidT=s.turn;w.req={k:'raid',i:k,s:s.turn,z:Math.floor(rnd(w)*4)};ev.push({k:'w2',a:'req'})}
 const WHY=['「羊が境を越えた」と、向こうの村は言う。','井戸の水を、どちらが先に汲むかで始まった。','夜のうちに、境の杭が動いていた。','見張りどうしの口げんかに、武器が混じった。'];
 const lootOf=s=>Math.round(9*SC[s.era]);

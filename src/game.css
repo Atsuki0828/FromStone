@@ -147,3 +147,7 @@ em.st{font-style:normal;font-size:12px;background:#ffd23e;color:#241c17;border-r
 .wz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.wz b{display:block;text-align:center;background:#ffd23e;border-radius:7px;font-size:13px}
 .kn{background:#ffd23e;border-radius:5px;padding:0 5px;color:#241c17}.perk{font-weight:700}
 #tri button:disabled{opacity:.5}
+/* 机上の戦（v3.3） */
+.ac.pick1{box-shadow:inset 0 0 0 3px #ffd23e,0 0 0 3px #ffd23e}.show.dl .tok{min-height:66px;height:66px;padding:3px}.show.dl .tok img{width:32px;height:32px;flex-basis:32px}.show.dl .tok .m{min-height:0;font-size:12px}
+.gsx i{font-style:normal;font-size:12px;color:var(--dim)}.gsx i+i::before{content:"　"}
+.show.dl .ef i{font-size:11px;line-height:1.3}

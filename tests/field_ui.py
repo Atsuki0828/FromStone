@@ -34,6 +34,15 @@ async def main():
       await ev("()=>{const s=FSUI.s;FS.endTurn(s);s.event=null;s.crisis=null;s.w2.req=null;FSUI.render()}");assert await act('acell:').count()==9;await shot('war3');assert await pg.locator('.rep summary').count()==1
       # 前列のほかは、情報の支えがあると見える
       await ev("()=>{const s=FSUI.s,a=FS.army(s);a.g[6]=a.g[7]=a.g[8]=null;a.au=false;FSUI.render()}");assert await pg.locator('.ac.fo').count()==3;await ev("()=>{const s=FSUI.s,a=FS.army(s);a.g[6]='斥候';FSUI.render()}");assert await pg.locator('.ac.fo').count()>3
+      # 机上の戦（v3.3）：問題どおりの手数で解け、使い切ると打てない
+      await ev("()=>{const s=FSUI.s;s.w2.wars=[];s.f3.dr=null;FSUI.render()}");await field('軍事');await act('drill').click();await shot('dr1');n=await ev("FS.drill(FSUI.s).max")
+      for i in range(n):
+        await act('dsel:','#sheet').first.click();
+        if i==0: await shot('dr2')
+        await act('dput:','#sheet').last.click()
+        if await ev("!!FS.drill(FSUI.s).ok"): break
+      if not await ev("!!FS.drill(FSUI.s).ok"): assert await act('dsel:','#sheet').count()==0;await act('dreset','#sheet').click();assert await ev("FS.drill(FSUI.s).left")==n
+      await act('close','#sheet').click()
       # 型と増築（v3.1）
       await field('内政');await ev("()=>{const s=FSUI.s;s.w2.wars=[];s.mat=5000;s.turn++;s.board.fill(null);['市場','宿屋'].forEach((n,i)=>s.board[i]={n,t:0,c:1});FSUI.render()}");assert 'あと1つ' in await pg.inner_text('.kata');k=await ev("FS.kataNear(FSUI.s)[0]")
       await ev("k=>document.querySelector(`#cells [data-i=\"${k.i}\"]`).click()",k);await pg.wait_for_timeout(100);await pg.locator('#sheet [data-put]').filter(has=pg.locator('.kn')).first.click();assert await ev("FS.katas(FSUI.s).length")>0;assert await pg.locator('.kt b').count()>0;await shot('kata')

@@ -30,14 +30,27 @@ function army(){
   ${x?.rep?.lanes?`<details class="rep"><summary>前の戦い：${x.rep.lanes.map((v,i)=>`${F.LANE[i]}${v?'○':'×'}`).join(' ')}　${esc(x.rep.h)}</summary>${x.rep.up.length?`<p class="rp"><b>力になったこと</b>${x.rep.up.map(esc).join('<br>')}</p>`:''}${x.rep.dn.length?`<p class="rp"><b>苦しかったこと</b>${x.rep.dn.map(esc).join('<br>')}</p>`:''}${x.rep.soft.length?`<p class="rp">${x.rep.soft.map(esc).join('<br>')}</p>`:''}</details>`:''}
   <p class="sub">${x?can?'この手に1か所だけ動かせる。':'この手はもう動かした。次の手にまた動かせる。':'平和なうちは、いくつでも動かせる。触らなくても、新しい発明で自動的に並ぶ。'}</p></div>
   ${cn?`<button class="card idea" data-act="seek:${cn.z}"><h3>参謀の進言<small>合成で探す</small></h3><p>${esc(cn.t)}が、今の材料で作れそうだ</p></button>`:''}
+  ${x?'':drillCard()}
   ${x?acts([['staff:'+k,'参謀に任せる（1か所）','',!can],['nat:'+k,'和を結ぶ・これからを決める','alt']]):`${acts([...(a.au?[]:[['autoarmy','おまかせに戻す','alt']]),...(L.length>1?[['rivals','比べる相手を変える','alt']]:[])])}`}
   <h2 class="sec">構え</h2><p class="lead">${x?'戦の間は構えだけが変わり、1か所ぶんに数える。':'選ぶと、手持ちの発明で自動的に並ぶ。'}</p><div class="pick">${Object.entries(F.FORM).map(([id,q])=>{const p=k!=null&&F.outlook3(s,k,x?x.a===0:false,x?null:F.formPlan(s,id,k).g,id).p;return `<button class="${a.st===id?'on':''}" data-act="form:${id}" ${can?'':'disabled'}><span>${q.n}<small>${q.d}</small></span>${k!=null?`<span>${pct(p)}</span>`:''}</button>`}).join('')}</div>
   <p class="lead">白兵は機動に、機動は射撃と攻城に、射撃は白兵と空に強い。攻城は装甲に、装甲は白兵と射撃に、空は装甲と攻城に強い。</p>`}
+/* 机上の戦：決まった手数で2列を取る、詰め問題 */
+let dsel=null;
+/* 装備の特徴を短く：土地、崩せる守り、抑える戦い方 */
+const gs=(n,z)=>{const g=F.GEAR[n][z],o=[];if(z==='w'){if(g.a.length)o.push(g.a.join('・')+'で強い');if(g.b.length)o.push(g.b.join('・')+'を崩す');if(g.c.length)o.push(g.c.join('・')+'に勝つ')}else if(z==='g'){if(g.a.length)o.push(g.a.join('・')+'を抑える');if(g.b.length)o.push(g.b.join('・')+'で強い')}return o.map(t=>`<i>${t}</i>`).join('')};
+function drillCard(){const s=U.s,d=F.drill?.(s);if(!d)return '';const k=F.skill(s);return `<button class="card idea" data-act="drill"><h3>机上の戦<small>${d.ok?`次の題まで${Math.max(1,3-(s.turn-d.ok))}手`:`${d.max}手で解く`}</small></h3><p>${d.ok?`「${d.th}」を解いた。`:`題「${d.th}」。駒を${d.max}回だけ動かして、2列を取る。`}戦をしなくても、軍が強くなる${k?`（いま+${(k*100).toFixed(1).replace('.0','')}%）`:''}</p></button>`}
+function drillSheet(){const s=U.s,d=F.drill(s);if(!d)return U.shut();const v=F.drillLanes(d),rows=[0,1,2].filter(r=>F.armyOpen(s,r*3+1,d.e)),th=F.drillTheme(d),i=d.ok||d.left<=0?null:dsel,z=i!=null?Z[Math.floor(i/3)]:null;
+  const L=i==null?[]:s.own.filter(n=>F.GEAR[n]?.[z]&&d.g[i]!==n&&N[n].era<=d.e&&!(d.g.includes(n)&&Math.floor(d.g.indexOf(n)/3)!==Math.floor(i/3))).sort((a,b)=>d.g.includes(b)-d.g.includes(a)||N[b].era-N[a].era);
+  sheet(`<h2>机上の戦「${d.th}」</h2><p class="quote">${th.d}</p><p><b>${d.ok?'解けた。':d.left?`あと${d.left}手。3列のうち2列を取る。`:'手を使い切った。はじめから考え直せる。'}</b></p>
+  <div class="g3">${rows.slice().reverse().map(r=>[0,1,2].map(l=>cell(d.f.g[r*3+l],{z:Z[r],c:'fo',e:'なし'})).join('')).join('')}</div>
+  <div class="lanes">${v.map((x,l)=>`<div class="${x>1?'gd2':x>.9?'bd':'bd2'}"><small>${F.LANE[l]}・${d.T[l]}</small><b>${x>1?'取った':x>.9?'あと少し':'取られた'}</b></div>`).join('')}</div>
+  <div class="g3 my">${rows.map(r=>[0,1,2].map(l=>{const q=r*3+l;return cell(d.g[q],{z:Z[r],a:d.ok||!d.left?'':'dsel:'+q,c:i===q?'pick1':''})}).join('')).join('')}</div>
+  ${i!=null?`<p class="sub">${F.LANE[i%3]}の${F.ROW[Math.floor(i/3)]}へ動かすものを選ぶ。</p><div class="show dl">${L.map(n=>`<button data-act="dput:${esc(n)}">${flat(tok(n))}<span class="ef"><i>${F.GEAR[n][z].k}</i>${gs(n,z)}${d.g.includes(n)?`<i>${F.LANE[d.g.indexOf(n)%3]}から</i>`:''}</span></button>`).join('')||'<p>動かせるものがない。</p>'}</div>`:d.ok||!d.left?'':'<p class="sub">自分の駒を押して、替えるか入れ替える。白兵は機動に、機動は射撃と攻城に、射撃は白兵と空に強い。攻城は装甲に、装甲は白兵と射撃に、空は装甲と攻城に強い。守りと土地も効く。</p>'}`+acts([...(!d.ok&&d.left<d.max?[['dreset','はじめから','alt']]:[]),['close',d.ok?'続ける':'あとで考える',d.ok?'':'alt']]))}
 /* 1つの枠に置けるもの。置いたときの、その列の変化を先に見せる */
 function cellSheet(i){const s=U.s,a=F.army(s),r=Math.floor(i/3),l=i%3,z=Z[r],k=rival(),x=V0(s),att=x?x.a===0:false,o0=k!=null?F.outlook3(s,k,att):null,now=a.g[i];
   const L=s.own.filter(n=>F.GEAR[n]?.[z]&&n!==now).map(n=>{const g=[...a.g],j=g.indexOf(n);if(j>=0)[g[i],g[j]]=[g[j],g[i]];else g[i]=n;const o=k!=null?F.outlook3(s,k,att,g):null,h=F.haul(s,g),wz=F.waza?.(g,l);return {n,j,o,h,wz:wz&&wz!==F.waza(a.g,l)?wz:null,v:o?o.p:N[n].era}}).sort((p,q)=>Math.round(q.v*8)-Math.round(p.v*8)||N[q.n].era-N[p.n].era);
   const ch=x=>!x.o?'':[0,1,2].map(q=>{const [a,ca]=word(o0.lanes[q]),[b]=word(x.o.lanes[q]);return a===b?'':`<span class="${x.o.lanes[q]>o0.lanes[q]?'plus':'minus'}">${F.LANE[q]} ${a}→${b}</span>`}).join('')||`<span>${x.o.p>o0.p+.01?'わずかに良くなる':x.o.p<o0.p-.01?'わずかに悪くなる':'ほとんど変わらない'}</span>`;
-  sheet(`<h2>${F.LANE[l]}の${F.ROW[r]}</h2><p class="sub">${['武器を置く。相性がいちばん効く','守りを置く。相手の武器を抑える','支えを置く。列ではなく、軍ぜんたいを助ける'][r]}。${o0?`この列の土地は${o0.ctx.T[l]}。`:''}今は${now?`「${esc(now)}」（${F.GEAR[now][z].k}）`:'空き'}。</p>${now?acts([['info:'+now,`「${esc(now)}」を見る`,'alt'],['aput:'+i+':','外す','alt']]):''}<div class="pick gear">${L.map(x=>`<button data-act="aput:${i}:${esc(x.n)}">${flat(tok(x.n))}<span>${esc(x.n)}${x.j>=0?`　${F.LANE[x.j%3]}と入れ替え`:''}<small>${F.GEAR[x.n][z].k}・兵站${F.weigh(x.n)}。${F.GEAR[x.n][z].d}</small><small class="fx">${x.wz?`<span class="plus">${U.known(x.wz)?`型「${x.wz}」`:'新しい型'}</span>`:''}${ch(x)}${x.h.use>x.h.max?`<span class="minus">兵站 ${x.h.use}/${x.h.max}</span>`:''}</small></span></button>`).join('')||'<p>ここに置ける発明が、まだありません。</p>'}</div>`+acts([['close','やめる','alt']]))}
+  sheet(`<h2>${F.LANE[l]}の${F.ROW[r]}</h2><p class="sub">${['武器を置く。相性がいちばん効く','守りを置く。相手の武器を抑える','支えを置く。列ではなく、軍ぜんたいを助ける'][r]}。${o0?`この列の土地は${o0.ctx.T[l]}。`:''}今は${now?`「${esc(now)}」（${F.GEAR[now][z].k}）`:'空き'}。</p>${now?acts([['info:'+now,`「${esc(now)}」を見る`,'alt'],['aput:'+i+':','外す','alt']]):''}<div class="pick gear">${L.map(x=>`<button data-act="aput:${i}:${esc(x.n)}">${flat(tok(x.n))}<span>${esc(x.n)}${x.j>=0?`　${F.LANE[x.j%3]}と入れ替え`:''}<small>${F.GEAR[x.n][z].k}・兵站${F.weigh(x.n)}</small><small class="fx gsx">${gs(x.n,z)}</small><small class="fx">${x.wz?`<span class="plus">${U.known(x.wz)?`型「${x.wz}」`:'新しい型'}</span>`:''}${ch(x)}${x.h.use>x.h.max?`<span class="minus">兵站 ${x.h.use}/${x.h.max}</span>`:''}</small></span></button>`).join('')||'<p>ここに置ける発明が、まだありません。</p>'}</div>`+acts([['close','やめる','alt']]))}
 
 /* ---- 産業 ---- 上流から下流へ */
 const FLOW=['動力','金属','工芸','船','陸路','造り'];
@@ -74,6 +87,8 @@ function lawSheet(n){const s=U.s,x=F.LAW[n],on=F.laws(s).includes(n),full=F.laws
 const VIEW={軍事:army,産業:industry,学術:study,社会:society};
 const did=()=>{U.snd.put();U.kataCheck();U.save();U.render()};
 const A={
+ drill(){dsel=null;drillSheet()},dsel(i){dsel=dsel===+i?null:+i;const b=document.querySelector('#sheet'),y=b.scrollTop;drillSheet();const e=b.querySelector('.dl');b.scrollTop=e?Math.max(y,e.offsetTop-b.clientHeight*.62):y},dreset(){F.drillReset(U.s);dsel=null;U.save();drillSheet()},
+ dput(n){const r=F.drillMove(U.s,dsel,n);if(!r)return U.toast('そこへは動かせません。');dsel=null;if(r.ok){U.snd.era();U.save();U.render();drillSheet();U.toast(`解けた。知識+${r.know}${r.up?'、軍の強さ+1.5%':''}`)}else{U.snd.put();U.save();drillSheet()}},
  acell:i=>cellSheet(+i),
  aput(v){const [i,...n]=v.split(':');if(!F.move3(U.s,+i,n.join(':')||null))return U.toast('この手では、もう動かせません。');U.shut();did()},
  form(v){if(F.setForm(U.s,v,V0(U.s)?undefined:rival()??undefined))did();else U.toast('今は変えられません。')},
