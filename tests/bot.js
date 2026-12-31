@@ -49,6 +49,7 @@ function lazy(seed,opt,mode){
     for(let c=0;c<3;c++){const w=F.ways(s);if(!w.length)break;F.combine(s,...w[Math.floor(rr()*Math.min(w.length,8))].r)}
     for(let a=0;a<3&&s.ap>0;a++){
       let i=s.board.indexOf(null);
+      if(mode!=='random'&&F.canRelief?.(s))F.rebuild(s); /* 画面でも勧める立て直し */
       if(i<0){if(mode==='random')i=Math.floor(rr()*s.board.length);else{const w=F.swapIdea(s);if(!w)break;i=w.i}}
       const o=s.board[i],l=mode==='random'?s.own.filter(n=>!s.board.some(c=>c&&c.n===n)).sort(()=>rr()-.5):F.recommend(s,i,'');
       const n=l.find(n=>F.cost(s,n)<=s.mat);if(!n)break;if(o)s.board[i]=null;F.place(s,i,n)}
