@@ -45,8 +45,11 @@ const MADE={農耕の民:['「{o}を植えたら、{n}が実った。そうい�
 const made=(s,k,n,o)=>{const w=W(s),l=MADE[w.na[k].ty],i=(w.said??={})[k+'作']=((w.said[k+'作']??0)+1)%l.length;return l[i].replaceAll('{n}',n).replaceAll('{o}',o)};
 const mood=(x,sit,rep,knows)=>x.m==='援'?'援':x.m==='返'?'礼':x.t<=-3?(x.f>=12?'畏':'怒'):x.f>=14&&x.f>x.t?'畏':rep>=1&&x.t<12||knows&&x.t<8?'退':x.t>=12||x.c>=10?'喜':'問';
 const RE={喜:'喜ばれた',畏:'畏れられた',怒:'怒らせた',退:'関心を引けなかった',問:'興味を持たれた',礼:'返礼を受けた',援:'感謝された'};F.RE=RE;
-F.say=(s,k,r,n)=>{const w=W(s),l=SAY[w.na[k].ty][r],i=(w.said??={})[k+r]=((w.said[k+r]??Math.floor(rnd(w)*l.length))+1)%l.length;return l[i].replaceAll('{n}',n)};
+F.say=(s,k,r,n)=>{const w=W(s),y=w.na[k].ty+r,l=SAY[w.na[k].ty][r],i=(w.said??={})[y]=((w.said[y]??Math.floor(rnd(w)*l.length))+1)%l.length;return l[i].replaceAll('{n}',n)};
 
+/* その国の今の事情に触れる、もうひとこと。良い返事のときだけ、3回に2回ほど添える */
+const NOW={戦禍:['「前線の息子に、手紙で知らせよう」','「今夜は、見張りに温かいものを出せる」','「戦が終わったら、これで最初に橋を直す」'],脅威:['「国境の村にも、すぐ伝えます」','「隣の炉の音が、少し遠くなった気がする」','「一国ではないと知れば、向こうも考えるだろう」'],停滞:['「若者たちが、都へ行くのをやめるかもしれない」','「祖父の道具と、並べて置こう」','「遅れて来た者にも、朝は来るのですね」'],内乱:['「この話なら、両方の村が聞きに来る」','「同じものを作る間は、誰も争わない」','「久しぶりに、広場に椅子が足りなかった」'],飢え:['「今夜は、鍋のふたが重い」','「子どもが、おかわりと言ったんです」','「残りの種は、来年のために取っておきます」'],疫病:['「窓を、ひとつずつ開けています」','「戸口の印が、今朝はひとつ減りました」','「眠れた、と言う人が増えています」'],繁栄:['「祭りの真ん中に飾らせてもらう」','「倉の隣に、もうひとつ棚を作ろう」','「歌にするには、名前が少し短いな」'],問い:['「もうひとつ、聞いてもいいですか」','「夜までいてください。書き取る者を増やします」','「子どもたちが、もう真似を始めている」']};
+F.sayNow=(s,k,re,sit)=>{const w=W(s),l=NOW[sit];if(!l||!['喜','援','礼','問'].includes(re)||rnd(w)>.67)return '';const i=(w.said??={})['今'+sit]=((w.said['今'+sit]??Math.floor(rnd(w)*3))+1)%3;return l[i]};
 const show0=F.show;
 F.show=(s,k,n,free0,m)=>{const w=W(s),c=w.na[k],P=F.talkPlan(s,k,n);if(!free0&&(!F.w2Act(s)||c.cd>s.turn))return null;const p=m?P.find(p=>p.m===m&&p.ok):P.find(p=>p.m==='教')||P.find(p=>p.m==='見');if(!p)return null;
   const x=p.x,sit=F.situation(s,k),b0={t:c.t,f:c.f,c:c.c,tr:c.tr,plan:c.plan?.to===0},ally0=c.t>=55,rep=c.mem.filter(q=>q.g).slice(-3).filter(q=>q.g===(N[n].tags[0]||'工')).length,knows=has(c).has(n),had=alive(w).filter(v=>has(w.na[v]).has(n)),pop=c.pop;
@@ -59,7 +62,7 @@ F.show=(s,k,n,free0,m)=>{const w=W(s),c=w.na[k],P=F.talkPlan(s,k,n);if(!free0&&(
   if(c.case&&x.help)facts.push(`${c.case.k}への助けになる。決着まで${c.case.end-s.turn}手。`);if(p.m==='援'&&sit==='戦禍')facts.push('2手のあいだ、戦いを支える。');if(b0.plan&&!c.plan)facts.push(`${c.n}は、こちらへ兵を向けるのをやめた。`);
   if(!ally0&&c.t>=55&&!c.ally){const d=F.deeds(s,k).find(d=>d.k==='ally');facts.push(c.lord!=null||alive(w).filter(v=>w.na[v].ally).length>=3?'盟約に要る信頼に届いた。ただし、ほかの条件が残っている。':'盟約に要る信頼に届いた。')}
   (w.ech??=[]).push({k,n,m:p.m,s:s.turn,pop:Math.round(c.pop*100)/100,had,inv:c.inv.length});if(w.ech.length>14)w.ech.shift();
-  return {t:p.m==='教'||p.m==='返'?`「${n}」を教えた。`:p.m==='援'?`「${n}」で助けた。`:`「${n}」を見せた。`,scene:r.t.replace(/^「[^」]*」を見せた。/,''),lost:[],o:x,k,n,re,say:F.say(s,k,re,n),b0,b1:{t:c.t,f:c.f,c:c.c},facts,got}};
+  return {t:p.m==='教'||p.m==='返'?`「${n}」を教えた。`:p.m==='援'?`「${n}」で助けた。`:`「${n}」を見せた。`,scene:r.t.replace(/^「[^」]*」を見せた。/,''),lost:[],o:x,k,n,re,say:F.say(s,k,re,n),say2:F.sayNow(s,k,re,sit),b0,b1:{t:c.t,f:c.f,c:c.c},facts,got}};
 /* 相手から来た話への返事も、関わり方を選べる。id は「発明|関わり方」 */
 const ans0=F.answer;
 F.answer=(s,id)=>{const [n,m]=String(id).split('|'),sh=F.show;if(!m)return ans0(s,id);F.show=(a,k,x,f)=>sh(a,k,x,f,m);try{return ans0(s,n)}finally{F.show=sh}};

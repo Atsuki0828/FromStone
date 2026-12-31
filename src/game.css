@@ -113,3 +113,4 @@ button.unk{width:100%;padding:0}
 
 .uic{display:inline-block;width:1.35em;height:1.35em;margin-right:3px;vertical-align:-.3em;background:center/contain no-repeat;flex:none}
 .ui .rel{grid-template-columns:62px 1fr 38px}.ui .rel.ch{grid-template-columns:62px 1fr 62px 38px}.rel span{white-space:nowrap}
+button.adv2{display:block;width:100%;text-align:left;color:var(--ink);min-height:48px;margin:8px 0}.adv2 u{font-weight:700;text-underline-offset:3px}

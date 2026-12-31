@@ -23,7 +23,7 @@ put('w',`
 破城槌|攻城||城壁||城壁を崩す
 鉄の剣|白兵||||どこでも戦える
 騎馬|機動|平原 流域 砂漠|||開けた土地で速い
-戦闘馬車|機動|平原 砂漠|||平らな土地で押し込む
+戦闘馬車|機動|平原 砂漠||白兵|平らな土地で、歩く兵を押し込む
 三段櫂船|海|海|||海を渡る戦いに強い
 弩|射撃|丘陵 山脈|鎧||高みから鎧を射抜く
 合成弓|射撃|平原 砂漠|||馬上から射る
@@ -109,9 +109,9 @@ const Q=(n,e)=>Math.max(.02,Math.min(.12,.085+.016*(N[n].era-e)));
 const Y=(n,e)=>Math.max(.15,Math.min(1,1-.22*Math.max(0,e-N[n].era-2)));
 const spot=(o,ctx,f)=>o[f].includes(ctx.t)||ctx.sea&&o[f].includes('海');
 /* me,foe={w,g,s} ctx={t:地形,sea:海越し,def:守る側か,n:何手目,era} → {m:戦力の倍率,pop,stab,help,why:[[重み,言葉]]} */
-F.force=(me={},foe={},ctx,mk)=>{const r={m:0,pop:1,stab:1,help:1,food:0,info:0,why:[]},w=G[me.w]?.w,g=G[me.g]?.g,u=G[me.s]?.s,fw=G[foe.w]?.w,fg=G[foe.g]?.g,e=ctx.era;
+F.force=(me={},foe={},ctx,mk)=>{const r={m:0,pop:1,stab:1,help:1,food:0,info:0,why:[]},w=G[me.w]?.w,g=G[me.g]?.g,u=G[me.s]?.s,fw=G[foe.w]?.w,fg=G[foe.g]?.g,fu=G[foe.s]?.s,e=ctx.era;
   const add=(v,t)=>{r.m+=v;if(t&&Math.abs(v)>=.03)r.why.push([v,t])};
-  if(w){let v=Q(me.w,e)*(w.k==='海'&&!ctx.sea?.2:w.k==='攻城'&&fg?.k!=='城壁'?.6:1);const y=Y(me.w,e),good=spot(w,ctx,'a')?.11*y:0,broke=fg&&w.b.includes(fg.k),held=fg&&fg.a.includes(w.k)&&!broke;
+  if(w){let v=Q(me.w,e)*(w.k==='海'&&!ctx.sea?.2:w.k==='攻城'&&fg?.k!=='城壁'?.6:1);const y=Y(me.w,e),good=(spot(w,ctx,'a')?.11*y:0)*(ctx.sea&&!w.a.includes('海')&&['機動','装甲'].includes(w.k)?.35:1)*(fu?.k==='情報'?.5:1),broke=fg&&w.b.includes(fg.k),held=fg&&fg.a.includes(w.k)&&!broke;
     if(held){v=(v+good)*.45;add(v);r.why.push([-.05,`「${me.w}」は、相手の「${foe.g}」に抑えられた`])}
     else{add(v);if(good)add(good,`「${me.w}」が${ctx.sea&&w.a.includes('海')?'海を越える戦い':ctx.t}で生きた`);if(broke)add(.13*y,`「${me.w}」が、相手の「${foe.g}」を崩した`)}
     if(fw&&w.c.includes(fw.k))add(.12*y,`「${me.w}」が、相手の「${foe.w}」に勝った`)}
@@ -119,18 +119,22 @@ F.force=(me={},foe={},ctx,mk)=>{const r={m:0,pop:1,stab:1,help:1,food:0,info:0,w
     if(!shelter&&fw&&g.a.includes(fw.k)&&!broke)add((ctx.def?.13:.07)*Y(me.g,e),`「${me.g}」が、相手の「${foe.w}」を抑えた`);if(!shelter&&ctx.def&&spot(g,ctx,'b')&&!broke)add(.05*Y(me.g,e),`「${me.g}」が${ctx.sea&&g.b.includes('海')?'海辺':ctx.t}の守りに合っていた`);
     if(broke)r.why.push([-.05,`「${me.g}」は、相手の「${foe.w}」に崩された`]);
     if(g.c.includes('人口'))r.pop*=.5;if(g.c.includes('安定'))r.stab*=.5}
-  if(u){const at=spot(u,ctx,'a')?.05*Y(me.s,e):0,k=u.k;
-    if(k==='情報')add(.05+at),r.info=1;else if(k==='補給'){add(Math.min(.09,.02+.025*(ctx.n||0))+at,(ctx.n||0)>=2?`「${me.s}」が、長引く戦を支えた`:'');r.food=1}
-    else if(k==='援軍')add(.05+at),r.help=1.5;else if(k==='士気')add(.03),r.stab*=.4;else if(k==='救護')r.pop*=u.b.includes('人口')?.3:.5}
+  if(u){const at=spot(u,ctx,'a')?.05*Y(me.s,e):0,k=u.k,z=Q(me.s,e)/.085,yy=Y(me.s,e);
+    if(k==='情報'){add(.045*z+at);r.info=1;if(fw&&spot(fw,ctx,'a'))r.why.push([.04,`「${me.s}」で動きを読み、相手の「${foe.w}」に得意の土地を使わせなかった`])}else if(k==='補給'){add(Math.min(.1,.025+.022*(ctx.n||0))*z+at,(ctx.n||0)>=2?`「${me.s}」が、長引く戦を支えた`:'');r.food=1}
+    else if(k==='援軍')add(.04*z+at),r.help=1+.5*yy;else if(k==='士気')add(.035*z),r.stab*=1-.6*yy;else if(k==='救護'){const f=(u.b.includes('人口')?.75:.58)*(.45+.55*yy)+(at?.1:0);r.pop*=1-Math.min(.88,f);r.stab*=.75;add(.012*z)}}
   if(mk)for(const z in me){const t=me[z]&&mk[me[z]];if(!t)continue;if(t.includes('兵'))r.m+=.02;if(t.includes('医'))r.pop*=.88} /* 受け継いだ印の小さな得手 */
   r.m=1+Math.max(0,Math.min(.5,r.m));return r};
 
 /* ---- 編成 ---- */
 const list=(H,z)=>[...H].filter(n=>G[n]?.[z]);
 /* H=持つ発明 foe=知っている相手の装備 ctx。いちばんよい組 */
-F.muster=(H,ctx,foe={},keep={})=>{const o={...keep};for(const z of ['w','g','s']){if(o[z])continue;let b=null;for(const n of list(H,z)){const r=F.force({...o,[z]:n},foe,ctx),v=r.m+(1-r.pop)*.07+(1-r.stab)*.04+(r.help>1?.01:0)+N[n].era*.001;if(!b||v>b.v)b={v,n}}if(b)o[z]=b.n}return o};
+/* 見込みの勝ち負けも考える：不利な戦ほど、人を守る備えの値打ちが上がる */
+const worthOf=(r,foe,me,ctx)=>{const f=foe.w||foe.g?F.force(foe,me,{...ctx,def:!ctx.def}):{m:1},q=(ctx.pw||1)*r.m/f.m,lose=Math.max(.1,Math.min(1,.5+(1-q)*1.6));return r.m/f.m+(1-r.pop)*.17*lose+(1-r.stab)*.06*lose+(r.help-1)*(ctx.ally?.12:.015)};
+F.worthOf=worthOf;
+F.muster=(H,ctx,foe={},keep={})=>{const o={...keep};for(const z of ['w','g','s']){if(o[z])continue;let b=null;for(const n of list(H,z)){const r=F.force({...o,[z]:n},foe,ctx),v=worthOf(r,foe,{...o,[z]:n},ctx);if(!b||v>b.v)b={v,n}}if(b)o[z]=b.n}return o};
 /* 相手との戦場。戦の前は国境の土地から */
-F.field=(s,k,x=V.warOf(s.w2,0,k))=>{const w=s.w2,A=F.atlas(s),c=w.na[k],def=x?x.d===0:true,f=V.front(s,def?k:0,def?0:k),C=f&&A.C[f.i];return {i:f?.i??null,t:C?.t||'平原',sea:!!f?.sea,def,n:x?.t||0,era:Math.max(s.era,c.era)}};
+F.field=(s,k,x=V.warOf(s.w2,0,k))=>{const w=s.w2,A=F.atlas(s),c=w.na[k],def=x?x.d===0:true,f=V.front(s,def?k:0,def?0:k),C=f&&A.C[f.i];return {i:f?.i??null,t:C?.t||'平原',sea:!!f?.sea,def,n:x?.t||0,era:Math.max(s.era,c.era),pw:power2(s,k),ally:V.alive(w).some(v=>w.na[v].ally||w.na[v].lord===0)}};
+const power2=(s,k)=>Math.max(.4,Math.min(2,V.power(s,0)/V.power(s,k)));
 /* 相手の装備は、最後に確かめたもの。いない国は標準の装備 */
 F.foeEq=(s,k)=>{const c=s.w2.na[k];return c.eq||(c.eq=F.muster(V.has(c),{t:'平原',def:false,n:0,era:c.era}))};
 F.myEq=s=>{const o={...(s.eq||{})};for(const z in o)if(!s.own.includes(o[z])||!G[o[z]]?.[z])delete o[z];return o};
@@ -141,7 +145,13 @@ F.canEquip=s=>!atWar(s)||s.eqT!==s.turn;
 F.equip=(s,z,n)=>{if(s.over||!SL[z]||n&&(!s.own.includes(n)||!G[n]?.[z])||!F.canEquip(s))return false;const o=(s.eq??={});if((o[z]||'')===(n||''))return true;if(n)o[z]=n;else delete o[z];if(atWar(s))s.eqT=s.turn;return true};
 /* おすすめ：開戦前は3枠まとめて、開戦後はいちばん効く1枠だけ */
 F.equipBest=(s,k)=>{if(!F.canEquip(s))return null;const L=V.alive(s.w2).filter(i=>s.w2.na[i].met);k??=L.sort((a,b)=>V.power(s,b)-V.power(s,a)-(s.w2.na[a].t<0?-3:0))[0];const ctx=k?F.field(s,k):{t:'平原',def:true,n:0,era:s.era},foe=k?F.foeEq(s,k):{},best=F.muster(s.own,ctx,foe);
-  if(!atWar(s)){s.eq={...best};return best}const now=F.eqNow(s),v=o=>{const r=F.force(o,foe,ctx,s.mk);return r.m+(1-r.pop)*.07};let b=null;for(const z of ['w','g','s'])for(const n of list(s.own,z)){const g=v({...now,[z]:n})-v(now);if(g>.005&&(!b||g>b.g))b={g,z,n}}if(!b)return null;F.equip(s,b.z,b.n);return {[b.z]:b.n}};
+  if(!atWar(s)){s.eq={...best};return best}const now=F.eqNow(s),v=o=>worthOf(F.force(o,foe,ctx,s.mk),foe,o,ctx);let b=null;for(const z of ['w','g','s'])for(const n of list(s.own,z)){const g=v({...now,[z]:n})-v(now);if(g>.005&&(!b||g>b.g))b={g,z,n}}if(!b)return null;F.equip(s,b.z,b.n);return {[b.z]:b.n}};
+/* 進言：今の材料で作れるまだ見ぬ発明のうち、この相手にいちばん効く備え。名前は伏せる */
+F.counsel=(s,k)=>{const ctx=F.field(s,k),foe=F.foeEq(s,k),now=F.eqNow(s),v=o=>worthOf(F.force(o,foe,ctx,s.mk),foe,o,ctx),b0=v(now);let b=null;
+  for(const x of F.ways(s))for(const z of F.slots(x.n)){const g=v({...now,[z]:x.n})-b0;if(g>.035&&(!b||g>b.g))b={g,z,n:x.n}}if(!b)return null;
+  const g=G[b.n][b.z],fw=G[foe.w]?.w,fg=G[foe.g]?.g,at=spot(g,ctx,b.z==='w'?'a':b.z==='g'?'b':'a');
+  const t=b.z==='w'?fg&&g.b.includes(fg.k)?`相手の「${foe.g}」を崩せる武器`:fw&&g.c.includes(fw.k)?`相手の「${foe.w}」に勝てる武器`:at?`${ctx.sea&&g.a.includes('海')?'海の戦い':ctx.t}で生きる武器`:'今より進んだ武器':b.z==='g'?fw&&g.a.includes(fw.k)?`相手の「${foe.w}」を抑える守り`:at?`${ctx.t}に合う守り`:'今より進んだ守り':{情報:'相手の動きを読む支え',補給:'長い戦を支える備え',援軍:'味方の助けを生かす支え',士気:'人々の心を保つ支え',救護:'傷ついた人を救う支え'}[g.k];
+  return {z:b.z,t,g:b.g}};
 /* 守りを装備していることは、攻めようとする国にも伝わる */
 F.ward=s=>{const g=F.eqNow(s).g;return g?Q(g,s.era)*1.1:0};
 /* 見込み。偶然をのぞいた、いまの戦力の比 */
