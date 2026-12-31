@@ -53,7 +53,7 @@ F.recall=(s,k)=>{const c=W(s).na[k],l=c.mem.filter(m=>s.turn-m.s>=8);if(!l.lengt
 const ratio=(s,k)=>power(s,0)/power(s,k);
 F.deeds=(s,k)=>{
   const w=W(s),c=w.na[k],o=[],x=warOf(w,0,k),act=F.w2Act(s),q=ratio(s,k),near=V.adj(s,0).has(k),me=x?(x.a===0?x.p:-x.p):0,add=(id,t,d,ok,why)=>o.push({k:id,t,d,ok:ok&&act,why:!act?'世界の一手は、この手では使った':ok?'':why});
-  if(x){add('arms','発明で戦う','手持ちの発明を前線に送り、2手のあいだ戦いを有利にする',!x.boost,'もう送っている');if(me>=4)add('subdue','属国として降らせる','戦をやめ、相手を従える。いずれ独立をうかがう',true);add('peace',me>=3?'剣を収める':'和を請う',me>=3?'勝っていながら退く。長く記憶に残る':me<=-2?'国境の土地をひとつ渡して終わらせる':'互いに退く',x.t>=1,'始まったばかりだ');return o}
+  if(x){if(me>=4)add('subdue','属国として降らせる','戦をやめ、相手を従える。いずれ独立をうかがう',true);add('peace',me>=3?'剣を収める':'和を請う',me>=3?'勝っていながら退く。長く記憶に残る':me<=-2?'国境の土地をひとつ渡して終わらせる':'互いに退く',x.t>=1,'始まったばかりだ');return o}
   if(w.lord===k){add('free','独立を宣言する',c.t>=55?'信頼があれば、戦わずに認められる':'宗主国との戦になる。まわりの助けは期待できる',s.turn-(w.lordT||0)>=4&&(c.t>=55||q>=.7||!!warOf(w,k)),'国力が足りない（宗主国の7割が目安）');return o}
   if(c.lord===0){add('release','独立を認める','信頼が大きく上がり、対等な友になる',true);if(c.c>=45&&s.turn-(c.lordT||0)>=10)add('unite','ひとつの国になる','長い年月と心のつながりが、国境を消す',true);return o}
   if(w.lord!=null)return o;

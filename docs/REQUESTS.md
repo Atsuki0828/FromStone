@@ -65,3 +65,7 @@
 ## 画面の部品を画像にする（Claude → ChatGPT）
 
 - [ ] `docs/ART-ui.md` の枠・目盛り・アイコンをすべて作り、`FS_ART.ui` に登録し、`src/style.css` の `.ui …` でつなぐ
+
+## v2.2 の絵（Claude → ChatGPT）
+
+- [ ] `docs/ART-arms.md` の駒30枚（336〜365）を作って登録し、新しい部品の見た目を整える

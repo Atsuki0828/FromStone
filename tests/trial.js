@@ -1,5 +1,5 @@
 /* 試作（相手6つ・外せるのは1手3回）の検査。 node tests/trial.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
 {for(const e of [1,2,3,4,5,6,7,8,9,10]){const s=F.fresh(e*7);s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e);const own0=s.own.length,o=F.open(s);let c1=0;

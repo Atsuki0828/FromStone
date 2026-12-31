@@ -99,3 +99,14 @@ button.unk{width:100%;padding:0}
 .pairs p span,.dl span{margin-right:8px;font-weight:700;white-space:nowrap}.plus{color:var(--good,#2f6b2a)}.minus{color:var(--bad)}
 .unk.far{font-size:13px;opacity:.6}
 .pick .dl{margin-top:2px}
+
+/* v2.2 装備・対話の返事 */
+.duel{display:grid;gap:8px;margin:8px 0}.duel>div{background:#fff8;border-radius:12px;padding:8px}.duel b{font-size:14px}
+.eqr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.eqs{text-align:center;min-width:0}.eqs small{display:block;font-size:12px;font-weight:700;color:var(--dim)}.eqs .tok{width:100%;pointer-events:none}.eqs .none{display:block;padding:24px 0;font-size:13px;color:var(--dim);border:2px dashed #0003;border-radius:12px}
+#sheet .gear button>.tok{width:80px;flex:0 0 80px;pointer-events:none}#sheet .gear button>span:nth-of-type(2){flex:1;min-width:0;text-align:left;font-size:inherit}
+.pick small.fx{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.pick small.fx span{background:#fff;border-radius:7px;padding:1px 7px;font-size:13px;font-weight:700}
+.rep{background:#fff8;border-radius:12px;padding:9px 12px;margin:8px 0}.rep summary{font-weight:700;cursor:pointer;min-height:26px}.rp{margin:7px 0 0;font-size:14px}.rp b{display:block;font-size:13px;color:var(--dim)}
+.rel.ch{grid-template-columns:36px 1fr 66px 40px}.rel.ch em{font-style:normal;text-align:right}
+.facts{list-style:none;margin:10px 0;padding:0}.facts li{padding:7px 0;border-top:1px solid #0002;font-weight:700}
+.way{align-items:center;margin:-2px 0 6px}.way>span{font-size:13px;font-weight:700;flex:none}
+@media(min-width:700px){.duel{grid-template-columns:1fr 1fr}}

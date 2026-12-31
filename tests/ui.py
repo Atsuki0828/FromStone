@@ -7,7 +7,7 @@ async def play(b,w,h,seed,turns):
   pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('response',lambda r:errs.append(f'{r.status} {r.url}') if r.status>=400 and '127.0.0.1' in r.url else None)
   await pg.goto('http://127.0.0.1:8123/');await pg.wait_for_timeout(300);R=random.Random(seed);shots=set()
   async def clear():
-    for _ in range(12):
+    for _ in range(16):
       if not await pg.evaluate("document.querySelector('#dlg').open"):
         await pg.wait_for_timeout(45)
         if not await pg.evaluate("document.querySelector('#dlg').open"):return
@@ -16,6 +16,10 @@ async def play(b,w,h,seed,turns):
         shots.add(t)
       o=pg.locator('#sheet [data-act^="take:"]')
       if await o.count(): await o.nth(R.randrange(3)).click();continue
+      o=pg.locator('#sheet [data-act^="pickm:"]')
+      if await o.count() and R.random()<.7: await o.nth(R.randrange(await o.count())).click();continue
+      o=pg.locator('#sheet [data-act^="showto:"]:not([disabled])')
+      if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       o=pg.locator('#sheet [data-act^="ans:"]:not([disabled])')
       if await o.count(): await o.nth(R.randrange(await o.count())).click();continue
       o=pg.locator('#sheet [data-act^="evt:"]:not([disabled])')
@@ -58,7 +62,7 @@ async def play(b,w,h,seed,turns):
       if await v.count() and (R.random()<.6 or not await k.count()):
         await v.nth(R.randrange(await v.count())).click();d=pg.locator('#sheet [data-act^="talk:"]:not([disabled]),#sheet [data-act^="deed:"]:not([disabled]),#sheet [data-act^="arms:"]:not([disabled])')
         if await d.count():
-          await d.nth(R.randrange(await d.count())).click();o=pg.locator('#sheet [data-act^="showto:"],#sheet .show [data-act^="deed:"]')
+          await d.nth(R.randrange(await d.count())).click();o=pg.locator('#sheet [data-act^="pickm:"],#sheet [data-act^="eqbest:"]:not([disabled])')
           if await o.count(): await o.nth(R.randrange(await o.count())).click()
         await clear()
       elif await k.count():

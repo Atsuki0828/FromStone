@@ -11,3 +11,4 @@ jobs:
         with: {node-version: 22}
       - run: node tests/check.js
       - run: node tests/make.js 2
+      - run: node tests/arms.js 4
