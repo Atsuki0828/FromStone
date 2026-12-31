@@ -36,7 +36,7 @@ put('w',`
 装甲艦|海|海|沿岸||沿岸の砲台に打ち勝つ
 飛行機|空|平原 砂漠|||空から攻める
 戦車|装甲|平原 砂漠|塹壕 柵||平らな土地で塹壕を越える
-ロケット|空||城壁||遠くの城壁に届く
+ロケット|空|丘陵 山脈|城壁||遠くの城壁に届く
 ジェット戦闘機|空|平原 砂漠 海||空|空の戦いを制す`);
 /* 名前|守りの形|抑える戦い方|得意な土地|守るもの|ひとこと */
 put('g',`
@@ -105,19 +105,21 @@ F.fitsAim=(n,a)=>KN.includes(a)?F.kind(n)===a:!!G[n]?.[a];
 
 /* ---- 1つの装備の効き目 ---- 時代が近いほど強い。相性は「相手の優位を一部抑える」形 */
 const Q=(n,e)=>Math.max(.02,Math.min(.12,.085+.016*(N[n].era-e)));
+/* 時代が離れた装備は、相性の良さも薄れる */
+const Y=(n,e)=>Math.max(.15,Math.min(1,1-.22*Math.max(0,e-N[n].era-2)));
 const spot=(o,ctx,f)=>o[f].includes(ctx.t)||ctx.sea&&o[f].includes('海');
 /* me,foe={w,g,s} ctx={t:地形,sea:海越し,def:守る側か,n:何手目,era} → {m:戦力の倍率,pop,stab,help,why:[[重み,言葉]]} */
 F.force=(me={},foe={},ctx,mk)=>{const r={m:0,pop:1,stab:1,help:1,food:0,info:0,why:[]},w=G[me.w]?.w,g=G[me.g]?.g,u=G[me.s]?.s,fw=G[foe.w]?.w,fg=G[foe.g]?.g,e=ctx.era;
   const add=(v,t)=>{r.m+=v;if(t&&Math.abs(v)>=.03)r.why.push([v,t])};
-  if(w){let v=Q(me.w,e)*(w.k==='海'&&!ctx.sea?.2:w.k==='攻城'&&fg?.k!=='城壁'?.6:1);const good=spot(w,ctx,'a')?.11:0,broke=fg&&w.b.includes(fg.k),held=fg&&fg.a.includes(w.k)&&!broke;
+  if(w){let v=Q(me.w,e)*(w.k==='海'&&!ctx.sea?.2:w.k==='攻城'&&fg?.k!=='城壁'?.6:1);const y=Y(me.w,e),good=spot(w,ctx,'a')?.11*y:0,broke=fg&&w.b.includes(fg.k),held=fg&&fg.a.includes(w.k)&&!broke;
     if(held){v=(v+good)*.45;add(v);r.why.push([-.05,`「${me.w}」は、相手の「${foe.g}」に抑えられた`])}
-    else{add(v);if(good)add(good,`「${me.w}」が${ctx.sea&&w.a.includes('海')?'海を越える戦い':ctx.t}で生きた`);if(broke)add(.13,`「${me.w}」が、相手の「${foe.g}」を崩した`)}
-    if(fw&&w.c.includes(fw.k))add(.12,`「${me.w}」が、相手の「${foe.w}」に勝った`)}
+    else{add(v);if(good)add(good,`「${me.w}」が${ctx.sea&&w.a.includes('海')?'海を越える戦い':ctx.t}で生きた`);if(broke)add(.13*y,`「${me.w}」が、相手の「${foe.g}」を崩した`)}
+    if(fw&&w.c.includes(fw.k))add(.12*y,`「${me.w}」が、相手の「${foe.w}」に勝った`)}
   if(g){const broke=fw&&fw.b.includes(g.k),v=Q(me.g,e)*(ctx.def?.85:.35)*(broke?.3:1)*(g.k==='沿岸'&&!ctx.sea?.15:g.k==='対空'&&fw&&!g.a.includes(fw.k)?.3:1),shelter=g.k==='壕';add(shelter?.01:v);
-    if(!shelter&&fw&&g.a.includes(fw.k)&&!broke)add(ctx.def?.13:.07,`「${me.g}」が、相手の「${foe.w}」を抑えた`);if(!shelter&&ctx.def&&spot(g,ctx,'b')&&!broke)add(.05,`「${me.g}」が${ctx.sea&&g.b.includes('海')?'海辺':ctx.t}の守りに合っていた`);
+    if(!shelter&&fw&&g.a.includes(fw.k)&&!broke)add((ctx.def?.13:.07)*Y(me.g,e),`「${me.g}」が、相手の「${foe.w}」を抑えた`);if(!shelter&&ctx.def&&spot(g,ctx,'b')&&!broke)add(.05*Y(me.g,e),`「${me.g}」が${ctx.sea&&g.b.includes('海')?'海辺':ctx.t}の守りに合っていた`);
     if(broke)r.why.push([-.05,`「${me.g}」は、相手の「${foe.w}」に崩された`]);
     if(g.c.includes('人口'))r.pop*=.5;if(g.c.includes('安定'))r.stab*=.5}
-  if(u){const at=spot(u,ctx,'a')?.05:0,k=u.k;
+  if(u){const at=spot(u,ctx,'a')?.05*Y(me.s,e):0,k=u.k;
     if(k==='情報')add(.05+at),r.info=1;else if(k==='補給'){add(Math.min(.09,.02+.025*(ctx.n||0))+at,(ctx.n||0)>=2?`「${me.s}」が、長引く戦を支えた`:'');r.food=1}
     else if(k==='援軍')add(.05+at),r.help=1.5;else if(k==='士気')add(.03),r.stab*=.4;else if(k==='救護')r.pop*=u.b.includes('人口')?.3:.5}
   if(mk)for(const z in me){const t=me[z]&&mk[me[z]];if(!t)continue;if(t.includes('兵'))r.m+=.02;if(t.includes('医'))r.pop*=.88} /* 受け継いだ印の小さな得手 */

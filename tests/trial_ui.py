@@ -30,7 +30,7 @@ async def main():
       await pg.click('nav [data-tab=craft]')
       while await pg.locator('.tip:visible button').count(): await pg.locator('.tip:visible button').first.click()
       await pg.click('[data-f="残"]');await pg.click(f'#inv .tok[data-n="{a}"]');assert await pg.locator('#inv .tok.tried').count()>=2;assert '手がかり' in await text();await pg.click(f'#inv .tok[data-n="{g}"]');await pg.wait_for_timeout(600);await pg.screenshot(path=tag+'d.png');print(w,'当たり:',(await text()).replace('\\n',' ')[:60])
-      for f in ['先','新','技','']: await pg.click(f'[data-f="{f}"]')
+      for f in ['先','新','@産業','@軍事','']: await pg.click(f'[data-f="{f}"]')
       await pg.fill('#find','水') if await pg.locator('#find').is_visible() else None
       assert await ev('document.documentElement.scrollWidth')<=w;print(w,'エラー',er);bad+=er;await c.close()
     await b.close();sys.exit(1 if bad else 0)
