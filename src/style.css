@@ -347,3 +347,123 @@ svg.atlas .rt2{fill:#fff9e8}
 #v-world .map2 .chip:focus-visible,#v-world .nats button:focus-visible,#sheet .show button:focus-visible{
  outline:3px solid #244e51;outline-offset:1px;
 }
+
+/* 画像UI。既存の境界幅と配置を保ち、画像の四隅だけ固定する。 */
+.ui #turn,.ui .act button{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-btn-main) 48 fill/12px stretch;background-color:var(--g);color:white}
+.ui #turn:active,.ui .act button:active{border-image-source:var(--ui-btn-main-down);transform:none;box-shadow:none}
+.ui .act button:disabled,.ui #turn:disabled{border-image-source:var(--ui-btn-main-off);opacity:1;background:none}
+.ui #turn.adv{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-btn-gold) 48 fill/12px stretch;color:#241c17}
+.ui #turn.adv:active{border-image-source:var(--ui-btn-gold-down)}
+.ui #acts #stay,.ui .act button.alt,.ui #msg button,.ui #tri button,.ui .tip button{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-btn-sub) 48 fill/10px stretch;color:#241c17}
+.ui #acts #stay:active,.ui .act button.alt:active,.ui #msg button:active,.ui #tri button:active,.ui .tip button:active{border-image-source:var(--ui-btn-sub-down)}
+.ui .act button.alt:disabled,.ui #acts #stay:disabled{border-image-source:var(--ui-btn-sub-off);opacity:1}
+.ui .ghost{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-btn-ghost) 48 fill/10px stretch}
+.ui .chip{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-chip) 48 fill/8px stretch;color:#241c17}
+.ui nav button{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-tab) 48 fill/8px stretch;color:white}
+.ui #sheet .pick button,.ui .pick button{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-pick) 48 fill/9px stretch;color:#241c17}
+.ui .ghost:active{border-image-source:var(--ui-btn-ghost-down)}
+.ui .chip.on{border-image-source:var(--ui-chip-on)}
+.ui nav button.on{border-image-source:var(--ui-tab-on)}
+.ui #sheet .pick button.on,.ui .pick button.on{border-image-source:var(--ui-pick-on)}
+.ui #sheet .pick button:active,.ui .pick button:active{border-image-source:var(--ui-pick-down)}
+.ui #sheet .pick button:disabled,.ui .pick button:disabled{border-image-source:var(--ui-pick-off);opacity:1;color:#453932}
+.ui #v-world .card,.ui #sheet .card,.ui .card{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-card) 48 fill/10px stretch;color:#241c17}
+.ui #v-world .card.idea,.ui #sheet .card.idea,.ui .card.idea{border-image-source:var(--ui-card-idea)}
+.ui #v-world .card.war,.ui #sheet .card.war,.ui .card.war{border-image-source:var(--ui-card-war)}
+.ui .tok,.ui .tok.sel{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-tok) 48 fill/8px stretch;color:#241c17}
+.ui .tok.new{border-image-source:var(--ui-tok-new);opacity:1}
+.ui .tok.tried{border-image-source:var(--ui-tok-tried);opacity:1}
+.ui .tok.sel{border-image-source:var(--ui-tok-sel);opacity:1}
+.ui .empty{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-slot) 48 fill/8px stretch;color:#241c17}
+.ui #v-board .empty small{color:#382615}
+.ui .unk,.ui .unk.pro,.ui .unk.rdy{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-unk) 48 fill/8px stretch;color:#241c17}
+.ui .unk.far{border-image-source:var(--ui-unk-far);opacity:1}
+.ui .unk.rdy{border-image-source:var(--ui-tok-new)}
+.ui #dlg{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-sheet) 48 fill/14px stretch;color:#241c17}
+.ui #dlg #sheet{background:none;box-shadow:none;border-color:transparent}
+.ui header{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-bar-top) 48 fill/7px stretch;background-color:var(--g);color:white}
+.ui #stats{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-bar-stats) 48 fill/5px stretch;background-color:var(--g);color:white}
+.ui #goal{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-bar-goal) 48 fill/6px stretch;color:#241c17}
+.ui #goal.warn{border-image-source:var(--ui-bar-goal-warn)}
+.ui footer{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-bar-foot) 48 fill/6px stretch;background-color:var(--g);color:white}
+.ui #bench{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-bench) 48 fill/9px stretch;color:white}
+.ui #msg{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-msg) 48 fill/7px stretch;color:#241c17}
+.ui #toast{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-toast) 48 fill/8px stretch;color:white}
+.ui .tip{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-tip) 48 fill/8px stretch;color:#241c17}
+.ui .tok.cell .ld,.ui .tok.cell .ld.fit{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-land) 24 fill/3px stretch;color:#241c17}
+.ui .tok.cell .ld.fit{border-image-source:var(--ui-land-fit)}
+.ui .pm{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-mark) 24 fill/3px stretch;color:#241c17}
+.ui #v-world .card.map2,.ui .map2{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-map) 48 fill/7px stretch;background-color:var(--stone)}
+.ui .meter,.ui .pb{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-meter) 20 fill/3px stretch}
+.ui .meter i,.ui .pb i{border-image:var(--ui-meter-fill) 20 fill/3px stretch}
+.ui .tug{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-tug) 24 fill/4px stretch}
+.ui .tug i{background:none;border-color:transparent;box-shadow:none;border-image:var(--ui-tug-fill) 24 fill/4px stretch}
+.ui #tri i,.ui #tri i.on{background:var(--ui-try-off) center/contain no-repeat border-box;border-color:transparent;border-radius:0}
+.ui #tri i.on{background-image:var(--ui-try-on)}
+.ui #rpr{appearance:none;background:var(--ui-meter) center/100% 8px no-repeat}
+.ui #rpr::-webkit-slider-thumb{appearance:none;background:var(--ui-knob) center/contain no-repeat;border:none;width:16px;height:16px}
+.ui #rpr::-moz-range-thumb{appearance:none;background:var(--ui-knob) center/contain no-repeat;border:none;width:16px;height:16px}
+
+/* ラベルと同じ行に収め、操作領域を広げない。 */
+.ui nav button::before,.ui #stats span::before{content:"";display:inline-block;width:1em;height:1em;margin-right:2px;vertical-align:-.12em;background:center/contain no-repeat}
+.ui nav [data-tab=board]::before{background-image:var(--ui-ic-board)}
+.ui nav [data-tab=craft]::before{background-image:var(--ui-ic-craft)}
+.ui nav [data-tab=world]::before{background-image:var(--ui-ic-world)}
+.ui nav [data-tab=book]::before{background-image:var(--ui-ic-book)}
+.ui #stats>div:nth-child(1) span::before{background-image:var(--ui-ic-pop)}
+.ui #stats>div:nth-child(2) span::before{background-image:var(--ui-ic-food)}
+.ui #stats>div:nth-child(3) span::before{background-image:var(--ui-ic-mat)}
+.ui #stats>div:nth-child(4) span::before{background-image:var(--ui-ic-know)}
+.ui #stats>div:nth-child(5) span::before{background-image:var(--ui-ic-stab)}
+.ui #stats>div:nth-child(6) span::before{background-image:var(--ui-ic-env)}
+.ui #menuBtn{position:relative}
+.ui #menuBtn::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:14px;height:16px;background:var(--ui-ic-menu) center/contain no-repeat;pointer-events:none}
+.ui #find{background-image:var(--ui-ic-find);background-repeat:no-repeat;background-size:18px;background-position:right 9px center}
+.ui .act button,.ui #msg button{position:relative}
+.ui .act button::before,.ui #msg button::before{content:"";position:absolute;inset:50% auto auto 2px;transform:translateY(-50%);width:13px;height:18px;background:center/contain no-repeat;pointer-events:none}
+.ui .act button[data-act=ann]::before{background-image:var(--ui-ic-history)}
+.ui .act button[data-act=dailys]::before{background-image:var(--ui-ic-daily)}
+.ui .act button[data-act=slots]::before{background-image:var(--ui-ic-save)}
+.ui .act button[data-act=ach]::before{background-image:var(--ui-ic-medal)}
+.ui .act button[data-act=help]::before{background-image:var(--ui-ic-help)}
+.ui .act button[data-act=snd]::before{background-image:var(--ui-ic-sound)}
+.ui .act button[data-act=ask]::before{background-image:var(--ui-ic-restart)}
+.ui .act button[data-act=close]::before{background-image:var(--ui-ic-close)}
+.ui .act button[data-act=hint]::before{background-image:var(--ui-ic-hint)}
+.ui .act button[data-act^="put:"]::before,.ui #msg button[data-act^="put:"]::before{background-image:var(--ui-ic-put)}
+.ui .act button[data-act^="move:"]::before{background-image:var(--ui-ic-shift)}
+.ui .act button[data-act^="rm:"]::before{background-image:var(--ui-ic-remove)}
+.ui .act button[data-act^="tailor1:"]::before{background-image:var(--ui-ic-tailor)}
+.ui .act button[data-act^="early:"]::before{background-image:var(--ui-ic-early)}
+.ui .act button[data-act^="first:"]::before{background-image:var(--ui-ic-first)}
+.ui .act button[data-act^="settle:"]::before,.ui .act button[data-act^="settle2:"]::before{background-image:var(--ui-ic-settle)}
+.ui .act button[data-act^="talk:"]::before{background-image:var(--ui-ic-talk)}
+.ui nav button::before{width:19px;height:19px;vertical-align:-4px}
+.ui #sheet:has([data-act=ann]) .act button::before{width:21px;height:21px;left:12px}
+.ui .act button:disabled{color:white}
+.ui .act button.alt:disabled{color:#241c17}
+.ui .pick button:disabled small{color:#392f26}
+.ui #msg button[data-act^="put:"]::before{width:12px}
+.ui .act button[data-act=snd][aria-pressed=false]::before{background-image:var(--ui-ic-mute)}
+.ui .act button[data-act^="arms:"]::before{background-image:var(--ui-eq-weapon)}
+.ui .act button[data-act=buy]::before{background-image:var(--ui-ic-hint)}
+.ui .act button[data-act=clr]::before{background-image:var(--ui-ic-back)}
+.ui .card:is(.pairs,[data-act=tailors],[data-act=think],[data-act=news]){position:relative}
+.ui .card:is(.pairs,[data-act=tailors],[data-act=think],[data-act=news])::after{
+ content:"";position:absolute;top:15px;left:0;width:12px;height:20px;
+ background:center/contain no-repeat;pointer-events:none
+}
+.ui .card.pairs::after{background-image:var(--ui-ic-pair)}
+.ui .card[data-act=tailors]::after{background-image:var(--ui-ic-tailor)}
+.ui .card[data-act=think]::after{background-image:var(--ui-ic-act)}
+.ui .card[data-act=news]::after{background-image:var(--ui-ic-news)}
+
+/* 装備・戦況の札にも同じ素材を使う。 */
+.ui .duel>div,.ui .rep,.ui button.adv2{background:none;border-image:var(--ui-card) 48 fill/7px stretch}
+.ui .eqr .eqs .none{border-color:transparent;border-image:var(--ui-slot) 48 fill/7px stretch;color:#382615}
+.ui .eqs small,.ui .rp b,.ui .gear small,.ui .modes small{color:#503c29}
+.ui .facts li{border-color:#a89371}
+.ui .rel.ch em,.ui .way>span{color:#523c28}
+.ui #sheet .show + .act button.alt::before,
+.ui #sheet .modes + .act button.alt::before,
+.ui #sheet .gear + .act button.alt::before{background-image:var(--ui-ic-back)}
