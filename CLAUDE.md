@@ -7,7 +7,7 @@
 
 | 担当 | ファイル | 作業ブランチ |
 |---|---|---|
-| Claude（ゲーム性） | `index.html` `src/data*.js` `src/notes.js` `src/engine.js` `src/world.js` `src/worlds.js` `src/land.js` `src/early.js` `src/trial.js` `src/path.js` `src/atlas.js` `src/nations.js` `src/talk.js` `src/make.js` `src/arms.js` `src/voice.js` `src/fray.js` `src/army.js` `src/fields.js` `src/worldui.js` `src/fieldui.js` `src/story.js` `src/ev*.js` `src/game.css` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
+| Claude（ゲーム性） | `index.html` `src/data*.js` `src/notes.js` `src/engine.js` `src/world.js` `src/worlds.js` `src/land.js` `src/early.js` `src/trial.js` `src/path.js` `src/atlas.js` `src/nations.js` `src/talk.js` `src/make.js` `src/arms.js` `src/voice.js` `src/fray.js` `src/army.js` `src/fields.js` `src/bonds.js` `src/worldui.js` `src/fieldui.js` `src/story.js` `src/ev*.js` `src/game.css` `src/ui.js` `src/ai.js` `tests/` `CLAUDE.md` `AGENTS.md` | `claude/*` |
 | ChatGPT（グラフィック） | `art/**` `src/scene.js` `src/style.css` `docs/ART.md` の進み具合欄 | `chatgpt/art` |
 
 相手のファイルに変更が要るときは、直さずに `docs/REQUESTS.md` に1行足す。`main` へは直接入れず、Pull Request にする。
@@ -36,6 +36,7 @@
 - `node tests/arms.js 20`：装備・対話・種類ごとの使いどころ。対話の見込みと結果が一致すること（装備3枠はv3.0で軍の盤面に置き換えた。他国どうしの戦は今も3枠で計算する）。`python3 tests/arms_ui.py` `python3 tests/fray_ui.py` はその画面
 - 5つの分野（v3.0）：盤面 `s.board` に置けるのは内政と施設だけ（`FS.X.sited`）。産業・学術・社会は発明するだけで流れに加わる（`src/fields.js`）。軍は `s.f3.ar`（`src/army.js`）。「いま働いている発明」は `FS.active(s)` で見る。盤面だけを数えない
 - `node tests/army.js 30`：軍の並べ方。同じ国力・同じ時代で、強い順のまま＜使い回す＜参謀に任せる＜自分で毎手1か所、の順に勝つこと。`python3 tests/field_ui.py /tmp` は5分野の画面。自動プレイの重点・制度は `tests/hands.js`
+- `node tests/bonds.js 24`：型・増築・連携。どの型も作れて、1周で7つ前後見つかるのが目安
 - 発明を足すときは、必ずいちばん最後の `src/data*.js` の末尾に（ほかの国の持ち物を番号で保存しているため）
 - `node tests/trial.js 30`：試作。標準で、当てずっぽうは約100手、よく考える人は約50手、滅亡0が目安。`python3 tests/trial_ui.py` はその画面
 - `python3 -m http.server 8123` の後、`python3 tests/early_ui.py`（先取りの画面）、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/old_save.py`（世界の仕組みが無い古い周）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
