@@ -30,7 +30,10 @@ const yr=y=>y<0?`紀元前${Math.abs(Math.round(y))}年`:`西暦${Math.max(1,Mat
 const art=n=>{const u=globalThis.FS_ART?.tokens?.[n];return u?`<img src="${esc(u)}" alt="" draggable="false" loading="lazy" decoding="async">`:`<span class="k ${N[n].ai?'seal':''}">${esc(N[n].k)}</span>`};
 const pic=(k,n,c)=>{const p=globalThis.FS_ART?.[k]?.[n];return p?`<img class="${c}" src="${esc(p)}" alt="">`:`<img class="${c}" data-pic="${k}:${esc(n)}" alt="" hidden>`};
 /* 後から届いた画像を、開いている札にも入れる */
-function fill(){document.querySelectorAll('img[data-pic]').forEach(i=>{const [k,n]=i.dataset.pic.split(':'),p=globalThis.FS_ART?.[k]?.[n];if(p){i.src=p;i.hidden=false;i.removeAttribute('data-pic')}});document.querySelectorAll('#sheet .tok>.k,#sheet .row>.k').forEach(e=>{const n=e.parentNode.dataset.n||e.parentNode.dataset.put,p=globalThis.FS_ART?.tokens?.[n];if(p){const i=new Image();i.src=p;i.alt='';e.replaceWith(i)}})}
+/* 画像のUI：FS_ART.ui[名前] を CSS の変数 --ui-名前 で渡す。届いたら html に .ui が付き、style.css の「.ui …」が効く */
+const uiSet={};
+function uiArt(){const U=globalThis.FS_ART?.ui,r=document.documentElement;if(!U)return;for(const n in U)if(uiSet[n]!==U[n]){uiSet[n]=U[n];r.style.setProperty('--ui-'+n,`url("${new URL(U[n],document.baseURI).href}")`)}r.classList.toggle('ui',Object.keys(U).length>0)}
+function fill(){uiArt();document.querySelectorAll('img[data-pic]').forEach(i=>{const [k,n]=i.dataset.pic.split(':'),p=globalThis.FS_ART?.[k]?.[n];if(p){i.src=p;i.hidden=false;i.removeAttribute('data-pic')}});document.querySelectorAll('#sheet .tok>.k,#sheet .row>.k').forEach(e=>{const n=e.parentNode.dataset.n||e.parentNode.dataset.put,p=globalThis.FS_ART?.tokens?.[n];if(p){const i=new Image();i.src=p;i.alt='';e.replaceWith(i)}})}
 /* 印。受け継いだ印は＋、重なって濃くなった印は◎ */
 const tags=n=>{const b=N[n].tags,m=s?F.marks(s,n):[],l=[...b,...m];return [...new Set(l)].map(t=>(l.filter(x=>x===t).length>1?'◎':b.includes(t)?'':'＋')+TN[t]).join('・')};
 /* 毎手の増減を短い言葉にする */
@@ -50,7 +53,7 @@ const big=(n,sub)=>`<div class="big">${tok(n,{c:'pop'})}<div><h2>${esc(n)}</h2><
 
 /* 描画 */
 let sceneKey='';
-function render(){
+function render(){uiArt();
   const e=E[s.era],q=F.rates(s),g=F.gate(s);
   document.body.dataset.tab=tab;document.body.style.setProperty('--g',e.g);document.body.style.setProperty('--g2',e.g2);
   $('#era').textContent=e.n;$('#year').textContent=`${yr(s.year)}　${s.turn}手目　${s.world}`;
