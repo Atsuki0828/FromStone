@@ -125,12 +125,14 @@ function dress(s,x,k,ctx,foe){const c=W(s).na[k];if(x.nx&&x.nx.k===k){(c.eq??={}
   else if(x.t%2===0&&!x.nx&&(x.a===0||x.d===0)){const best=F.muster(has(c),ctx,foe),z=['w','g','s'].find(z=>best[z]&&best[z]!==c.eq[z]);if(z)x.plan={k,z,n:best[z]}}return c.eq}
 function battle(s,x,ev){
   const w=W(s),A=F.atlas(s);x.t++;
-  const help=k=>k===0?alive(w).filter(v=>(w.na[v].ally||w.na[v].lord===0)&&v!==x.a&&v!==x.d).reduce((a,v)=>a+power(s,v)*.35,0):alive(w).filter(v=>v!==x.a&&v!==x.d&&(w.na[v].lord===k||R(w,k,v)>=60)).reduce((a,v)=>a+power(s,v)*.25,0)+(w.na[k].lord===0?power(s,0)*.5:0)+(x.aid===k?power(s,0)*.4:0)+(k&&w.na[k].gift>=s.turn?power(s,0)*.2:0);
+  /* 助太刀の強さは、送り出す側の装備で変わる */
+  let am=null;const help=k=>k===0?alive(w).filter(v=>(w.na[v].ally||w.na[v].lord===0)&&v!==x.a&&v!==x.d).reduce((a,v)=>a+power(s,v)*.35,0):alive(w).filter(v=>v!==x.a&&v!==x.d&&(w.na[v].lord===k||R(w,k,v)>=60)).reduce((a,v)=>a+power(s,v)*.25,0)+(w.na[k].lord===0?power(s,0)*.5:0)+(x.aid===k?power(s,0)*.4*(am?.m||1):0)+(x.co&&k&&(x.a===0||x.d===0)?x.co.filter(v=>!w.na[v].dead).reduce((a,v)=>a+power(s,v)*.4,0):0)+(k&&w.na[k].gift>=s.turn?power(s,0)*.2:0);
   const gd=x.d===0?guard(s):1;const tgt=(k,by)=>{const f=reach(s,by).filter(z=>!z.block&&w.own[z.i]===k);if(!f.length)return null;return f.map(z=>[z.i,-TERR[A.C[z.i].t].def*2-(z.sea?1.5:0)-(w.na[k].home===z.i?3:0)+(w.org?.[z.i]===by?2:0)+rnd(w)*1.5]).sort((p,q)=>q[1]-p[1])[0][0]};
   const front=tgt(x.d,x.a),def=front!=null?TERR[A.C[front].t].def*(w.na[x.d].home===front?(x.d===0?1.7:1.25):1):1.2;
   /* 装備 */
   const ctx={t:front!=null?A.C[front].t:'平原',sea:front!=null&&!!reach(s,x.a).find(z=>z.i===front)?.sea,n:x.t-1,era:Math.max(x.a?w.na[x.a].era:s.era,x.d?w.na[x.d].era:s.era)},mine=(!x.a||!x.d)&&F.eqNow?F.eqNow(s):null;
   const ea=x.a?dress(s,x,x.a,{...ctx,def:false},x.saw):mine,ed=x.d?dress(s,x,x.d,{...ctx,def:true},x.saw):mine,ga=F.force(ea,ed,{...ctx,def:false},x.a?null:s.mk),gd2=F.force(ed,ea,{...ctx,def:true},x.d?null:s.mk),mf=x.a===0?ga:gd2;if(mine)x.saw={...mine};if(x.plan){x.nx=x.plan;x.plan=null}
+  if(x.aid!=null&&F.eqNow&&x.a&&x.d){const e=F.eqNow(s),of=x.aid===x.d?ea:ed;am=F.force(e,of,{...ctx,def:x.aid===x.d,era:Math.max(ctx.era,s.era)},s.mk)}
   const ra=.72+rnd(w)*.56,rd=.72+rnd(w)*.56,ha=help(x.a)*ga.help,hd=help(x.d)*gd2.help,pa=(power(s,x.a)+ha)*ra*ga.m*(x.d===0&&x.boost?1/x.boost:1)*(x.a===0&&x.boost?x.boost:1),pd=(power(s,x.d)+hd)*rd*gd2.m*def*gd;
   const win=pa>pd?x.a:x.d,los=win===x.a?x.d:x.a,q=Math.max(pa,pd)/Math.min(pa,pd);let got=null;x.p+=(win===x.a?1:-1)*(q>1.5?2:1);
   if(q>1.12){const i=win===x.a?front:tgt(x.a,x.d);if(i!=null){if(w.na[los].home===i&&(los===0||cellsOf(w,los).length>1&&q<1.6)){}else{got=i}}}
@@ -148,6 +150,7 @@ function battle(s,x,ev){
     const nm0=got!=null?A.C[got].nm:front!=null?A.C[front].nm:'前線',top=(win===0?up:dn).sort((a,b)=>b[0]-a[0]);up.sort((a,b)=>b[0]-a[0]);
     x.rep={n:s.turn,win:win===0,got,sure,h:got!=null?`${nm0}を${win===0?'手に入れた':'失った'}。`:win===0?(x.d===0?`${nm0}を守り切った。`:`${nm0}で押し勝った。`):x.d===0?`${nm0}で押された。`:`${nm0}を攻めきれなかった。`,s:sure?(top[0]?.[1]||'力は互いに近かった。'):win===0?'運も味方した。':'風向きが悪かった。',up:up.slice(0,3).map(x=>x[1]),dn:dn.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),soft};
     ev.push({k:'w2',a:'front',i:foe,win:win===0,got,me})}
+  if(am){const won=win===x.aid,b=am.why.filter(y=>y[0]>0).sort((p,q)=>q[0]-p[0])[0];s.pop*=1-(won?.004:.014)*am.pop;s.stab-=(won?.3:1.2)*am.stab;x.am={win:won,got,h:won?`${nm(s,x.aid)}と、前線を守った。`:`${nm(s,x.aid)}の前線が押された。`,s:b?b[1]+'。':'',best:b?.[1].match(/「([^」]+)」/)?.[1]||x.am?.best||null};ev.push({k:'w2',a:'aidf',i:x.aid,win:won})}
   end(s,x,ev);
 }
 function end(s,x,ev){

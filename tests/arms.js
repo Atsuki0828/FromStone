@@ -26,5 +26,16 @@ for(const z of ['w','g','s'])for(let e=1;e<=9;e++)assert(Object.keys(F.GEAR).fil
  for(const P in T)console.log(P.padEnd(5,'　'),'戦',T[P].length,'勝った手',Math.round(av(T[P].map(x=>x.up))*100)+'%','土地の増減',av(T[P].map(x=>x.l)).toFixed(2),'人口',Math.round(av(T[P].map(x=>x.p))*100)+'%','長さ',av(T[P].map(x=>x.t)).toFixed(1),'属国に',pct(T[P],x=>x.lord));console.log('偶然で勝敗がひっくり返った戦い',Math.round(sw/all*100)+'%');
  /* 地形で、合う装備が入れ替わるか */
  for(const e of [3,6,9]){const H=new Set(Object.keys(F.GEAR).filter(n=>N[n].era<=e&&!N[n].dip)),o={};for(const [t,sea] of [['平原',0],['山脈',0],['森林',0],['平原',1]])o[t+(sea?'（海越し）':'')]=Object.values(F.muster(H,{t,sea:!!sea,def:true,n:0,era:e})).join('・');console.log(E[e].n,JSON.stringify(o))}}
+/* --- 助太刀・小競り合い・連合・和（v2.3） --- */
+{let n={},win=0,ex=0,tot=0;const cp=s=>JSON.parse(JSON.stringify(s));
+ for(let i=1;i<=RUNS*2;i++){const s=play(i,'開拓',{max:18+i%28}),w=s.w2;if(s.over||w.lord!=null)continue;w.wars=[];s.st=0;const L=V.alive(w).filter(k=>w.na[k].met&&w.na[k].lord==null);if(L.length<2)continue;const k=L[0],e=L[1];
+  /* 小競り合い：3つの返事がどれも通り、数値がこわれない */
+  for(const id of ['fight','parley','yield']){const a=cp(s),m0=a.mat;a.w2.req={k:'raid',i:k,s:a.turn,z:0};assert.equal(F.reqInfo(a).o.length,3);const o=F.raidOdds(a,k),r=F.answer(a,id);assert(r&&r.t&&!a.w2.req);assert([a.mat,a.pop,a.stab].every(Number.isFinite)&&a.mat>=0);if(id==='fight'){tot++;ex+=o;if(a.mat>m0)win++;n[r.h]=(n[r.h]||0)+1}}
+  /* 助太刀：装備で強さが変わり、終わると必ず話が届く */
+  {const a=cp(s),x=a.w2.na[k];x.ally=true;x.lord=null;V.war(a,e,k,'国境を広げる');const ev=[];a.w2.req=null;a.event=null;F.talkTurn(a,ev);assert.equal(a.w2.req?.al,1,'盟友はすぐ呼ぶ');F.answer(a,'send');assert(F.aidWar(a));let t=0;while(a.w2.wars.some(z=>z.aid===k)&&t++<20&&!a.over){a.crisis=null;a.w2.req=null;F.endTurn(a);a.event=null}if(!a.over&&t<20)assert(a.w2.tell.some(z=>/ともに|もういない/.test(z.h)),'助太刀のあとの話')}
+  {const a=cp(s),x=a.w2.na[k];x.ally=true;x.t=40;V.war(a,e,k,'');a.w2.req={k:'aid',i:k,e,s:a.turn,al:1};F.answer(a,'no');assert(x.t<40&&!x.ally,'断り続けると盟約は終わる')}
+  /* 和の結び方 */
+  for(const id of ['cede','repay','loose','peace','subdue']){const a=cp(s);V.war(a,0,k,'');const x=V.warOf(a.w2,0,k);x.p=5;x.t=3;a.w2.act=0;a.w2.na[e].lord=k;const d=F.deeds(a,k).find(d=>d.k===id);if(!d?.ok)continue;const l=V.cellsOf(a.w2,0).length,r=F.deed(a,k,id);assert(r&&r.t,id);assert(!V.warOf(a.w2,0,k));if(id==='cede')assert.equal(V.cellsOf(a.w2,0).length,l+1);if(id==='loose')assert(a.w2.na[e].lord==null);n[id]=(n[id]||0)+1}}
+ console.log('小競り合い　見込み',Math.round(ex/tot*100)+'%','実際',Math.round(win/tot*100)+'%',JSON.stringify(n))}
 /* --- 平和な周 --- */
 {const st={};for(const y of ['鎖国','友好']){const R=Array.from({length:RUNS},(_,i)=>play(i+1,y));console.log(y,'手数',av(R.map(s=>s.turn)).toFixed(1),'滅亡',R.filter(s=>s.over).length,'軍事の発明の割合',Math.round(av(R.map(s=>s.own.filter(n=>F.kind(n)==='軍事').length/s.own.length))*100)+'%','後日談/周',av(R.map(s=>(s.w2.tell||[]).length)).toFixed(1))}}

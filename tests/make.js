@@ -1,5 +1,5 @@
 /* 作り方が文明になる（v2.1）の検査と測定。 node tests/make.js 回数 [far] */
-const fs=require('fs');for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice'])if(fs.existsSync(__dirname+'/../src/'+f+'.js'))require('../src/'+f+'.js');
+const fs=require('fs');for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])if(fs.existsSync(__dirname+'/../src/'+f+'.js'))require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||10,NEW=!!F.passes;
 if(NEW){
   /* --- 規則 --- */
