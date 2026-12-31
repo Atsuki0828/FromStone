@@ -150,7 +150,7 @@ function battle(s,x,ev){
     const nm0=got!=null?A.C[got].nm:front!=null?A.C[front].nm:'前線',top=(win===0?up:dn).sort((a,b)=>b[0]-a[0]);up.sort((a,b)=>b[0]-a[0]);
     x.rep={n:s.turn,win:win===0,got,sure,h:got!=null?`${nm0}を${win===0?'手に入れた':'失った'}。`:win===0?(x.d===0?`${nm0}を守り切った。`:`${nm0}で押し勝った。`):x.d===0?`${nm0}で押された。`:`${nm0}を攻めきれなかった。`,s:sure?(top[0]?.[1]||'力は互いに近かった。'):win===0?'運も味方した。':'風向きが悪かった。',up:up.slice(0,3).map(x=>x[1]),dn:dn.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),soft};
     ev.push({k:'w2',a:'front',i:foe,win:win===0,got,me})}
-  if(am){const won=win===x.aid,b=am.why.filter(y=>y[0]>0).sort((p,q)=>q[0]-p[0])[0];s.pop*=1-(won?.004:.014)*am.pop;s.stab-=(won?.3:1.2)*am.stab;x.am={win:won,got,h:won?`${nm(s,x.aid)}と、前線を守った。`:`${nm(s,x.aid)}の前線が押された。`,s:b?b[1]+'。':'',best:b?.[1].match(/「([^」]+)」/)?.[1]||x.am?.best||null};ev.push({k:'w2',a:'aidf',i:x.aid,win:won})}
+  if(am){const won=win===x.aid,b=am.why.filter(y=>y[0]>0).sort((p,q)=>q[0]-p[0])[0],bad=am.why.find(y=>y[0]<0);s.pop*=1-(won?.004:.014)*am.pop;s.stab-=(won?.3:1.2)*am.stab;x.am={win:won,got,h:won?`${nm(s,x.aid)}と、前線を守った。`:`${nm(s,x.aid)}の前線が押された。`,s:won?b?b[1]+'。':'':bad?bad[1]+'。':'相手の勢いが勝った。',best:b?.[1].match(/「([^」]+)」/)?.[1]||x.am?.best||null};ev.push({k:'w2',a:'aidf',i:x.aid,win:won})}
   end(s,x,ev);
 }
 function end(s,x,ev){
