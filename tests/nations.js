@@ -1,5 +1,5 @@
 /* 生きている世界の検査。 node tests/nations.js 回数 [部分] */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,V=F.w2,assert=require('assert'),RUNS=+process.argv[2]||20,only=process.argv[3];
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pct=(a,f)=>Math.round(a.filter(f).length/a.length*100)+'%';
 /* style: 鎖国=世界に何もしない 籠城=鎖国しつつ〈兵〉で備える 開拓 友好 威圧 征服 気まま */
@@ -18,7 +18,8 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
       if(q.k==='plea')id=['鎖国','籠城'].includes(style)?'no':best(q.i,x=>style==='威圧'||style==='征服'?x.f*1.2+x.t:x.t+x.tr*6);
       else if(q.k==='cong')id=F.bills(s).filter(b=>!b.why).sort((a,b)=>(b.k==='union')*(b.yes>=Math.ceil(b.all*.75))-(a.k==='union')*(a.yes>=Math.ceil(a.all*.75))||b.yes-a.yes)[0].k;
       else if(q.k==='bow'){id=['鎖国','籠城'].includes(style)||style==='征服'?'no':best(q.i,x=>x.t+x.f)?'show':'no';if(id==='show')id=best(q.i,x=>x.t+x.f)}
-      else id=['鎖国','籠城'].includes(style)?'no':style==='友好'?({aid:'med',claim:'share',pact:'yes',flee:'yes',feat:'learn',beg:'yes'})[q.k]:style==='征服'||style==='威圧'?({aid:'no',claim:'no',pact:'no',flee:'yes',feat:'self',beg:'no'})[q.k]:o[Math.floor(rr()*o.length)];
+      else if(q.k==='raid'&&['鎖国','籠城'].includes(style))id='fight';
+      else id=['鎖国','籠城'].includes(style)?'no':style==='友好'?({raid:'parley',aid:q.al?'send':'med',claim:'share',pact:'yes',flee:'yes',feat:'learn',beg:'yes'})[q.k]:style==='征服'||style==='威圧'?({raid:'fight',aid:'no',claim:'no',pact:'no',flee:'yes',feat:'self',beg:'no'})[q.k]:o[Math.floor(rr()*o.length)];
       if(!o.includes(id)&&!N[id])id=o.at(-1);const a=F.answer(s,id)||F.answer(s,o.at(-1));assert(a,'返事 '+q.k+id)}
     const settle=()=>{if(s.mat>F.settle2Cost(s)*1.5&&F.w2Act(s)){const l=F.settleable(s).filter(x=>!x.block&&x.own===-1&&x.seen).sort((a,b)=>{const g=x=>{const q=F.cellGain(s,x.i);return q.food+q.mat+(F.atlas(s).C[x.i].res?3:0)};return g(b)-g(a)})[0];if(l&&F.settle2(s,l.i)==='ok')return true}};
     if(F.w2Act(s)&&!['鎖国','籠城'].includes(style)){s.st.acts++;let done=false;const go=(k,id,arg)=>{const x=F.deed(s,k,id,arg);if(x)done=true;return x};

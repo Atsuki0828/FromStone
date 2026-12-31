@@ -110,3 +110,6 @@ button.unk{width:100%;padding:0}
 .facts{list-style:none;margin:10px 0;padding:0}.facts li{padding:7px 0;border-top:1px solid #0002;font-weight:700}
 .way{align-items:center;margin:-2px 0 6px}.way>span{font-size:13px;font-weight:700;flex:none}
 @media(min-width:700px){.duel{grid-template-columns:1fr 1fr}}
+
+.uic{display:inline-block;width:1.35em;height:1.35em;margin-right:3px;vertical-align:-.3em;background:center/contain no-repeat;flex:none}
+.ui .rel{grid-template-columns:62px 1fr 38px}.ui .rel.ch{grid-template-columns:62px 1fr 62px 38px}.rel span{white-space:nowrap}

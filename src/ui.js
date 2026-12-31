@@ -33,6 +33,9 @@ const pic=(k,n,c)=>{const p=globalThis.FS_ART?.[k]?.[n];return p?`<img class="${
 /* 画像のUI：FS_ART.ui[名前] を CSS の変数 --ui-名前 で渡す。届いたら html に .ui が付き、style.css の「.ui …」が効く */
 const uiSet={};
 function uiArt(){const U=globalThis.FS_ART?.ui,r=document.documentElement;if(!U)return;for(const n in U)if(uiSet[n]!==U[n]){uiSet[n]=U[n];r.style.setProperty('--ui-'+n,`url("${new URL(U[n],document.baseURI).href}")`)}r.classList.toggle('ui',Object.keys(U).length>0)}
+/* 部品のアイコン。画像が無いあいだは何も出さない */
+const uic=n=>globalThis.FS_ART?.ui?.[n]?`<i class="uic" style="background-image:var(--ui-${n})"></i>`:'';
+const KI={軍事:'kd-war',内政:'kd-home',産業:'kd-make',学術:'kd-study',社会:'kd-folk'},ZI={w:'eq-weapon',g:'eq-guard',s:'eq-support'};
 function fill(){uiArt();document.querySelectorAll('img[data-pic]').forEach(i=>{const [k,n]=i.dataset.pic.split(':'),p=globalThis.FS_ART?.[k]?.[n];if(p){i.src=p;i.hidden=false;i.removeAttribute('data-pic')}});document.querySelectorAll('#sheet .tok>.k,#sheet .row>.k').forEach(e=>{const n=e.parentNode.dataset.n||e.parentNode.dataset.put,p=globalThis.FS_ART?.tokens?.[n];if(p){const i=new Image();i.src=p;i.alt='';e.replaceWith(i)}})}
 /* 印。受け継いだ印は＋、重なって濃くなった印は◎ */
 const tags=n=>{const b=N[n].tags,m=s?F.marks(s,n):[],l=[...b,...m];return [...new Set(l)].map(t=>(l.filter(x=>x===t).length>1?'◎':b.includes(t)?'':'＋')+TN[t]).join('・')};
@@ -149,7 +152,7 @@ function craft(){
   const sh=shown||sel;
   $('#slots').innerHTML=sl(sh[0],0)+'<span>＋</span>'+sl(sh[1],1)+'<span>＝</span>'+(res?tok(res,{c:'pop',a:'data-s="2"'}):sl(null,2));
   $('#msg').innerHTML=`<p>${esc(msg||'駒をひとつ選ぶと、合わせる相手の候補が出ます。')}</p>${msgBtns.map(([k,t])=>`<button data-act="${k}">${t}</button>`).join('')}`;
-  $('#filt').innerHTML=[...(lim?[['','注目'],['残','可能性あり '+[...op.values()].filter(x=>x.h.length).length],['先','先の気配'],['新','新着']]:[['','すべて'],['残','可能性あり'],['新','新着']]),...F.KINDS.map(k=>['@'+k,k]),...(s.era?Object.entries(F.SLOT).map(([z,t])=>['@'+z,t+'に使える']):[])].map(([k,t])=>`<button class="chip ${filter===k?'on':''} ${k[0]==='@'?'kd':''}" data-f="${k}">${t}</button>`).join('');
+  $('#filt').innerHTML=[...(lim?[['','注目'],['残','可能性あり '+[...op.values()].filter(x=>x.h.length).length],['先','先の気配'],['新','新着']]:[['','すべて'],['残','可能性あり'],['新','新着']]),...F.KINDS.map(k=>['@'+k,k]),...(s.era?Object.entries(F.SLOT).map(([z,t])=>['@'+z,t+'に使える']):[])].map(([k,t])=>`<button class="chip ${filter===k?'on':''} ${k[0]==='@'?'kd':''}" data-f="${k}">${k[0]==='@'?uic(KI[k.slice(1)]||ZI[k.slice(1)]):''}${t}</button>`).join('');
   drawInv();
 }
 let res=null;
@@ -276,7 +279,7 @@ function lineHTML(n,t){const l=F.lineage(s,n);if(l.path.length<3)return '';retur
 function info(n,extra=[]){
   const x=N[n],rc=x.rec.filter(r=>s.tried[F.key(...r)]);const i=s.board.findIndex(c=>c&&c.n===n),m=i>=0?F.mult(s,i):1;
   sheet(big(n,`${E[x.era].n}・${CN[x.cat]}${x.ai?'・AIが生んだ発明':x.path?`・${x.path}の道の発明`:x.dip?`・${x.dip.ty}の${x.dip.k}`:''}`)+`${s.early?.[n]&&x.era>s.era?'<p><b>時代を先取りした発明</b><br>時代が追いつくまで、置く費用は1.5倍、安定は3下がります。</p>':''}<p>${esc(x.d)}</p>${globalThis.FS_NOTE?.[n]?`<p class="note"><b>${x.era>9?'いまの研究では':'史実では'}</b>${esc(FS_NOTE[n])}</p>`:''}<div class="fx">${fxs(n,m)}</div>`
-   +`<p class="sub">${F.kind(n)?`種類：${F.kind(n)}${F.slots(n).length?`　装備：${F.slots(n).map(z=>`${F.SLOT[z]}（${F.GEAR[n][z].k}。${F.GEAR[n][z].d}）`).join('、')}`:''}<br>`:''}印：${x.tags.length?tags(n):'なし'}${m>1?`　結びつきと土地で ${m.toFixed(1)}倍`:''}${i>=0?F.pairs(s).filter(p=>p.i===i||p.j===i).map(p=>`<br>組：「${esc(p.n)}」の力が働いている`).join(''):''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+(s.own.includes(n)?lineHTML(n):'')+acts([...(s.tl>0&&s.own.includes(n)&&F.routes(s,n).length?[['tailor1:'+n,`仕立てる（あと${s.tl}回）`,'alt']]:[]),...extra,['close','閉じる','alt']]));
+   +`<p class="sub">${F.kind(n)?`種類：${uic(KI[F.kind(n)])}${F.kind(n)}${F.slots(n).length?`　装備：${F.slots(n).map(z=>`${F.SLOT[z]}（${F.GEAR[n][z].k}。${F.GEAR[n][z].d}）`).join('、')}`:''}<br>`:''}印：${x.tags.length?tags(n):'なし'}${m>1?`　結びつきと土地で ${m.toFixed(1)}倍`:''}${i>=0?F.pairs(s).filter(p=>p.i===i||p.j===i).map(p=>`<br>組：「${esc(p.n)}」の力が働いている`).join(''):''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+(s.own.includes(n)?lineHTML(n):'')+acts([...(s.tl>0&&s.own.includes(n)&&F.routes(s,n).length?[['tailor1:'+n,`仕立てる（あと${s.tl}回）`,'alt']]:[]),...extra,['close','閉じる','alt']]));
 }
 let pf='',ps=0;
 function picker(i){
@@ -415,7 +418,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tok'))e.preventDefault()});
 
-const WU=globalThis.FSWORLD({get s(){return s},esc,num,acts,sheet,tok,pic,yr,TN,toast,shut,save,render,snd,show,fresh(n){if(n){fresh.add(n);meta.seen[n]=1}},end:ended});Object.assign(A,WU.A);
+const WU=globalThis.FSWORLD({get s(){return s},uic,ZI,esc,num,acts,sheet,tok,pic,yr,TN,toast,shut,save,render,snd,show,fresh(n){if(n){fresh.add(n);meta.seen[n]=1}},end:ended});Object.assign(A,WU.A);
 /* 起動 */
 let local=null;try{local=JSON.parse(localStorage.getItem(LS))}catch{}
 if(!unpack(local))start();else{s.seed0??=1;render()}

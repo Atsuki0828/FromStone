@@ -23,7 +23,7 @@ const giftOf=(s,c)=>[...has(c)].filter(n=>N[n]&&!N[n].ai&&!s.own.includes(n)&&N[
 const aidCost=s=>Math.round(9*SC[s.era]);
 /* その関わり方で何が起こるか。実行もこの値を使う */
 F.talkMode=(s,k,n,m)=>{const w=W(s),c=w.na[k],b={...F.talkFx(s,k,n)},g=N[n].tags,sit=F.situation(s,k),soc=F.kind?.(n)==='社会'?1.5:1,arm=g.includes('兵');
-  b.m=m;b.c=Math.round(b.c*soc+(soc>1?2:0)); /* 社会の発明は、心に響きやすい */
+  b.m=m;b.pop=Math.min(.2,b.pop||0);b.c=Math.round(b.c*soc+(soc>1?2:0)); /* 社会の発明は、心に響きやすい */
   if(m==='見'){const teach=b.teach?5:0;b.t=Math.round((b.t-(b.t>0?teach:0))*(arm?.8:.45));b.c=Math.round(b.c*.6);b.f=Math.round(b.f*(arm?1.25:1)+(N[n].era>c.era?4:0));b.teach=b.pop=b.sci=b.mil=b.tr=b.risk=0}
   else if(m==='返'){b.t=Math.round(b.t*.35);b.c=Math.round(b.c*.4);b.get=giftOf(s,c);if(!b.get)b.mat=Math.round(12*SC[s.era])}
   else if(m==='援'){const q=c.case,hit=q&&g.some(t=>NEEDS[q.k].includes(t));b.t=Math.round(Math.max(6,b.t*.9)+4);b.f=0;b.teach=b.sci=b.mil=b.tr=0;b.cost=aidCost(s);b.help=q?(hit?1.2:.5)+.12*Math.max(0,N[n].era-c.era):1;b.risk=0}
