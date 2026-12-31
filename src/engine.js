@@ -120,7 +120,7 @@ function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)retu
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 /* 次の時代へ進むのに要る知識（進んでも減らない） */
 const lore=s=>Math.round((s.era?55+Math.max(0,s.era-2)*17:14)*SC[s.era]*(globalThis.FS?.X?.lore?.(s)||1));
-const popNeed=s=>Math.round(E[s.era].pop*(s.f3&&s.era>2?.84:1)*(globalThis.FS?.X?.pop?.(s)||1));
+const popNeed=s=>Math.round(E[s.era].pop*(s.f3&&s.era>2?.93:1)*(globalThis.FS?.X?.pop?.(s)||1));
 function gate(s){
   const e=E[s.era],last=s.era>=9,need=last?1:2;
   const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:s.own.includes(n)})),k=keys.filter(x=>x.on).length;
