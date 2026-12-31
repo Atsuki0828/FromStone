@@ -14,7 +14,7 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
     for(let a=0;a<3&&s.ap>0;a++){const x=F.swapIdea(s);if(!x)break;if(s.board[x.i])s.board[x.i]=null;F.place(s,x.i,x.n)}
     const p=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(p)F.work(s,p);
     require('./hands.js')(s,({征服:'城塞',威圧:'城塞',籠城:'城塞',友好:'商業'})[style]);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
-    const L=V.alive(w).filter(k=>w.na[k].met),can=k=>F.deeds(s,k).filter(d=>d.ok).map(d=>d.k),foe=L.find(k=>V.warOf(w,0,k));
+    {const x=V.warOf(w,0);if(x&&s.f3&&['征服','威圧','籠城'].includes(style))F.staffMove(s,x.a||x.d)}const L=V.alive(w).filter(k=>w.na[k].met),can=k=>F.deeds(s,k).filter(d=>d.ok).map(d=>d.k),foe=L.find(k=>V.warOf(w,0,k));
     if(w.req){const q=w.req,inf=F.reqInfo(s);s.st.req[q.k]=(s.st.req[q.k]||0)+1;let id;const o=inf.o.filter(x=>!x[3]).map(x=>x[0]);
       if(q.k==='plea')id=['鎖国','籠城'].includes(style)?'no':best(q.i,x=>style==='威圧'||style==='征服'?x.f*1.2+x.t:x.t+x.tr*6);
       else if(q.k==='cong')id=F.bills(s).filter(b=>!b.why).sort((a,b)=>(b.k==='union')*(b.yes>=Math.ceil(b.all*.75))-(a.k==='union')*(a.yes>=Math.ceil(a.all*.75))||b.yes-a.yes)[0].k;

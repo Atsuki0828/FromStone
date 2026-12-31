@@ -185,7 +185,7 @@ function judge(s){
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
   const used=new Set(s.board.filter(Boolean).map(c=>c.n)),keys=E[s.era].keys,stat=['food','mat','know','stab','env'].includes(f),j=judge(s);
-  let l=s.own.filter(n=>!used.has(n)&&N[n]&&sited(n));if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:(s.mk?.[n]||[]).includes(f)||N[n].tags.includes(f));
+  let l=s.own.filter(n=>!used.has(n)&&N[n]&&sited(n));if(f)l=l.filter(n=>f==='施設'?globalThis.FS.isSite?.(n):f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:(s.mk?.[n]||[]).includes(f)||N[n].tags.includes(f));
   const m=new Map(l.map(n=>[n,stat?nodeFx(n)[f]:j(n,i)]));return l.sort((a,b)=>m.get(b)-m.get(a));
 }
 /* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */

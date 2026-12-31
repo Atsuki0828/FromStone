@@ -101,12 +101,12 @@ F.advice3=(s,k)=>{const o=F.outlook3(s,k),a=F.army(s),B=seen(s,k),u=F.haul(s);if
   const i=[0,1,2].sort((x,y)=>Math.abs(o.lanes[x]-.97)-Math.abs(o.lanes[y]-.97))[0],m=at(a.g,i),f=at(B.g,i),fw=f.w&&G[f.w].w,mw=m.w&&G[m.w].w;
   if(!m.w&&F.armyOpen(s,i))return {l:i,t:`${LANE[i]}の前列が空いている`};if(o.lanes.filter(x=>x>1.12).length>=2)return null;
   if(fw&&mw&&(BEAT[fw.k].includes(mw.k)||fw.c.includes(mw.k)))return {l:i,t:`${LANE[i]}の「${m.w}」は、相手の「${f.w}」に弱い`};
-  if(fw){const b=Object.keys(BEAT).filter(z=>BEAT[z].includes(fw.k));if(b.length&&!(mw&&b.includes(mw.k)))return {l:i,t:`${LANE[i]}の相手は${fw.k}。${b.join('か')}なら押せる`}}
+  if(fw){const b=Object.keys(BEAT).filter(z=>BEAT[z].includes(fw.k)&&Object.keys(G).some(n=>G[n].w?.k===z&&N[n].era<=s.era));if(b.length&&!(mw&&b.includes(mw.k)))return {l:i,t:`${LANE[i]}の相手は${fw.k}。${b.join('か')}なら押せる`}}
   return {l:i,t:`${LANE[i]}が、勝ち負けの分かれ目になりそうだ`}};
 /* 参謀に任せる：苦しい列だけを見て、1か所直す（最善とは限らない） */
 F.staffMove=(s,k)=>{if(!F.canMove(s))return null;const c=F.front3(s,k),a=F.army(s),A=mineOf(s),B=seen(s,k),r=clash(A,B,c),worst=r.indexOf(med(r)),m=best(kit(s),A,B,c,pwr(s,k)*defOf(c),m=>m.j!=null||m.i%3!==worst);if(!m)return null;a.g=m.g;a.au=false;if(war0(s))a.at=s.turn;return m};
 /* 進言：今の材料で作れる、この相手に効く装備 */
-F.counsel=(s,k)=>{const c=F.front3(s,k),A=mineOf(s),B=seen(s,k),pw=pwr(s,k)*defOf(c),v0=chance(clash(A,B,c),pw);let b=null;for(const x of F.ways(s))for(const z of F.slots(x.n)){const r=Z.indexOf(z);for(let l=0;l<3;l++){const i=r*3+l;if(!F.armyOpen(s,i))continue;const g=[...A.g];g[i]=x.n;const u=chance(clash({...A,g},B,c),pw)-v0;if(u>.05&&(!b||u>b.u))b={u,z,l,n:x.n}}}
+F.counsel=(s,k)=>{const c=F.front3(s,k),A=mineOf(s),B=seen(s,k),pw=pwr(s,k)*defOf(c),sc=r=>chance(r,pw)+.12*r.reduce((a,x)=>a+Math.log(x),0),v0=sc(clash(A,B,c));let b=null;for(const x of F.ways(s))for(const z of F.slots(x.n)){const r=Z.indexOf(z);for(let l=0;l<3;l++){const i=r*3+l;if(!F.armyOpen(s,i))continue;const g=[...A.g];g[i]=x.n;const u=sc(clash({...A,g},B,c))-v0;if(u>.04&&(!b||u>b.u))b={u,z,l,n:x.n}}}
   if(!b)return null;const g=G[b.n][b.z],f=at(B.g,b.l),fw=f.w&&G[f.w].w;return {z:b.z,g:b.u,t:`${LANE[b.l]}で${b.z==='w'?fw&&(BEAT[g.k].includes(fw.k)||g.c.includes(fw.k))?`相手の「${f.w}」に勝てる武器`:g.a.includes(c.T[b.l])?`${c.T[b.l]}に合う武器`:'役に立つ武器':b.z==='g'?fw&&g.a.includes(fw.k)?`相手の「${f.w}」を抑える守り`:'役に立つ守り':`${g.k}の支え`}`}};
 /* ---- 相手も学ぶ ---- 前の戦いで見たこちらの並びに合わせ、次に1か所だけ直す。穏やかは3手、標準は2手、過酷は毎手 */
 const PACE={穏やか:3,標準:2,過酷:1};

@@ -83,7 +83,7 @@ function grow(s,k){
   if(rnd(w)<.09){const L0=L.length;c.vt=clamp(.72+rnd(w)*.75-(L0>10?.14:0)+(L0<=3?.08:0),.6,1.5)}if(c.vt)c.vig+=(c.vt-c.vig)*.14;
   /* 研究。相手より大きく遅れていれば速く、突出していれば遅くなる（追いつける世界にする） */
   const nb=new Set(),near=new Set();for(const i of L)for(const j of A.C[i].nb)if(w.own[j]>0&&w.own[j]!==k)nb.add(w.own[j]);for(const b of nb)if(!warOf(w,k,b))has(w.na[b]).forEach(n=>near.add(n));if(c.tr)s.own.forEach(n=>N[n]&&near.add(n));
-  const gap=c.era+c.k9/10-(s.era+Math.min(.9,(s.turn-s.eraTurn)/7)),lead=gap>1.6?.35:gap>.8?.75:gap<-1.6?1.7:gap<-.7?1.25:1;
+  const gap=c.era+c.k9/10-(s.era+Math.min(.9,(s.turn-s.eraTurn)/7)),lead=gap>1.6?.35:gap>.8?.75:gap<-1.6?(s.f3?3:1.7):gap<-.7?(s.f3?1.8:1.25):1;
   c.sci+=(1.62+.075*Math.sqrt(c.pop)+(w.share?.6:0))*y.sci*c.vig*lead*(warOf(w,k)?.75:1)*(s.diff==='過酷'?1.12:s.diff==='穏やか'?.85:1);
   let g=0;while(c.sci>=1&&g++<5){c.sci-=1;if(!research(s,k,near))break}
   const cnt=c.inv.filter(i=>N[NAME[i]].era===c.era).length;c.k9=Math.min(9,cnt);const need=c.era===0?10:9;

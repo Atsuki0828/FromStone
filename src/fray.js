@@ -28,7 +28,7 @@ const sides=(s,k)=>{if(s.f3&&F.clash3){const c={...F.front3(s,k),def:true},L=F.c
 F.raidOdds=(s,k)=>clamp(.5+(sides(s,k).q-1)*1.3,.08,.95);
 const ri=F.reqInfo,an=F.answer;
 F.reqInfo=s=>{const w=W(s),q=w.req;if(q?.k==='raid'){const c=w.na[q.i];return {t:`${c.n}との小競り合い`,p:WHY[q.z],duel:q.i,o:[['fight','迎え撃つ',`勝てる見込み${Math.round(F.raidOdds(s,q.i)*100)}%。勝てば資材${lootOf(s)}と畏れ、負ければ資材と人を少し失う`],['parley','話し合う',`収まる見込み${Math.round(talkP(s,c)*100)}%。収まれば信頼が上がる`],['yield','見逃す',`資材${Math.min(Math.round(s.mat),lootOf(s))}を失う。争いは広がらない`]]}}
-  const r=ri(s);if(r&&q.k==='aid'&&q.al){r.t=`盟友${w.na[q.i].n}が攻められている`;r.duel=null;r.o[0][2]='今の装備で、ともに戦う。信頼が大きく上がる';r.o[2][2]='信頼が大きく下がる。続けば、盟約は色あせる'}return r};
+  const r=ri(s);if(r&&q.k==='aid'&&q.al){r.t=`盟友${w.na[q.i].n}が攻められている`;r.duel=null;r.o[0][2]='今の軍で、ともに戦う。信頼が大きく上がる';r.o[2][2]='信頼が大きく下がる。続けば、盟約は色あせる'}return r};
 F.answer=(s,id)=>{const w=W(s),q=w.req;if(q?.k==='aid'&&q.al&&id==='no'){const c=w.na[q.i];c.t-=10;const r=an(s,id);if(c.t<35&&c.ally){c.ally=false;news(s,`${c.n}との盟約は、静かに終わった。`,{log:'bad'});r.t+='　盟約の書状は、送り返されてきた。'}return r}
   if(q?.k!=='raid')return an(s,id);const c=w.na[q.i],k=q.i,done=(t,o={})=>{w.req=null;w.reqAt=s.turn+3;return {t,...o}},loot=lootOf(s);
   if(id==='yield'){const v=Math.min(s.mat,loot);s.mat-=v;c.t+=3;c.f=Math.max(0,c.f-4);return done('荷車がひとつ、向こう側へ消えた。追う者はいなかった。',{lost:[`資材を${Math.round(v)}失った。`]})}

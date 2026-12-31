@@ -8,7 +8,7 @@ async def main():
     for era in (0,3,6,9):
       c=await b.new_context(viewport={'width':390,'height':780});pg=await c.new_page();await pg.goto(A);await pg.wait_for_timeout(300)
       sv=await pg.evaluate('''e=>{const s=FSUI.s,N=FS.N;s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e||N[n].era===0);s.board=Array(FS.E[e].slots).fill(null);s.own.slice(-6).forEach((n,i)=>s.board[i]={n,t:1,c:5});s.pop=FS.E[e].pop;s.food=100;s.turn=40;s.eraTurn=35;s.year=FS.E[e].y;const d=JSON.parse(localStorage.getItem('fromstone.v1'));d.s=s;return JSON.stringify(d)}''',era)
-      q=await c.new_page();errs=[];q.on('pageerror',lambda e:errs.append(str(e)));await q.goto(B);await q.evaluate("v=>localStorage.setItem('fromstone.v1',v)",sv);await q.reload();await q.wait_for_timeout(300)
+      q=await c.new_page();errs=[];q.on('pageerror',lambda e:errs.append(str(e)));await q.goto(B);await q.evaluate("v=>localStorage.setItem('fromstone.v1',v)",sv);await q.reload();await q.wait_for_timeout(800);await q.evaluate("document.querySelector('#dlg').open&&document.querySelector('#sheet [data-act=close]').click()")
       for t in ('board','craft','world','book'): await q.click(f'nav [data-tab={t}]')
       for _ in range(12):
         await q.click('#turn');await q.wait_for_timeout(40)

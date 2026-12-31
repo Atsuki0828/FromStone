@@ -5,7 +5,7 @@ const LS='fromstone.v1',CN={自:'自然',技:'技術',生:'生業',社:'社会',
 const ST={food:'食料',mat:'資材',know:'知識',stab:'安定',env:'環境'};
 const TN={食:'食',水:'水',火:'火',工:'工',商:'商',学:'学',信:'信',兵:'兵',医:'医',動:'動力'};
 /* meta は周回をまたぐ記録、s は今の周回 */
-let meta={ai:[],air:{},seen:{},runs:0,wins:0,best:0,sound:true,auto:false,endings:[],ach:[],tips:[],daily:{},paths:{}},s=null,slots=[null,null,null],cur=0,tab='craft',sel=[],msg='',msgBtns=[],filter='',word='',fresh=new Set(),moving=null,placing=null,busy=false;
+let meta={ai:[],air:{},seen:{},runs:0,wins:0,best:0,sound:true,auto:false,endings:[],ach:[],tips:[],daily:{},paths:{}},s=null,slots=[null,null,null],cur=0,tab='craft',sub='内政',sel=[],msg='',msgBtns=[],filter='',word='',fresh=new Set(),moving=null,placing=null,busy=false;
 
 /* 保存 */
 function pack(){slots[cur]=s;return {v:1,at:Date.now(),meta,s,cur,slots:slots.map((x,i)=>i===cur?null:x)}}
@@ -17,8 +17,10 @@ function unpack(d){
   cur=d.cur||0;slots=(d.slots||[null,null,null]).slice(0,3);s=d.s;slots[cur]=s;
   return fix()}
 /* 読み込んだ周回を、今の版に合わせる */
-function fix(){if(s){s.seed0??=1;s.own=s.own.filter(n=>N[n]);s.board=s.board.map(c=>c&&N[c.n]?c:null);F.X.migrate(s);s.aim=null}return !!s;
+function fix(){if(s){const o3=!s.f3;s.seed0??=1;s.own=s.own.filter(n=>N[n]);s.board=s.board.map(c=>c&&N[c.n]?c:null);F.X.migrate(s);s.aim=null;if(o3&&s.f3?.moved&&!s.over)setTimeout(()=>show(moved),400)}return !!s;
 }
+/* 盤面が1つだった版からの続き */
+function moved(){sheet(`<h2>文明が、5つの分野に分かれた</h2><p>盤面にあった発明は、それぞれの分野へ移りました。<b>失われた発明はありません。</b></p><p>産業・学術・社会は、発明するだけで育ち、古いものも働き続けます。手で並べるのは、内政の盤面と軍だけです。</p><p class="sub">空いた枠は、手持ちの発明で埋めておきました。いつでも置き直せます。</p>`+acts([['close','続ける']]));delete s.f3.moved;save()}
 /* 音 */
 let ac;function tone(fr,d=.16,t=0,type='triangle',v=.12){if(!meta.sound)return;try{ac??=new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}}
 const snd={tap:()=>tone(240,.07),miss:()=>tone(130,.14,0,'sine'),found:()=>[392,523,659].forEach((f,i)=>tone(f,.3,i*.09)),put:()=>{tone(170,.12);tone(95,.16,.02,'sine',.2)},era:()=>[262,330,392,523,659].forEach((f,i)=>tone(f,.55,i*.13)),bad:()=>[196,165].forEach((f,i)=>tone(f,.35,i*.17,'sawtooth',.05))};
@@ -40,25 +42,26 @@ function fill(){uiArt();document.querySelectorAll('img[data-pic]').forEach(i=>{c
 /* 印。受け継いだ印は＋、重なって濃くなった印は◎ */
 const tags=n=>{const b=N[n].tags,m=s?F.marks(s,n):[],l=[...b,...m];return [...new Set(l)].map(t=>(l.filter(x=>x===t).length>1?'◎':b.includes(t)?'':'＋')+TN[t]).join('・')};
 /* 毎手の増減を短い言葉にする */
-const dT=d=>Object.keys(ST).filter(k=>d[k]).map(k=>`<span class="${d[k]<0?'minus':'plus'}">${ST[k]}${sg(d[k])}</span>`).join('')||'<span>変わらない</span>';
+const dT=d=>Object.keys(ST).filter(k=>Math.abs(d[k]||0)>=.5).map(k=>`<span class="${d[k]<0?'minus':'plus'}">${ST[k]}${sg(d[k])}</span>`).join('')||'<span>変わらない</span>';
 const tok=(n,o={})=>`<button class="tok ${o.c||''}" data-n="${esc(n)}" ${o.a||''} style="--c:var(--c${N[n].cat})">${art(n)}<span class="m ${n.length>6?'s':''}">${esc(n)}</span>${o.t?`<span class="t">${tags(n)}</span>`:''}${s?.early?.[n]&&N[n].era>s.era?'<span class="ah">先</span>':''}${o.l!=null?`<span class="ld ${F.fits(s,n,o.l)?'fit':''}">${F.land(s,o.l)}</span>`:''}</button>`;
 const fxs=(n,m=1)=>{const f=F.nodeFx(n,m);return Object.keys(f).map(k=>`<span class="${f[k]<0?'minus':'plus'}">${ST[k]} ${sg(f[k])}</span>`).join('')};
 let tt;function toast(t){const o=$('#toast');(dlg.open?dlg:document.body).append(o);o.textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2300)}
-const dlg=$('#dlg');let queue=[],onClose=null;
+const dlg=$('#dlg')
+let queue=[],onClose=null;
 function sheet(h,close){$('#sheet').innerHTML=h;$('#sheet').scrollTop=0;onClose=close||null;if(!dlg.open)dlg.showModal()}
 function shut(){if(dlg.open)dlg.close()}
 dlg.addEventListener('close',()=>{if(dlg.open)return; /* 閉じた直後に次の札が開いたときの、遅れた合図は無視する */
   document.body.append($('#toast'));const f=onClose;onClose=null;if(f)f();else if(queue.length)queue.shift()()});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!s?.over)shut()});
 const show=f=>{dlg.open?queue.push(f):f()};
-const acts=a=>`<div class="act">${a.map(([k,t,c='',d])=>`<button data-act="${k}" class="${c}" ${d?'disabled':''}>${t}</button>`).join('')}</div>`;
+const acts=a=>`<div class="act">${a.map(([k,t,c='',d])=>`<button data-act="${k}"${k==='snd'?` aria-pressed="${!!meta.sound}"`:''} class="${c}" ${d?'disabled':''}>${t}</button>`).join('')}</div>`;
 const big=(n,sub)=>`<div class="big">${tok(n,{c:'pop'})}<div><h2>${esc(n)}</h2><p class="sub">${sub}</p></div></div>`;
 
 /* 描画 */
 let sceneKey='';
 function render(){uiArt();
   const e=E[s.era],q=F.rates(s),g=F.gate(s);
-  document.body.dataset.tab=tab;document.body.style.setProperty('--g',e.g);document.body.style.setProperty('--g2',e.g2);
+  document.body.dataset.tab=tab;document.body.dataset.sub=s.f3?sub:'内政';document.body.style.setProperty('--g',e.g);document.body.style.setProperty('--g2',e.g2);
   $('#era').textContent=e.n;$('#year').textContent=`${yr(s.year)}　${s.turn}手目　${s.world}`;
   const view={era:Math.min(FSScene.max||9,s.era),people:F.people(s.pop),env:s.env,stab:s.stab,placed:s.board.filter(Boolean).map(c=>c.n),crisis:s.crisis?.n||null,works:s.works||[],path:F.path(s),seed:s.seed0||1},vk=JSON.stringify({...view,people:Math.round(Math.log10(view.people+1)*12),env:Math.round(view.env/3),stab:Math.round(view.stab/5)})+!!globalThis.FS_ART?.eras?.[view.era];
   if(vk!==sceneKey){sceneKey=vk;FSScene.draw($('#scene'),view)}
@@ -70,8 +73,9 @@ function render(){uiArt();
   document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab)});
   const nn=fresh.size;const rd=F.ready(s).length;$('nav [data-tab=book]').innerHTML='図鑑'+(rd?`<span class="n">${rd}</span>`:'');$('nav [data-tab=world]').innerHTML='世界'+(s.w2?.req?'<span class="n">!</span>':'');document.body.classList.toggle('w2',!!s.w2);$('nav [data-tab=board]').innerHTML='盤面'+(nn?`<span class="n">${nn}</span>`:'');
 }
-function tip(){document.querySelectorAll('.tip').forEach(x=>x.remove());const t=F.tip(s,tab,meta.tips),v=$('#v-'+tab);if(!t)return;const d=document.createElement('div');d.className='tip';d.innerHTML=`<p>${t[3]}</p><button data-act="tip:${t[0]}">わかった</button>`;v.prepend(d)}
+function tip(){document.querySelectorAll('.tip').forEach(x=>x.remove());const t=F.tip(s,s.f3&&tab==='board'&&sub!=='内政'?sub:tab,meta.tips),v=$('#v-'+tab);if(!t)return;const d=document.createElement('div');d.className='tip';d.innerHTML=`<p>${t[3]}</p><button data-act="tip:${t[0]}">わかった</button>`;v.prepend(d)}
 let goalAct=null;
+const home=()=>{sub='内政';go('board')};
 function goal(q,g){
   let t,a='',w=false;goalAct=null;const placed=s.board.filter(Boolean).length,net=q.food-q.eat;
   if(s.event!=null){t=`出来事「${F.EV[s.event][0]}」`;a='決める';w=true;goalAct=()=>eventSheet()}
@@ -79,24 +83,26 @@ function goal(q,g){
   else if(F.pathDue(s)!=null){t='分かれ道に来た。どの道を行くかを決めよう';a='選ぶ';w=true;goalAct=()=>pathSheet()}
   else if(s.crisis){const d=F.defence(s,s.crisis.n,q),c=F.CR[s.crisis.n];w=d.r>.02;t=`${s.crisis.n}まであと${s.crisis.in}手。備え ${Math.min(100,Math.round(d.p/d.need*100))}%`;a='対策';goalAct=()=>crisisSheet()}
   else if(s.own.length<8&&s.turn<3){t='駒をひとつ選んで、合わせる相手を探そう';a='合成へ';goalAct=()=>go('craft')}
-  else if(!placed){t='発明を盤面に置くと、暮らしが動き出す';a='盤面へ';goalAct=()=>go('board')}
-  else if(s.food+net*2<=0){t='食料が足りない。〈食〉の印を持つ発明を増やそう';a='盤面へ';w=true;goalAct=()=>go('board')}
-  else if(q.stabT<35){t='人々の不満が高まっている。安定を上げる発明が必要だ';w=true;a='盤面へ';goalAct=()=>go('board')}
-  else if(q.envT<35){t='自然が荒れている。環境を回復させる発明が必要だ';w=true;a='盤面へ';goalAct=()=>go('board')}
-  else if(F.stale(s)>0&&!g.ok&&!g.L[0].ok&&!g.L[0].keys.some(k=>k.own&&!k.on)){t='土地がやせ始めた。次の時代の鍵を急いで探そう';w=true;a='ひらめき';goalAct=()=>hintSheet()}
-  else if(s.turn>3&&q.mat<F.cost(s,E[s.era].keys[0])*.8&&s.mat<F.cost(s,E[s.era].keys[0])*2){t='資材の収入が少ない。資材を生む発明を置こう';a='盤面へ';goalAct=()=>go('board')}
+  else if(!placed){t='発明を盤面に置くと、暮らしが動き出す';a='盤面へ';goalAct=home}
+  else if(s.food+net*2<=0){t='食料が足りない。〈食〉の印を持つ発明を増やそう';a='盤面へ';w=true;goalAct=home}
+  else if(q.stabT<35){t='人々の不満が高まっている。安定を上げる発明が必要だ';w=true;a='盤面へ';goalAct=home}
+  else if(q.envT<35){t='自然が荒れている。環境を回復させる発明が必要だ';w=true;a='盤面へ';goalAct=home}
+  else if(F.stale(s)>0&&!g.ok&&!g.L[0].ok){t='土地がやせ始めた。次の時代の鍵を急いで探そう';w=true;a='ひらめき';goalAct=()=>hintSheet()}
+  else if(s.turn>3&&q.mat<F.cost(s,E[s.era].keys[0])*.8&&s.mat<F.cost(s,E[s.era].keys[0])*2){t='資材の収入が少ない。資材を生む発明を置こう';a='盤面へ';goalAct=home}
   else{const l=g.L.find(x=>!x.ok);
     if(s.won&&s.era===9){t='星の船は旅立った。続きの「星間時代」へ進める';a='進む';goalAct=()=>beyondSheet()}
     else if(s.won2||s.won&&!g.L.some(x=>!x.ok)){const k=Object.values(N).filter(x=>!x.ai&&!x.path&&!x.dip&&!F.isFar(s,x.n)&&(x.era<10||s.era===10)).length-s.own.filter(n=>!N[n].ai&&!N[n].path&&!N[n].dip).length;t=k?`文明は続く。まだ見ぬ発明があと${k}`:'すべての発明を見つけた';a='ひらめき';goalAct=()=>hintSheet()}
     else if(!l){t='新しい時代の条件がそろった';a='条件';goalAct=()=>reqSheet()}
-    else if(l.keys){const m=l.keys.filter(k=>k.own&&!k.on);if(m.length){t=`鍵の発明「${m[0].n}」を盤面に置こう`;a='盤面へ';goalAct=()=>go('board')}else{t=`次の時代の鍵を探そう（${l.v}）`;a='ひらめき';goalAct=()=>hintSheet()}}
+    else if(l.keys){t=`次の時代の鍵を探そう（${l.v}）`;a='ひらめき';goalAct=()=>hintSheet()}
+    else if(l.fields){const f=l.fields.filter(x=>x.v<1&&(x.f!=='軍事'||s.era>0)).sort((a,b)=>b.v-a.v)[0];t=`${f.f}が、時代の目安まであと少し（${Math.round(f.v*100)}%）`;a='見る';goalAct=()=>{sub=f.f;go('board')}}
     else{t=`次の時代へ：${l.t}があと少し（${l.v}）`;a='条件';goalAct=()=>reqSheet()}}
   $('#goal').className=w?'warn':'';$('#goal').innerHTML=`<span>${esc(t)}</span><em>${a}</em>`;
 }
-function reqList(g){return `<ul>${g.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.t}${l.keys&&s.era<9?`<br>${l.keys.map(k=>k.on?`◎${k.n}`:k.own?`○${k.n}`:'？'+'？'.repeat(k.n.length-1)).join('　')}`:''}</span><b>${l.v}</b></li>`).join('')}</ul>`}
+function reqList(g){return `<ul>${g.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.t}${l.keys&&s.era<9?`<br>${l.keys.map(k=>k.own?`◎${k.n}`:'？'+'？'.repeat(k.n.length-1)).join('　')}`:''}${l.fields?`<br>${l.fields.filter(x=>x.f!=='軍事'||s.era>0).map(x=>`${x.v>=1?'◎':''}${x.f} ${x.v>=1?'':Math.round(x.v*100)+'%'}`).join('　')}`:''}</span><b>${l.v}</b></li>`).join('')}</ul>`}
 function board(q,g){
   const sc=$('#v-board').scrollTop,idea=s.ap>0?F.swapIdea(s):null;
-  $('#v-board').innerHTML=(moving!=null?`<p class="lead"><b>移す先を選んでください。</b></p>`:placing?`<p class="lead"><b>「${esc(placing)}」を置く場所を選んでください。</b></p>`:`<p class="lead">同じ印の隣どうしは線で結ばれ、効果が増す。太い線は「組」。左上の字は土地で、合う印なら黄色になり、2割増し。</p>`)
+  if(s.f3&&sub!=='内政'){$('#v-board').innerHTML=FU.tabs(sub)+FU.view(sub);$('#v-board').scrollTop=sc;document.querySelectorAll('#v-board .chain,#v-board .tree').forEach(e=>e.scrollLeft=9999);return}
+  $('#v-board').innerHTML=(s.f3&&moving==null&&!placing?FU.tabs(sub):'')+(moving!=null?`<p class="lead"><b>移す先を選んでください。</b></p>`:placing?`<p class="lead"><b>「${esc(placing)}」を置く場所を選んでください。</b></p>`:`<p class="lead">ここに置けるのは、内政と施設。施設は、その分野ぜんたいを助ける。同じ印の隣どうしは結ばれて効果が増し、左上の土地に合えば2割増し。</p>`)
    +(placed()&&moving==null&&!placing?hueLine():'')
    +`<div id="cells"><svg aria-hidden="true"></svg><div class="grid">${s.board.map((c,i)=>c?tok(c.n,{l:i,c:'cell '+(moving===i?'sel':placing&&idea&&idea.i===i?'over':''),a:`data-i="${i}"`,t:1}):`<button class="cell empty" data-i="${i}">${placing&&F.fits(s,placing,i)?'◎ 合う土地':'置く'}<small>${F.LAND[F.land(s,i)].n}</small></button>`).join('')}</div></div>`
    +(idea&&!placing&&moving==null?`<button class="card idea" data-act="idea"><h3>${idea.out?'入れ替えの提案':'置く場所の提案'}<small>資材${F.cost(s,idea.n)}</small></h3><p>${idea.out?`「${esc(idea.out)}」を外して`:F.LAND[F.land(s,idea.i)].n+'に'}「${esc(idea.n)}」を置く</p></button>`:'')
@@ -136,7 +142,7 @@ function drawInv(){
     const pic=!!globalThis.FS_ART?.tokens?.[n]+(s.early?.[n]&&N[n].era>s.era?'先':'');let e=invEl.get(n);
     if(!e||e.pic!==pic){const d=document.createElement('div');d.innerHTML=tok(n);e=d.firstChild;e.pic=pic;invEl.set(n,e)}
     const c='tok '+(!pt&&sel.includes(n)?'sel ':'')+(fresh.has(n)?'new ':'')+(pt?(pt.x.includes(n)?'tried':''):a&&s.tried[F.key(a,n)]?'tried':op.has(n)||N[n].ai?'':'done');if(e.className!==c)e.className=c;const pm=pt?F.passes(s,a,n):null;let q=e.querySelector('.pm');if(pm){if(!q){q=document.createElement('span');q.className='pm';e.append(q)}if(q.textContent!==TN[pm])q.textContent=TN[pm]}else q?.remove();return e});
-  box.classList.toggle('six',!!pt);if(!L.length){box.innerHTML=`<p style="grid-column:1/-1">${lim&&!word&&!filter?'今の手持ちから生まれる新しい発明は、すべて見つけました。盤面を整えて、次の時代へ進みましょう。':'見つかりません。'}</p>`;return}
+  box.classList.toggle('six',!!pt);if(!L.length){box.innerHTML=`<p style="grid-column:1/-1">${lim&&!word&&!filter?'今の手持ちから生まれる新しい発明は、すべて見つけました。分野を整えて、次の時代へ進みましょう。':'見つかりません。'}</p>`;return}
   if(box.children.length!==L.length||L.some((e,i)=>box.children[i]!==e))box.replaceChildren(...L);
 }
 function craft(){
@@ -168,7 +174,7 @@ function book(){
 const fxTxt=g=>{const x=F.GOV[g],o=[];for(const t in x.tag)o.push([`〈${TN[t]}〉+${Math.round(x.tag[t]*100)}%`,1]);for(const k in x.stat)o.push([`${ST[k]}${x.stat[k]>0?'+':'−'}${Math.abs(Math.round(x.stat[k]*100))}%`,x.stat[k]>0]);for(const k in x.lvl)o.push([`${ST[k]} ${sg(x.lvl[k])}`,x.lvl[k]>0]);return o.map(([t,p])=>`<span class="${p?'plus':'minus'}">${t}</span>`).join('')};
 function world(q){
   if(tab!=='world')return;const m=F.met(s),n=F.govs(s).filter(g=>g!==s.gov).length;
-  $('#v-world').innerHTML=`${s.w2?WU.view():mapCard()}${pathCard()}<h2 class="sec">政治のかたち</h2><button class="card" data-act="gov"><h3>${s.gov}<small>${s.turn<s.govAt?`あと${s.govAt-s.turn}手は変えられない`:n?`ほかに${n}つ選べる`:'今はこれだけ'}</small></h3><p>${F.GOV[s.gov].d}</p><div class="fx">${fxTxt(s.gov)}</div></button>
+  $('#v-world').innerHTML=`${s.w2?WU.view():mapCard()}${pathCard()}${s.f3?'':`<h2 class="sec">政治のかたち</h2><button class="card" data-act="gov"><h3>${s.gov}<small>${s.turn<s.govAt?`あと${s.govAt-s.turn}手は変えられない`:n?`ほかに${n}つ選べる`:'今はこれだけ'}</small></h3><p>${F.GOV[s.gov].d}</p><div class="fx">${fxTxt(s.gov)}</div></button>`}
   ${works()}${endCard()}${s.w2?'':'<h2 class="sec">ほかの文明</h2>'+(m.map(c=>{const i=s.civs.indexOf(c),d=c.era-s.era;return `<button class="card" data-act="civ:${i}"><h3><span class="nm">${pic('civs',c.n,'fl')}${c.n}</span><small>${F.relT(c.rel)} ${Math.round(c.rel)}</small></h3><div class="meter ${c.rel<0?'neg':''}"><i style="width:${Math.max(4,Math.abs(c.rel))}%"></i></div><p class="era-line">${E[Math.floor(c.era)].n}　${d>.9?'こちらより進んでいる':d<-.9?'こちらより遅れている':'こちらと同じくらい'}</p>${c.pact||c.ally?`<p>${c.pact?'<span class="flag">交易協定</span>':''}${c.ally?'<span class="flag">同盟</span>':''}</p>`:''}</button>`}).join('')||'<p class="lead">まだ、ほかの人々とは出会っていません。新石器時代になると、どこかで煙が見えるかもしれません。</p>')}`;
 }
 const wfx=p=>{const x=F.WORK[p],o=[];for(const t in x.tag||{})o.push(`〈${TN[t]}〉+${Math.round(x.tag[t]*100)}%`);for(const k in x.stat||{})o.push(`${ST[k]}+${Math.round(x.stat[k]*100)}%`);for(const k in x.lvl||{})o.push(`${ST[k]} +${x.lvl[k]}`);for(const k in x.help||{})o.push(`${k}への備え+${Math.round(x.help[k]*100)}%`);if(x.o)o.push(x.o);return o.map(t=>`<span class="plus">${t}</span>`).join('')};
@@ -208,7 +214,7 @@ function civSheet(i,msg){const c=s.civs[i],o=F.options(s,c),cd=c.cd>s.turn;
   sheet(`${pic('civs',c.n,'ic')}<h2>${c.n}</h2><p class="sub">${c.t}。${F.TR[c.t].d}</p>${msg?`<p><b>${esc(msg)}</b></p>`:''}<div class="fx"><span>${E[Math.floor(c.era)].n}</span><span>${F.relT(c.rel)} ${Math.round(c.rel)}</span>${c.pact?'<span>交易協定</span>':''}${c.ally?'<span>同盟</span>':''}</div><p class="sub">手元の資材 ${num(s.mat)}${cd?`　次の交渉まで${c.cd-s.turn}手`:''}</p><div class="pick">${o.map(x=>`<button data-act="deal:${i}:${x.k}" ${x.ok?'':'disabled'}><span>${esc(x.t)}${!x.ok&&!cd&&x.why?`<small>${x.why}</small>`:''}</span><span>${x.v}</span></button>`).join('')}</div>`+acts([['close','閉じる','alt']]))}
 function eventSheet(){const e=F.EV[s.event];if(!e)return;const L={食:'食料',資:'資材',知:'知識',安:'安定',環:'環境',人:'人口',友:e[3][0]==='@'?s.civs[s.evCiv].n+'の友好':'他文明との関係',技:'技術を学ぶ'};
   sheet(`${pic('events',F.evPic(e[0]),'wide')}<h2>${e[0]}</h2><p>${F.evName(s,e[4])}</p><div class="pick">${F.choices(s).map((c,i)=>`<button data-act="evt:${i}" ${c.ok?'':'disabled'}><span>${c.t}<small>${Object.keys(c.o).map(k=>L[k]+(k==='技'?'':sg('食資知'.includes(k)?c.o[k]*c.k:c.o[k]))+(k==='人'?'%':'')).join('　')}</small></span></button>`).join('')}</div>`)}
-function go(t){tab=t;if(t!=='board'){moving=null;placing=null}render()}
+function go(t){if(t==='board'&&tab==='board')sub='内政';tab=t;if(t==='board')$('#v-board').scrollTop=0;if(t!=='board'){moving=null;placing=null}render()}
 
 /* 合成 */
 let mix=false; /* AIと自由に混ぜている間だけ true */
@@ -238,15 +244,18 @@ async function fuse(a,b,free){
 /* 外れたときは1つ目を選んだままにし、相手だけ続けて試せるようにする */
 let shown=null;
 /* 足りない基盤を短い言葉にする */
-function lackText(e){return 'あと、'+e.L.filter(l=>!l.ok).map(l=>l.t==='技の土台'?`${l.tags.length?'〈'+l.tags.map(t=>TN[t]).join('〉か〈')+'〉の印':'〈'+l.cat+'〉の発明'}を盤面に${l.lack}つ`:l.t==='知識'?`知識${l.lack}`:l.t==='社会の規模'?'もう少しの人口':l.t==='先取りの余地'?'時代が追いつくこと（同時に3つまで）':'材料のつながり').join('と、')+'が要る'}
+function lackText(e){return 'あと、'+e.L.filter(l=>!l.ok).map(l=>l.t==='技の土台'?`${l.tags.length?'〈'+l.tags.map(t=>TN[t]).join('〉か〈')+'〉の印':'〈'+l.cat+'〉の発明'}を、いま働いているものに${l.lack}つ`:l.t==='知識'?`知識${l.lack}`:l.t==='社会の規模'?'もう少しの人口':l.t==='先取りの余地'?'時代が追いつくこと（同時に3つまで）':'材料のつながり').join('と、')+'が要る'}
 function prophSheet(n){const x=N[n],e=F.earlyCheck(s,n);
-  sheet(`<h2>封じられた予言</h2><p class="sub">${E[x.era].n}・${CN[x.cat]}${x.tags.length?`・印 ${tags(n)}`:''}</p><p><b>「${esc(x.d)}」</b></p>${e.why?`<p>${e.why}${E[x.era].n}になれば、ひとりでに花開きます。</p>`:`<p>基盤が整えば、時代を待たずに${e.find?'見つけられます':'実現できます'}。待っていれば、${E[x.era].n}にひとりでに花開きます。</p><div class="req" style="background:var(--g);color:#fff"><ul>${e.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.ok?'◎':'・'} ${l.t}${l.tags?`<br><small>盤面にある${l.tags.length?'〈'+l.tags.map(t=>TN[t]).join('〉か〈')+'〉の印の発明':'〈'+l.cat+'〉の発明'}</small>`:''}</span><b>${l.v||(l.ok?'あり':'なし')}</b></li>`).join('')}</ul></div>${e.find?'':`<p class="sub" style="margin-top:10px">時代が追いつくまで、置く費用は1.5倍、安定は1つにつき3下がります。追いつくと不利は消え、安定と知識が少し増えます。${e.ok&&s.know>=F.lore(s)&&s.know-e.know<F.lore(s)?'<br><b>払うと、次の時代に要る知識の蓄えを下回ります。</b>':''}</p>`}`}`
+  sheet(`<h2>封じられた予言</h2><p class="sub">${E[x.era].n}・${CN[x.cat]}${x.tags.length?`・印 ${tags(n)}`:''}</p><p><b>「${esc(x.d)}」</b></p>${e.why?`<p>${e.why}${E[x.era].n}になれば、ひとりでに花開きます。</p>`:`<p>基盤が整えば、時代を待たずに${e.find?'見つけられます':'実現できます'}。待っていれば、${E[x.era].n}にひとりでに花開きます。</p><div class="req" style="background:var(--g);color:#fff"><ul>${e.L.map(l=>`<li class="${l.ok?'ok':''}"><span>${l.ok?'◎':'・'} ${l.t}${l.tags?`<br><small>いま働いている${l.tags.length?'〈'+l.tags.map(t=>TN[t]).join('〉か〈')+'〉の印の発明':'〈'+l.cat+'〉の発明'}</small>`:''}</span><b>${l.v||(l.ok?'あり':'なし')}</b></li>`).join('')}</ul></div>${e.find?'':`<p class="sub" style="margin-top:10px">時代が追いつくまで、置く費用は1.5倍、安定は1つにつき3下がります。追いつくと不利は消え、安定と知識が少し増えます。${e.ok&&s.know>=F.lore(s)&&s.know-e.know<F.lore(s)?'<br><b>払うと、次の時代に要る知識の蓄えを下回ります。</b>':''}</p>`}`}`
    +acts([...(e.why?[]:[['early:'+n,e.find?'見つけ出す':`時代を先取りする（知識${e.know}）`,'',!e.ok]]),['close','閉じる','alt']]))}
 function done(){const [a,b]=sel;shown=[a,b];const lim=F.limited(s);sel=N[a]&&(lim?!s.sealed[F.R[F.key(a,b)]]&&F.open(s).has(a):openSet().has(a))?[a]:[];if(sel.length&&!lim)msgBtns=[...msgBtns,['clr',`「${esc(a)}」をやめる`]];render()}
+/* 生まれた発明が、どの分野でどう働くか */
+const joins=n=>{if(!s.f3)return '';const l=F.lineOf(n),o=[];if(l)o.push(`${l[0]}の「${l[1]}」に加わった。`);if(F.slots(n).length&&s.era>0)o.push(`軍の${F.slots(n).map(z=>F.ROW[['w','g','s'].indexOf(z)]).join('・')}に置ける。`);if(F.X.sited(n))o.push('盤面に置ける。');return o.join('')},
+  after1=n=>[...(!s.f3||F.X.sited(n)?[['put:'+n,'盤面に置く']]:F.lineOf(n)||F.slots(n).length?[['field:'+(F.lineOf(n)?.[0]||'軍事'),(F.lineOf(n)?.[0]||'軍事')+'を見る']]:[]),['info:'+n,'詳しく']];
 function found(n,a,b,ai){
   const w1=s.w2?F.claimFirsts(s).includes(n):false;
   if(!meta.tips.includes('craft'))meta.tips.push('craft');
-  fresh.add(n);meta.seen[n]=1;res=n;sel=[a,b];msg=(w1?'世界で初めての発明だ。':'')+N[n].d+(F.marks(s,n).length?`\n印 ${tags(n)}`:'');msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.found();render();sel=[];save();
+  fresh.add(n);meta.seen[n]=1;res=n;sel=[a,b];msg=(w1?'世界で初めての発明だ。':'')+N[n].d+(joins(n)?'\n'+joins(n):'')+(F.marks(s,n).length?`　印 ${tags(n)}`:'');msgBtns=after1(n);snd.found();render();sel=[];save();
 }
 async function askAI(a,b){
   busy=true;sel=[a,b];shown=null;msg='AIが、ありえた歴史を探している…';msgBtns=[];render();
@@ -279,7 +288,7 @@ function lineHTML(n,t){const l=F.lineage(s,n);if(l.path.length<3)return '';retur
 function info(n,extra=[]){
   const x=N[n],rc=x.rec.filter(r=>s.tried[F.key(...r)]);const i=s.board.findIndex(c=>c&&c.n===n),m=i>=0?F.mult(s,i):1;
   sheet(big(n,`${E[x.era].n}・${CN[x.cat]}${x.ai?'・AIが生んだ発明':x.path?`・${x.path}の道の発明`:x.dip?`・${x.dip.ty}の${x.dip.k}`:''}`)+`${s.early?.[n]&&x.era>s.era?'<p><b>時代を先取りした発明</b><br>時代が追いつくまで、置く費用は1.5倍、安定は3下がります。</p>':''}<p>${esc(x.d)}</p>${globalThis.FS_NOTE?.[n]?`<p class="note"><b>${x.era>9?'いまの研究では':'史実では'}</b>${esc(FS_NOTE[n])}</p>`:''}<div class="fx">${fxs(n,m)}</div>`
-   +`<p class="sub">${F.kind(n)?`種類：${uic(KI[F.kind(n)])}${F.kind(n)}${F.slots(n).length?`　装備：${F.slots(n).map(z=>`${F.SLOT[z]}（${F.GEAR[n][z].k}。${F.GEAR[n][z].d}）`).join('、')}`:''}<br>`:''}印：${x.tags.length?tags(n):'なし'}${m>1?`　結びつきと土地で ${m.toFixed(1)}倍`:''}${i>=0?F.pairs(s).filter(p=>p.i===i||p.j===i).map(p=>`<br>組：「${esc(p.n)}」の力が働いている`).join(''):''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+(s.own.includes(n)?lineHTML(n):'')+acts([...(s.tl>0&&s.own.includes(n)&&F.routes(s,n).length?[['tailor1:'+n,`仕立てる（あと${s.tl}回）`,'alt']]:[]),...extra,['close','閉じる','alt']]));
+   +`<p class="sub">${F.kind(n)?`${s.f3&&joins(n)?joins(n)+'<br>':''}種類：${uic(KI[F.kind(n)])}${F.kind(n)}${F.slots(n).length?`　装備：${F.slots(n).map(z=>`${F.SLOT[z]}（${F.GEAR[n][z].k}。${F.GEAR[n][z].d}）`).join('、')}`:''}<br>`:''}印：${x.tags.length?tags(n):'なし'}${m>1?`　結びつきと土地で ${m.toFixed(1)}倍`:''}${i>=0?F.pairs(s).filter(p=>p.i===i||p.j===i).map(p=>`<br>組：「${esc(p.n)}」の力が働いている`).join(''):''}${rc.length?`<br>作り方：${rc.map(r=>esc(r.join('＋'))).join('、')}`:''}</p>`+(s.own.includes(n)?lineHTML(n):'')+acts([...(s.tl>0&&s.own.includes(n)&&F.routes(s,n).length?[['tailor1:'+n,`仕立てる（あと${s.tl}回）`,'alt']]:[]),...extra,['close','閉じる','alt']]));
 }
 let pf='',ps=0;
 function picker(i){
@@ -288,8 +297,8 @@ function picker(i){
   let l=F.recommend(s,i,pf);
   const cr=s.crisis?F.CR[s.crisis.n].tags:[];
   const ld=F.LAND[F.land(s,i)],base=F.net(s);
-  sheet(`<h2>何を置く？</h2><p class="sub">ここは${ld.n}。〈${ld.tags.map(t=>TN[t]).join('〉〈')}〉が2割増し。数字は、置いたときの毎手の変化<br>行動 残り${s.ap}　資材 ${num(s.mat)}</p><div class="bar scroll">${[['','おすすめ'],['鍵','鍵'],...cr.map(t=>[t,TN[t]+'（危機対策）']),...Object.entries(ST)].map(([k,t])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${t}</button>`).join('')}</div>`
-   +(l.slice(0,60).map(n=>{const c=F.cost(s,n),k=nbs.filter(b=>F.X.link(s,b,n)>0).length,pr=F.X.pairAt(s,n,i);return `<button class="row ${c>s.mat||s.ap<1?'no':''}" data-put="${esc(n)}" style="--c:var(--c${N[n].cat})">${art(n)}<span><b>${esc(n)}${keys.has(n)?'　鍵':''}</b><small class="dl">${dT(F.putDiff(s,i,n,base))}</small><small>印 ${tags(n)||'なし'}${pr?`　<b>組「${esc(pr.n)}」</b>`:''}</small></span><span class="c">資材${c}${k?`<br>結び${k}`:''}${F.fits(s,n,i)?'<br>合う土地':''}</span></button>`}).join('')||'<p>当てはまる発明がありません。</p>')+acts([['close','やめる','alt']]));
+  sheet(`<h2>何を置く？</h2><p class="sub">ここは${ld.n}。〈${ld.tags.map(t=>TN[t]).join('〉〈')}〉が2割増し。数字は、置いたときの毎手の変化<br>行動 残り${s.ap}　資材 ${num(s.mat)}</p><div class="bar scroll">${[['','おすすめ'],['施設','施設'],...cr.map(t=>[t,TN[t]+'（危機対策）']),...Object.entries(ST)].map(([k,t])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${t}</button>`).join('')}</div>`
+   +(l.slice(0,60).map(n=>{const c=F.cost(s,n),k=nbs.filter(b=>F.X.link(s,b,n)>0).length,pr=F.X.pairAt(s,n,i);return `<button class="row ${c>s.mat||s.ap<1?'no':''}" data-put="${esc(n)}" style="--c:var(--c${N[n].cat})">${art(n)}<span><b>${esc(n)}${F.isSite?.(n)?`　<em class="st">${F.kind(n)}の施設</em>`:''}</b><small class="dl">${dT(F.putDiff(s,i,n,base))}</small><small>印 ${tags(n)||'なし'}${pr?`　<b>組「${esc(pr.n)}」</b>`:''}</small></span><span class="c">資材${c}${k?`<br>結び${k}`:''}${F.fits(s,n,i)?'<br>合う土地':''}</span></button>`}).join('')||'<p>当てはまる発明がありません。</p>')+acts([['close','やめる','alt']]));
   ps=i;
 }
 function put(i,n){
@@ -306,7 +315,7 @@ function slot(i){
 }
 function replaceSheet(i,n){sheet(`<h2>置き換えますか？</h2><p>「${esc(s.board[i].n)}」を外して「${esc(n)}」を置きます。外した発明は手元に残り、また置けます。</p>`+acts([['rep:'+i,'置き換える'],['close','やめる','alt']]))}
 function crisisSheet(){const n=s.crisis.n,q=F.rates(s),d=F.defence(s,n,q),c=F.CR[n];
-  const own=s.own.filter(x=>!s.board.some(b=>b&&b.n===x)&&N[x].tags.some(t=>c.tags.includes(t))).sort((a,b)=>N[b].era-N[a].era).slice(0,4);
+  const own=s.own.filter(x=>(!F.X.sited||F.X.sited(x))&&!s.board.some(b=>b&&b.n===x)&&N[x].tags.some(t=>c.tags.includes(t))).sort((a,b)=>N[b].era-N[a].era).slice(0,4);
   sheet(`${pic('crises',n,'wide')}<h2>${n}の兆し</h2><p>${c.t}</p><p><b>あと${s.crisis.in}手。備え ${Math.min(100,Math.round(d.p/d.need*100))}%</b></p><p>〈${c.tags.map(t=>TN[t]).join('〉〈')}〉の印を持つ発明を置くと備えになります。新しい時代の発明ほど、また隣と結ばれているほど効きます。${n==='反乱'?'安定が高いほど起こりにくくなります。':''}${c.env?'環境の回復も効きます。':''}</p>${own.length?`<div class="grid">${own.map(x=>tok(x,{t:1,a:`data-want="1"`})).join('')}</div>`:'<p class="sub">手元に使えるものがありません。合成で探してみましょう。</p>'}${prepHTML()}`+acts([['close','わかった']]))}
 /* 盤面に置かずに使う、1つだけの手当て */
 function prepHTML(){const l=F.prepList(s),p=s.prep?.c===s.crisis?.n?s.prep:null;return l.length?`<h3 style="margin-top:14px">手当てを1つ選ぶ</h3><p class="sub">盤面に置かなくても使えます。災いが来るまで替えられます。</p><div class="pick">${l.map(x=>`<button class="${p?.n===x.n?'on':''}" data-act="prep:${esc(x.n)}"><span>${esc(x.n)}${p?.n===x.n?'　使う':''}<small class="fx"><span class="plus">備え+${Math.round(x.h*100)}%</span><span class="plus">${x.x}</span></small></span></button>`).join('')}</div>`:''}
@@ -316,7 +325,7 @@ function riddleSheet(n){const q=F.riddle(s,n),x=N[n];
    +acts([...(q.r&&q.lv<3?[['ridl:'+n,`${q.lv===1?'片方の材料':'もう片方の材料'}を思い出す（知識${q.c}）`,'',s.know<q.c]]:[]),...(q.r&&q.lv===3?[['fuse:'+q.r.join('+'),'この2つを合成する']]:[]),['close','自分で考える','alt']]))}
 function hintSheet(got){
   if(got){const h=got;sheet(`<h2>ひらめき</h2><p>${h.lv===1?`まだ見ぬ発明の気配：<br><b>「${esc(N[h.n].d)}」</b>`:h.lv===2?`「${esc(N[h.n].d)}」<br><b>片方は「${esc(h.r[0])}」。</b>もう片方は〈${CN[N[h.r[1]].cat]}〉のどれか。`:`<b>「${esc(h.r[0])}」と「${esc(h.r[1])}」を合わせてみよう。</b>`}</p>`+acts([...(h.lv===3?[['fuse:'+h.r.join('+'),'この2つを合成する']]:[...(h.lv===2&&F.limited(s)?[['first:'+h.r[0],`「${esc(h.r[0])}」の相手を選ぶ`]]:[]),['hint','さらに考える',h.lv===2&&F.limited(s)?'alt':'']]),['close','合成に戻る','alt']]));return}
-  const h=F.hint(s);if(!h){const w=E[s.era].keys.filter(n=>!s.own.includes(n));sheet(`<h2>ひらめき</h2><p>今の手持ちで作れる歴史の発明は、すべて見つけました。${w.length?'':'鍵の発明を盤面に置いて、次の時代を目指しましょう。'}</p>`+acts([['close','閉じる','alt']]));return}
+  const h=F.hint(s);if(!h){const w=E[s.era].keys.filter(n=>!s.own.includes(n));sheet(`<h2>ひらめき</h2><p>今の手持ちで作れる歴史の発明は、すべて見つけました。${w.length?'':'鍵はそろっています。分野の目安と人口、知識を整えて、次の時代を目指しましょう。'}</p>`+acts([['close','閉じる','alt']]));return}
   sheet(`<h2>ひらめきを待つ</h2><p>知識を使って、${h.lv===1?'まだ見つけていない発明の手がかりを得ます。':h.lv===2?'材料の片方を思い出します。':'組み合わせの答えにたどり着きます。'}</p>${h.lv>1?`<p class="sub">「${esc(N[h.n].d)}」</p>`:''}<p><b>必要な知識 ${h.c}</b>（手元 ${Math.floor(s.know)}）${s.know-h.c<F.lore(s)&&s.know>=F.lore(s)?'<br><span class="sub">使うと、次の時代に要る知識の蓄えを下回ります。</span>':''}</p>`+acts([['buy','知識を使う','',s.know<h.c],['close','自分で考える','alt']]));
 }
 /* 推移：人口・安定・環境を、同じ横軸の3段で見せる */
@@ -360,7 +369,7 @@ function win2Sheet(){sheet(`${pic('scenes','win2','wide')}<h2>石から、また
 function overSheet(){const c=s.board.filter(x=>x&&N[x.n].era<=3&&N[x.n].era<=s.era).map(x=>x.n);const o=(c.length?c:s.own.filter(n=>N[n].era===0&&!globalThis.FS_BASE.includes(n))).sort((a,b)=>N[b].era-N[a].era).slice(0,4);
   sheet(`${pic('scenes','ruin','wide')}<h2>文明は滅びた</h2><p>${s.over}</p>${sum()}<p><b>遺跡から1つだけ、次の文明が受け継ぎます。</b>最初から手元にあり、一度だけ資材なしで置けます。</p><div class="grid">${o.map(n=>tok(n,{t:1,a:'data-relic="1"'})).join('')}</div>`+acts([...(s.w2?[['news','世界の歩みを見る','alt']]:[]),['new','何も受け継がずに始める','alt'],['ann','年表を見る','alt']]),()=>overSheet())}
 function menu(){sheet(`<h2>メニュー</h2>`+acts([['ann','歴史と推移'],['dailys','今日の大地','alt'],['slots',`保存枠（${cur+1}番を使用中）`,'alt'],['ach','記録','alt'],['help','遊び方','alt'],['snd',`音：${meta.sound?'あり':'なし'}`,'alt'],...(AI.has()&&!F.limited(s)?[['auto',`AI合成：${meta.auto?'外れたら自動で問う':'毎回ボタンで問う'}`,'alt']]:[]),['ask','最初から始める','alt'],['close','閉じる','alt']])+`<p class="sub" style="margin-top:14px">今の大地 ${s.world}（${s.diff}）<br>周回 ${meta.runs}　星へ到達 ${meta.wins}${meta.wins2?`　新しい大地 ${meta.wins2}`:''}　見つけたことのある発明 ${Object.keys(meta.seen).length}${AI.has()?'<br>AI合成は、あなたのClaudeの利用枠を使います。':''}</p><claude-share></claude-share>`)}
-function help(){sheet(`<h2>遊び方</h2><p><b>合成</b>　駒をひとつ選ぶと、合わせる相手の候補が出ます。必ずどれかは当たりで、外せるのは1手に3回まで。外すたびに手がかりが増え、当たれば回数は減りません。もう新しい発明を生まない駒は一覧から外れ、図鑑と盤面で使えます。行き詰まったら「ひらめき」を使えます。</p><p><b>盤面</b>　発明を置くと、毎手の食料や資材が変わります。置くには行動1と資材が必要。同じ印が隣り合うと強くなります。選ぶ画面の数字は、置いたときの毎手の変化です。</p><p><b>印の受け継ぎ</b>　合わせる相手の右上の字が、生まれる発明に移る印です。同じ発明でも、相手しだいで性格が変わります。同じ印が重なると◎になり、結びつきが1.6倍です。</p><p><b>組</b>　隣り合う2つから生まれる発明を知っていて、それが盤面に無いとき、その発明の力の一部が働きます。1つの駒が組めるのは1組だけです。</p><p><b>種類</b>　発明は、軍事・内政・産業・学術・社会の5つに分かれます。合成の画面で種類を選ぶと、それが生まれる駒だけが並びます。軍事は戦の装備に、内政は災いの手当てに、産業は大事業の工法に使えます。学術を盤面に置くと、ひらめきが安くなります。社会は、対話で相手の心に響きます。</p><p><b>装備と戦</b>　「世界」の画面で、武器・守り・支えを1つずつ装備します。盤面に置く必要も、世界の一手も要りません。決めなければ自動で入ります。</p><p><b>仕立て</b>　時代が進むたびに2回、別の作り方で印を足すか替えられます。</p><p><b>文明の色</b>　盤面にいちばん多い印です。色に近い発明が候補に出やすくなり、色に合わない発明の一部は縁遠くなります。縁遠い発明は、色が変わる、ほかの国から伝わる、時代の足踏みが続く、のどれかで作れるようになります。</p><p><b>時を進める</b>　食料が人口を上回れば人が増え、足りないと減ります。安定が尽きるか人が絶えると滅びます。</p><p><b>危機</b>　3手前に兆しが見えます。対応する印を盤面に増やして備えましょう。</p><p><b>大事業</b>　「世界」から着工。資材を注ぐと1手に1段ずつ進み、4段階で完成します。行動は使わず、効果がずっと続きます。</p>${s.w2?'<p><b>世界の一手</b>　1手に1回、「世界」で使えます。土地を拓く、対話する、盟約を結ぶ、従える、戦う。ほかの国も自分で発明し、争い、消えていきます。何もしない鎖国も、ひとつの道です。</p><p><b>対話</b>　手持ちの発明を見せます。相手の事情、気質、過去で結果が変わり、教えた技で相手は本当に強くなります。</p><p><b>交易と資源</b>　交易がひらくと、毎手の収入と、相手の土地の資源が自動で届きます。戦になると途絶えます。</p><p><b>戦</b>　国力と地形で決まります。大敗しても滅びず、属国になって続き、独立を目指せます。</p>':'<p><b>世界</b>　政治のかたちを選び、出会った文明と交易や同盟ができます。</p><p><b>地図</b>　「世界」で、となりの土地を拓けます。</p>'}<p><b>道</b>　鉄器時代・中世・産業革命で、文明の道を1つ選びます。道ごとに強み・弱み・専用の発明があり、次の分かれ道で変えられます。</p><p><b>結末</b>　星の船のほかにも、いくつかの行き先があります。条件は近づくと「世界」に出ます。</p><p><b>予言</b>　先の時代の発明は、まず予言として見えます。同じ印の発明、知識、人口という基盤が整えば、2時代先まで先取りできます。待っていても、その時代に花開きます。</p>`+acts([['tips','はじめの案内をもう一度見る','alt'],['close','閉じる']]))}
+function help(){sheet(`<h2>遊び方</h2><p><b>合成</b>　駒をひとつ選ぶと、合わせる相手の候補が出ます。必ずどれかは当たりで、外せるのは1手に3回まで。外すたびに手がかりが増え、当たれば回数は減りません。もう新しい発明を生まない駒は一覧から外れ、図鑑と盤面で使えます。行き詰まったら「ひらめき」を使えます。</p><p><b>5つの分野</b>　発明するだけで、産業・学術・社会は自動的に育ちます。古い発明も土台として働き続けます。手で並べるのは、内政の盤面と、軍だけです。次の時代へ進むには、5つのうち2つを時代の目安まで育てます。</p><p><b>内政の盤面</b>　内政の発明と、市場や大学などの施設を置きます。置くには行動1と資材が必要。施設は、その分野ぜんたいを助けます。同じ印が隣り合うと強くなります。</p><p><b>産業</b>　力を入れる流れを2つ選べます。上流が育っていると、下流も勢いづきます。</p><p><b>学術</b>　重点研究を1つ選ぶと、その枝が伸びやすくなり、手がかりが届きます。</p><p><b>社会</b>　政治のかたち1つと、制度3つまで。制度は、これまでの行いから生まれます。</p><p><b>印の受け継ぎ</b>　合わせる相手の右上の字が、生まれる発明に移る印です。同じ発明でも、相手しだいで性格が変わります。同じ印が重なると◎になり、結びつきが1.6倍です。</p><p><b>組</b>　隣り合う2つから生まれる発明を知っていて、それが盤面に無いとき、その発明の力の一部が働きます。1つの駒が組めるのは1組だけです。</p><p><b>種類</b>　発明は、軍事・内政・産業・学術・社会の5つに分かれます。合成の画面で種類を選ぶと、それが生まれる駒だけが並びます。内政は災いの手当てに、産業は大事業の工法にも使えます。学術が育つと、ひらめきが安くなります。社会は、対話で相手の心に響きます。</p><p><b>軍と戦</b>　左翼・中央・右翼の3列で戦い、2列を取れば勝ちです。新しさより相性が効きます。強い装備ほど兵站を多く使い、足りないと全体が弱ります。平和なうちは自動で並び、戦の間は1手に1か所だけ動かせます。相手も、前の戦いを見て直してきます。</p><p><b>仕立て</b>　時代が進むたびに2回、別の作り方で印を足すか替えられます。</p><p><b>文明の色</b>　いま働いている発明に、いちばん多い印です。色に近い発明が候補に出やすくなり、色に合わない発明の一部は縁遠くなります。縁遠い発明は、色が変わる、ほかの国から伝わる、時代の足踏みが続く、のどれかで作れるようになります。</p><p><b>時を進める</b>　食料が人口を上回れば人が増え、足りないと減ります。安定が尽きるか人が絶えると滅びます。</p><p><b>危機</b>　3手前に兆しが見えます。対応する印を増やして備えましょう。</p><p><b>大事業</b>　「世界」から着工。資材を注ぐと1手に1段ずつ進み、4段階で完成します。行動は使わず、効果がずっと続きます。</p>${s.w2?'<p><b>世界の一手</b>　1手に1回、「世界」で使えます。土地を拓く、対話する、盟約を結ぶ、従える、戦う。ほかの国も自分で発明し、争い、消えていきます。何もしない鎖国も、ひとつの道です。</p><p><b>対話</b>　手持ちの発明を見せます。相手の事情、気質、過去で結果が変わり、教えた技で相手は本当に強くなります。</p><p><b>交易と資源</b>　交易がひらくと、毎手の収入と、相手の土地の資源が自動で届きます。戦になると途絶えます。</p><p>戦に大敗しても滅びず、属国になって続き、独立を目指せます。</p>':'<p><b>世界</b>　政治のかたちを選び、出会った文明と交易や同盟ができます。</p><p><b>地図</b>　「世界」で、となりの土地を拓けます。</p>'}<p><b>道</b>　鉄器時代・中世・産業革命で、文明の道を1つ選びます。道ごとに強み・弱み・専用の発明があり、次の分かれ道で変えられます。</p><p><b>結末</b>　星の船のほかにも、いくつかの行き先があります。条件は近づくと「世界」に出ます。</p><p><b>予言</b>　先の時代の発明は、まず予言として見えます。同じ印の発明、知識、人口という基盤が整えば、2時代先まで先取りできます。待っていても、その時代に花開きます。</p>`+acts([['tips','はじめの案内をもう一度見る','alt'],['close','閉じる']]))}
 function start(relic,opt={}){meta.runs++;s=F.fresh(opt.seed||(Math.random()*4e9)>>>0,relic,opt);if(opt.day)s.day=opt.day;fresh.clear();sel=[];mix=false;shown=null;res=null;msg='';msgBtns=[];moving=placing=null;queue=[];tab='craft';word=filter='';save();render();if(relic)toast(`「${relic}」を受け継いだ`)}
 
 /* 前の時代のふりかえり */
@@ -375,7 +384,7 @@ function turn(stay){
     if(x.win&&s.era===10){meta.wins2=(meta.wins2||0)+1;save();render();win2Sheet();return}
     if(x.win){if(s.day&&!(meta.daily[s.day]<=s.turn))meta.daily[s.day]=s.turn;meta.wins++;meta.best=9;const t=title();if(!meta.endings.includes(t))meta.endings.push(t);save();render();winSheet();return}
     x.got.forEach(n=>{fresh.add(n);meta.seen[n]=1});meta.best=Math.max(meta.best,s.era);save();render();
-    const dr=x.drift,back=(dr?.back||[]).length,d=Math.round(x.diff),era=()=>sheet(`${pic('eras',s.era,'wide')}<h2>${E[s.era].n}</h2><p>${d>20?`史実より約${d}年早く、`:d<-20?`史実より約${-d}年遅れて、`:'ほぼ史実どおりに、'}新しい時代が始まった。</p><p>盤面が${s.board.length}枠に広がり、新しい発明が生まれるようになります。</p>${dr?`<p><b>文明の色は〈${TN[F.hues(s)[0]?.[0]]||'まだ無い'}〉</b><br>${dr.got.length?`色に合わない発明${dr.got.length}つが縁遠くなった。`:''}${back?`縁遠かった${back}つに手が届くようになった。`:''}仕立てが${F.TAILOR}回できる。</p>`:''}${recap(was)}${x.caught?.length?`<p><b>時代が追いついた：${x.caught.map(esc).join('、')}</b><br>先取りの不利が消え、安定と知識が増えた。</p>`:''}${x.got.length?`<p><b>予言が花開いた</b></p><div class="grid">${x.got.map(n=>tok(n,{t:1,c:'pop'})).join('')}</div>${x.rest?`<p class="sub">残る予言${x.rest}つは、これから1手に1つずつ花開きます。</p>`:''}`:''}${s.era===1&&s.w2?`<p><b>はじまりの気風：${s.w2.origin}</b><br>${F.ORIGIN[s.w2.origin].d}<br>${F.ORIGIN[s.w2.origin].h}。この気風は、最後まで続きます。</p>`:''}`+acts([['close','歩き出す']]));if(F.pathDue(s)!=null)pathSheet(era);else era();return;
+    const dr=x.drift,back=(dr?.back||[]).length,d=Math.round(x.diff),era=()=>sheet(`${pic('eras',s.era,'wide')}<h2>${E[s.era].n}</h2><p>${d>20?`史実より約${d}年早く、`:d<-20?`史実より約${-d}年遅れて、`:'ほぼ史実どおりに、'}新しい時代が始まった。</p><p>${s.board.length>(E[s.era-1]?.slots||0)?`内政の盤面が${s.board.length}枠に広がり、`:''}新しい発明が生まれるようになります。</p>${s.f3?`<p><b>${[,'軍を並べ、産業の重点を選べるようになった。','学術の重点研究と、軍の前列が開いた。','軍の中列と、制度の席が増えた。',,'軍の後列と、3つ目の制度の席が開いた。'][s.era]||''}</b></p>`:''}${dr?`<p><b>文明の色は〈${TN[F.hues(s)[0]?.[0]]||'まだ無い'}〉</b><br>${dr.got.length?`色に合わない発明${dr.got.length}つが縁遠くなった。`:''}${back?`縁遠かった${back}つに手が届くようになった。`:''}仕立てが${F.TAILOR}回できる。</p>`:''}${recap(was)}${x.caught?.length?`<p><b>時代が追いついた：${x.caught.map(esc).join('、')}</b><br>先取りの不利が消え、安定と知識が増えた。</p>`:''}${x.got.length?`<p><b>予言が花開いた</b></p><div class="grid">${x.got.map(n=>tok(n,{t:1,c:'pop'})).join('')}</div>${x.rest?`<p class="sub">残る予言${x.rest}つは、これから1手に1つずつ花開きます。</p>`:''}`:''}${s.era===1&&s.w2?`<p><b>はじまりの気風：${s.w2.origin}</b><br>${F.ORIGIN[s.w2.origin].d}<br>${F.ORIGIN[s.w2.origin].h}。この気風は、最後まで続きます。</p>`:''}`+acts([['close','歩き出す']]));if(F.pathDue(s)!=null)pathSheet(era);else era();return;
   }
   const ev=F.endTurn(s);ev.forEach(e=>{if(e.k==='bloom'){fresh.add(e.n);meta.seen[e.n]=1}});save();render();
   if(s.over){snd.bad();overSheet();return}
@@ -390,7 +399,7 @@ function turn(stay){
 }
 
 /* 入力 */
-const A={close:shut,relief(){sheet(`<h2>暮らしを立て直す？</h2><p>新しいものを追う手を止め、畑を休ませ、祭りを開き直します。</p><div class="fx"><span class="minus">知識−${Math.floor(s.know/2)}</span><span class="plus">安定+18</span><span class="plus">食料+${Math.round(s.pop*1.5)}</span><span class="plus">停滞が16手ぶん和らぐ</span></div>`+acts([['rebuild','立て直す'],['close','まだ進む','alt']]))},rebuild(){if(!F.rebuild(s))return;snd.era();save();render();shut();toast('もう一度、歩き出そう')},prep(n){if(F.prepare(s,n)){snd.put();save();render();crisisSheet()}},way(v){const i=v.indexOf(':'),p=v.slice(0,i);if(F.setWay(s,p,v.slice(i+1))){snd.put();save();workSheet(`「${p}」の工法が決まった。`)}},tailors:()=>tailorsSheet(),tailor1:n=>tailorSheet(n),tailor(v){const k=v.lastIndexOf(':'),n=v.slice(0,k);if(!F.tailor(s,n,v.slice(k+1)))return;snd.found();save();render();shut();toast(`「${n}」の印は ${tags(n)}`)},path:()=>pathSheet(null),take(p){const n=F.takePath(s,p);if(!n)return;meta.paths[p]=(meta.paths[p]||0)+1;snd.era();save();render();const f=afterPath;afterPath=null;onClose=null;if(f)f();else shut();toast(`「${n}」を合成できるようになった`)},settle(i){const r=F.settle(s,+i);if(r==='ok'){snd.put();save();render();shut();toast(F.mapCells(s)[+i].f?`${F.mapCells(s)[+i].f}を手に入れた`:'新しい地を拓いた')}},proph:n=>prophSheet(n),early(n){const r=F.realize(s,n);if(!r)return prophSheet(n);const d=N[n];shut();tab='craft';shown=null;res=n;sel=[];fresh.add(n);meta.seen[n]=1;msg=(r.find?'時代より早く見つけた。':r.y>=100?`史実より約${r.y.toLocaleString()}年早い発明だ。`:'時代に先んじた発明だ。')+d.d;msgBtns=[['put:'+n,'盤面に置く'],['info:'+n,'詳しく']];snd.era();save();render()},ridl(n){if(F.buyRiddle(s,n)){save();render();snd.found();riddleSheet(n)}},clr(){sel=[];shown=null;res=null;msg='';msgBtns=[];mix=false;word='';$('#find').value='';render()},mix(){if(sel.length!==1)return;mix=true;msg=`「${sel[0]}」と混ぜる相手を、手持ちすべてから選べます。答えはAIが考え、試作を1回使います。`;msgBtns=[];render()},first(n){shut();tab='craft';sel=[];mix=false;pick(n)},slots:slotSheet,slot:i=>toSlot(+i),dailys:dailySheet,daily(){slots[cur]=s;let i=slots.findIndex(x=>!x);if(i<0)i=slots.findIndex(x=>x.over);if(i<0){toast('保存枠がいっぱいです。どれかを終えてから始められます。');return}save();cur=i;onClose=null;queue=[];shut();start(null,{...daily(),day:today()})},beyond(){shut();const g=F.beyond(s);if(!g)return;g.forEach(n=>{fresh.add(n);meta.seen[n]=1});snd.era();tab='craft';save();render();toast('星間時代が始まった')},tip(k){if(!meta.tips.includes(k))meta.tips.push(k);save();render()},tips(){meta.tips=[];save();shut();render();toast('案内をもう一度出します')},write:writeBook,copybook(){navigator.clipboard?.writeText(bookText).then(()=>toast('歴史書をコピーした'),()=>toast('コピーできませんでした'))},works:()=>workSheet(),work(p){const r=F.work(s,p);if(r==='ok'||r==='done'){r==='done'?snd.era():snd.put();save();render();workSheet(r==='done'?`「${p}」が完成した。${F.WORK[p].d}`:'')}else toast(r==='ap'?'この手はもう進めました。':'資材が足りません。')},think(){if(F.think(s)){snd.found();save();render()}},idea(){const w=F.swapIdea(s);if(w)put(w.i,w.n)},gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
+const A={close:shut,relief(){sheet(`<h2>暮らしを立て直す？</h2><p>新しいものを追う手を止め、畑を休ませ、祭りを開き直します。</p><div class="fx"><span class="minus">知識−${Math.floor(s.know/2)}</span><span class="plus">安定+18</span><span class="plus">食料+${Math.round(s.pop*1.5)}</span><span class="plus">停滞が16手ぶん和らぐ</span></div>`+acts([['rebuild','立て直す'],['close','まだ進む','alt']]))},rebuild(){if(!F.rebuild(s))return;snd.era();save();render();shut();toast('もう一度、歩き出そう')},prep(n){if(F.prepare(s,n)){snd.put();save();render();crisisSheet()}},way(v){const i=v.indexOf(':'),p=v.slice(0,i);if(F.setWay(s,p,v.slice(i+1))){snd.put();save();workSheet(`「${p}」の工法が決まった。`)}},tailors:()=>tailorsSheet(),tailor1:n=>tailorSheet(n),tailor(v){const k=v.lastIndexOf(':'),n=v.slice(0,k);if(!F.tailor(s,n,v.slice(k+1)))return;snd.found();save();render();shut();toast(`「${n}」の印は ${tags(n)}`)},path:()=>pathSheet(null),take(p){const n=F.takePath(s,p);if(!n)return;meta.paths[p]=(meta.paths[p]||0)+1;snd.era();save();render();const f=afterPath;afterPath=null;onClose=null;if(f)f();else shut();toast(`「${n}」を合成できるようになった`)},settle(i){const r=F.settle(s,+i);if(r==='ok'){snd.put();save();render();shut();toast(F.mapCells(s)[+i].f?`${F.mapCells(s)[+i].f}を手に入れた`:'新しい地を拓いた')}},proph:n=>prophSheet(n),early(n){const r=F.realize(s,n);if(!r)return prophSheet(n);const d=N[n];shut();tab='craft';shown=null;res=n;sel=[];fresh.add(n);meta.seen[n]=1;msg=(r.find?'時代より早く見つけた。':r.y>=100?`史実より約${r.y.toLocaleString()}年早い発明だ。`:'時代に先んじた発明だ。')+d.d;msgBtns=after1(n);snd.era();save();render()},ridl(n){if(F.buyRiddle(s,n)){save();render();snd.found();riddleSheet(n)}},clr(){sel=[];shown=null;res=null;msg='';msgBtns=[];mix=false;word='';$('#find').value='';render()},mix(){if(sel.length!==1)return;mix=true;msg=`「${sel[0]}」と混ぜる相手を、手持ちすべてから選べます。答えはAIが考え、試作を1回使います。`;msgBtns=[];render()},first(n){shut();tab='craft';sel=[];mix=false;pick(n)},slots:slotSheet,slot:i=>toSlot(+i),dailys:dailySheet,daily(){slots[cur]=s;let i=slots.findIndex(x=>!x);if(i<0)i=slots.findIndex(x=>x.over);if(i<0){toast('保存枠がいっぱいです。どれかを終えてから始められます。');return}save();cur=i;onClose=null;queue=[];shut();start(null,{...daily(),day:today()})},beyond(){shut();const g=F.beyond(s);if(!g)return;g.forEach(n=>{fresh.add(n);meta.seen[n]=1});snd.era();tab='craft';save();render();toast('星間時代が始まった')},tip(k){if(!meta.tips.includes(k))meta.tips.push(k);save();render()},tips(){meta.tips=[];save();shut();render();toast('案内をもう一度出します')},write:writeBook,copybook(){navigator.clipboard?.writeText(bookText).then(()=>toast('歴史書をコピーした'),()=>toast('コピーできませんでした'))},works:()=>workSheet(),work(p){const r=F.work(s,p);if(r==='ok'||r==='done'){r==='done'?snd.era():snd.put();save();render();workSheet(r==='done'?`「${p}」が完成した。${F.WORK[p].d}`:'')}else toast(r==='ap'?'この手はもう進めました。':'資材が足りません。')},think(){if(F.think(s)){snd.found();save();render()}},idea(){const w=F.swapIdea(s);if(w)put(w.i,w.n)},gov:govSheet,setgov(g){if(g===s.gov)return shut();if(F.setGov(s,g)){snd.era();save();render();shut();toast(`「${g}」が始まった`)}},
  civ:i=>civSheet(+i),deal(v){const [i,k]=v.split(':'),r=F.deal(s,s.civs[i],k);if(!r)return;if(r.learn&&s.own.includes(r.learn)){fresh.add(r.learn);meta.seen[r.learn]=1}k==='demand'?snd.bad():snd.found();save();render();civSheet(+i,r.r)},
  evt(i){const e=F.EV[s.event][0],r=F.choose(s,+i);if(!r)return;snd.put();if(r.learnt){fresh.add(r.learnt);meta.seen[r.learnt]=1}save();render();sheet(`<h2>${e}</h2><p>${r.r}</p>${r.learnt?`<p><b>「${esc(r.learnt)}」を学んだ。</b></p>`:''}`+acts([['close','時は流れる']]))},ach:achSheet,nw(n){nw.world=n;newSheet()},nd(n){nw.diff=n;newSheet()},begin(){const o={...nw};onClose=null;queue=[];shut();nw.relic=null;start(o.relic,{world:o.world,diff:o.diff})},
  copy(){navigator.clipboard?.writeText(copyText()).then(()=>toast('年表をコピーした'),()=>toast('コピーできませんでした'))},
@@ -398,7 +407,7 @@ const A={close:shut,relief(){sheet(`<h2>暮らしを立て直す？</h2><p>新�
  buy(){const h=F.buyHint(s);if(h){save();render();snd.found();hintSheet(h)}},snd(){meta.sound=!meta.sound;save();menu()},auto(){meta.auto=!meta.auto;save();menu()},
  ask:()=>sheet(`<h2>最初から始めますか？</h2><p>今の文明は失われます。見つけた発明の記録とAIの発明は残ります。</p>`+acts([['new','新しい文明を始める'],['close','やめる','alt']])),
  new(){onClose=null;queue=[];nw.relic=null;newSheet()},cont(){shut();toast('文明は続いていく')},ai(){if(last&&!busy)askAI(...last)},
- put(n){shut();placing=n;tab='board';render()},info:n=>info(n),swap:i=>picker(+i),move(i){shut();moving=+i;render()},rm(i){F.remove(s,+i);shut();save();render()},
+ put(n){shut();placing=n;tab='board';sub='内政';render()},info:n=>info(n),swap:i=>picker(+i),move(i){shut();moving=+i;render()},rm(i){F.remove(s,+i);shut();save();render()},
  rep(i){const n=placing;shut();if(!put(+i,n)){placing=null;render()}},fuse(r){shut();tab='craft';last=r.split('+');mix=false;fuse(...last,true)}};
 document.addEventListener('click',e=>{
   const rg=e.target.closest('.map2 [data-r]');if(rg)return WU.cell(+rg.dataset.r);
@@ -411,7 +420,7 @@ document.addEventListener('click',e=>{
   if(d.put){if(put(ps,d.put))shut();return}
   if(d.m!==undefined)return cellSheet(+d.m);if(d.q)return riddleSheet(d.q);if(d.p)return prophSheet(d.p);
   if(d.relic){onClose=null;queue=[];return newSheet(d.n)}
-  if(d.want){shut();placing=d.n;tab='board';return render()}
+  if(d.want){shut();placing=d.n;tab='board';sub='内政';return render()}
   if(d.i!==undefined)return slot(+d.i);
   if(d.s!==undefined){if(d.n)info(d.n);else if(sel.length)A.clr();return}
   if(d.n){if(b.closest('#inv'))pick(d.n);else if(b.closest('#v-book'))info(d.n)}
@@ -419,6 +428,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.tok'))e.preventDefault()});
 
 const WU=globalThis.FSWORLD({get s(){return s},seek(z){filter='@'+z;s.aim=z;sel=[];mix=false;word='';go('craft');toast(`${F.SLOT[z]}に使えるものが生まれる駒`);const e=$('#filt .on');e?.scrollIntoView({block:'nearest',inline:'center'});$('#inv .tok')?.scrollIntoView({block:'center'})},uic,ZI,esc,num,acts,sheet,tok,pic,yr,TN,toast,shut,save,render,snd,show,fresh(n){if(n){fresh.add(n);meta.seen[n]=1}},end:ended});Object.assign(A,WU.A);
+const FU=globalThis.FSFIELD({get s(){return s},esc,num,acts,sheet,tok,dT,TN,ST,uic,KI,ZI,toast,shut,save,render,snd,govFx:fxTxt,field(f){sub=f;go('board')}});Object.assign(A,FU.A,{field(f){sub=f;moving=placing=null;render();$('#v-board').scrollTop=0}});globalThis.FSDUEL=FU.duel;
 /* 起動 */
 let local=null;try{local=JSON.parse(localStorage.getItem(LS))}catch{}
 if(!unpack(local))start();else{s.seed0??=1;render()}

@@ -25,7 +25,7 @@ async def main():
       # 小競り合い：装備を見てから戻り、3つの返事
       for i,a in enumerate(('fight','parley','yield')):
         await ev("()=>{const s=FSUI.s;s.w2.req={k:'raid',i:A,s:s.turn,z:1};FSUI.render()}");await pg.locator('#v-world [data-act=wreq]').click();assert '小競り合い' in await pg.inner_text('#sheet h2');assert await act('ans:').count()==3
-        if i==0: await shot('a');await act('arms:').click();await act('close').click();await pg.locator('#v-world [data-act=wreq]').click()
+        if i==0: await shot('a');await act('arms:').click();await pg.click('nav [data-tab=world]');await pg.locator('#v-world [data-act=wreq]').click()
         await act('ans:'+a).click();await pg.wait_for_timeout(100)
         if i==0: await shot('b')
         await act('close').click();assert await ev("FSUI.s.w2.req")==None

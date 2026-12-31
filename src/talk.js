@@ -112,7 +112,7 @@ F.bills=s=>{const w=W(s),f=alive(w).filter(k=>w.na[k].met),free0=f.filter(k=>w.n
   const vote=(b)=>{let y=1+(w.pres>=25?1:0),n=y;for(const k of f){const c=w.na[k];if(c.lord!=null&&c.lord!==0)continue;n++;if(c.lord===0||c.ally||b(k,c))y++}return {yes:y,all:n}};
   const avg=free0.length?free0.reduce((a,k)=>a+w.na[k].t,0)/free0.length:100;
   const o=[{k:'green',t:'緑の約束',d:'12手のあいだ、環境が8上がる',...vote((k,c)=>c.t+w.pres*.6+(['農','学','祈'].includes(TY[c.ty].k)?22:-6)>20)},{k:'peace',t:'武器を置く約束',d:'12手のあいだ、新しい戦が起こらない',...vote((k,c)=>c.t+w.pres*.6+(c.ty==='戦の民'?-35:12)>20)},{k:'share',t:'知の分かち合い',d:'すべての国の学びが速くなり、未知の発明3つの手がかりを得る',...vote((k,c)=>c.t+w.pres*.6+(['学','商','海'].includes(TY[c.ty].k)?22:0)>20)}];
-  if(s.era>=9){const v=vote((k,c)=>c.t+w.pres*.4+c.c*.3>=48);o.push({k:'union',t:'諸国連邦',d:'すべての国が、旗を残したまま、ひとつの議会を持つ',...v,why:f.length<3?'3つ以上の国が要る':w.lord!=null?'独立していることが要る':''})}
+  if(s.era>=9){const v=vote((k,c)=>c.t+w.pres*.4+c.c*.3>=(s.f3?54:48));o.push({k:'union',t:'諸国連邦',d:'すべての国が、旗を残したまま、ひとつの議会を持つ',...v,why:f.length<3?'3つ以上の国が要る':w.lord!=null?'独立していることが要る':''})}
   return o};
 function cong(s,id,done){const w=W(s),b=F.bills(s).find(x=>x.k===id);w.cong++;w.congAt=s.turn+5;const ok=id==='union'?b.yes>=Math.ceil(b.all*.75):b.yes>b.all/2;
   if(!ok){news(s,`世界会議で「${b.t}」が否決された。`,{log:'dip'});w.pres=Math.max(0,w.pres-1);return done(`賛成${b.yes}、反対${b.all-b.yes}。約束は成らなかった。水差しの水だけが減っていた。`)}

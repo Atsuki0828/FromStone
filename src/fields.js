@@ -98,8 +98,8 @@ const LAW={
  共同備蓄:{d:'屋根の下に、だれのものでもない袋が積まれる。',need:s=>['乗り越えた危機',s.f3.c.calm||0,2],crisis:.18,stat:{food:-.05}},
  公衆衛生:{d:'井戸に蓋をし、手を洗う歌を教える。',need:s=>['〈医〉の発明',tg(s,'医'),6],help:{疫病:.35,蝗害:.15},lvl:{stab:2},stat:{mat:-.05}},
  森の掟:{d:'一本伐ったら、二本植える。',need:s=>['環境75以上で過ごした手',s.f3.c.green||0,8],lvl:{env:11},stat:{mat:-.08}},
- 開かれた港:{d:'どこの船でも、嵐の夜は入れてやる。',need:s=>['ほかの国に発明を見せた回数',s.f3.c.talk||0,3],trust:.5,stat:{mat:.05},lvl:{stab:-4}},
- 閉ざした門:{d:'鍵は内側にだけある。',need:s=>['戦のない手',s.f3.c.peace||0,16],lvl:{stab:5},ward:.12,trust:-.4,stat:{know:-.04}},
+ 開かれた港:{d:'どこの船でも、嵐の夜は入れてやる。',need:s=>['ほかの国に発明を見せた回数',s.f3.c.talk||0,3],trust:.25,stat:{mat:.05},lvl:{stab:-4}},
+ 閉ざした門:{d:'鍵は内側にだけある。',need:s=>['戦のない手',s.f3.c.peace||0,16],lvl:{stab:5},ward:.12,trust:-.3,stat:{know:-.04}},
  普請奉行:{d:'図面の右下に、同じ判子が並ぶ。',need:s=>['築いた大事業',(s.works||[]).length,1],work:.25,stat:{food:-.04}},
  発明の褒美:{d:'思いついた者の名を、板に彫る。',need:s=>['手にした発明',s.own.length,55],hint:.3,lvl:{stab:-3}},
  物見の役所:{d:'誰が書いたのか分からない手紙が、毎朝届く。',need:s=>['〈情報〉の装備',s.own.filter(n=>F.GEAR[n]?.s?.k==='情報').length,2],eye:1,stat:{know:-.05}}};
@@ -126,7 +126,10 @@ const blank=()=>({i:[],a:null,law:[],open:{},c:{}});
 const move=s=>{if(s.f3)return;s.f3=blank();const keep=[],gone=[];for(const c of s.board)if(c)(X.sited(c.n)?keep:gone).push(c);
   const n=E[s.era].slots;keep.sort((a,b)=>N[b.n].era-N[a.n].era);for(const c of keep.splice(n))gone.push(c);
   s.board=Array.from({length:n},(_,i)=>keep[i]||null);s.f3.c.put=keep.length+gone.length;s.f3.c.calm=Math.min(2,Math.floor(s.turn/15));
-  if(gone.length){const back=gone.reduce((a,c)=>a+(c.c||F.cost(s,c.n))*.6,0);s.mat=Math.min(60*SC[s.era]+60,s.mat+back);s.f3.moved=gone.length}look(s)};
+  if(gone.length){const back=gone.reduce((a,c)=>a+(c.c||F.cost(s,c.n))*.6,0);s.mat=Math.max(s.mat,Math.min(60*SC[s.era]+60,s.mat+back*.5));s.f3.moved=gone.length;
+    /* 空いた枠は、手持ちの内政と施設で、おすすめどおりに埋めておく */
+    for(let k=0;k<gone.length;k++){const i=s.board.indexOf(null);if(i<0)break;const n=F.recommend(s,i,'')[0];if(!n)break;s.board[i]={n,t:s.turn-1,c:0}}}
+  look(s);if(s.era)for(const l of F.pushIdea(s))F.setPush(s,l);if(s.f3.it!=null)s.f3.it-=3};
 X.init=s=>{s.f3=blank();old.init(s)};X.migrate=s=>{old.migrate(s);move(s)};
 X.rates=(s,t)=>{const l={...old.rates(s,t)};if(!s.f3)return l;l.stab=(l.stab||0)-3-s.era*.8;l.env=(l.env||0)-2-s.era;const on=new Set(live(s));for(const x of all(s)){for(const k in x.stat||{})if(x.stat[k]<0||on.has(x))t[k]*=1+x.stat[k];for(const k in x.lvl||{})if(x.lvl[k]<0||on.has(x))l[k]=(l[k]||0)+x.lvl[k]}return l};
 X.need=(s,c)=>old.need(s,c)*(1-(s.f3?F.lawSum(s,'crisis'):0));
