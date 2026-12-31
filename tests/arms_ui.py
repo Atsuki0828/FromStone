@@ -48,6 +48,9 @@ async def main():
       await ev("()=>{const s=FSUI.s;s.crisis={n:'干ばつ',in:2};FSUI.render()}");await pg.evaluate("window.D0=FS.defence(FSUI.s,'干ばつ',FS.rates(FSUI.s)).p");await pg.click('#goal');await act('prep:').first.click();assert await ev("FS.defence(FSUI.s,'干ばつ',FS.rates(FSUI.s)).p>D0&&!!FSUI.s.prep");await shot('g');await act('close').click()
       # 工法
       await pg.locator('#v-world [data-act=works]').click();q=act('way:').first;await q.click();assert await ev("Object.keys(FSUI.s.way).length")==1;await shot('h');await act('close').click()
+      # 参謀の進言から、合成のしぼり込みへ
+      await ev("()=>{const s=FSUI.s;s.crisis=null;s.w2.wars=[];s.w2.lord=null;s.eq={};s.own=s.own.filter(n=>FS.N[n].era<1||!FS.slots(n).length||n==='槍');const c=s.w2.na[J];c.lord=null;c.ally=false;c.t=-50;FSUI.render()}");await pg.click('nav [data-tab=world]')
+      await ev("()=>document.querySelector('#v-world [data-act^=\"arms:\"]').click()");assert await act('seek:').count()==1;await shot('l');await act('seek:').click();await pg.wait_for_timeout(200);assert await ev("['w','g','s'].includes(FSUI.s.aim)");assert await ev("(()=>{const r=document.querySelector('#inv .tok').getBoundingClientRect();return r.top<document.querySelector('footer').getBoundingClientRect().top-30})()"),'駒が見える';await pg.screenshot(path=f'{O}/ar{w}m.png')
       # 種類でしぼる
       await pg.click('nav [data-tab=craft]');await tips();await ev("()=>{const s=FSUI.s;s.crisis=null;s.own=s.own.filter(n=>FS.kind(n)!=='軍事'||FS.N[n].era<3);FSUI.render()}");await pg.click('[data-f="@軍事"]');assert await ev("FSUI.s.aim")=='軍事';k=await pg.locator('#inv .tok').count();assert k>0;await pg.screenshot(path=f'{O}/ar{w}i.png');await pg.click('[data-f="@g"]');await pg.click('[data-f=""]');assert await ev("FSUI.s.aim")==None
       # 立て直し

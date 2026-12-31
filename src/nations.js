@@ -138,14 +138,14 @@ function battle(s,x,ev){
   if(q>1.12){const i=win===x.a?front:tgt(x.a,x.d);if(i!=null){if(w.na[los].home===i&&(los===0||cellsOf(w,los).length>1&&q<1.6)){}else{got=i}}}
   if(got!=null){const cap=w.na[los].home===got;w.own[got]=win;(w.org??={})[got]??=los;if(win===0||los===0){look(s);F.note(s,`${A.C[got].nm}を${win===0?'手に入れた':'失った'}。`,win===0?'wld':'bad')}
     if(cap&&los!==0){const r=cellsOf(w,los);if(r.length)w.na[los].home=r[0]}}
-  if(!x.a||!x.d){const me=x.a===0?x.p:-x.p,p0=s.pop;s.stab-=win===0?.5:3*mf.stab;if(los===0)s.pop*=1-.03*mf.pop;x.last={win,got,q};
+  if(!x.a||!x.d){const me=x.a===0?x.p:-x.p,p0=s.pop;s.stab-=win===0?.5:3*mf.stab;if(los===0)s.pop*=1-.042*mf.pop;x.last={win,got,q};
     /* 戦況の説明。勝敗が偶然でひっくり返ったときは、そう書く */
     const sure=(pa/ra>pd/rd)===(win===x.a),foe=x.a||x.d,ff=x.a===0?gd2:ga,up=[],dn=[],soft=[],ally=x.a===0?ha:hd,fal=x.a===0?hd:ha,pow=power(s,0)/power(s,foe);
     for(const [v,t] of mf.why)(v>0?up:dn).push([Math.abs(v),t+'。']);for(const [v,t] of ff.why)if(v>0)dn.push([v,'敵の'+t.replace('相手の','こちらの')+'。']);
     if(pow>1.35)up.push([.1,'国力で上回っていた。']);else if(pow<.74)dn.push([.1,'国力の差が大きかった。']);
     if(front!=null&&TERR[ctx.t].def>=1.15)(x.d===0?up:dn).push([.07,`${ctx.t}の険しさが、守る側を助けた。`]);if(front!=null&&w.na[x.d].home===front)(x.d===0?up:dn).push([.06,x.d===0?'都を守る人々が、総出で立った。':'相手は、都を守ろうと総出で立った。']);if(ctx.sea)(x.d===0?up:dn).push([.05,'海を越える戦いは、攻める側に重い。']);
     if(ally>power(s,0)*.08)up.push([.08,'盟友の援軍が加わった。']);if(fal>power(s,foe)*.08)dn.push([.08,'相手にも援軍が加わった。']);
-    if(los===0){const cut=.03*(1-mf.pop)*p0,e=F.eqNow(s),N2=[e.s,e.g].filter(n=>n&&(F.GEAR[n].s?.k==='救護'||F.GEAR[n].g?.c.includes('人口')));if(cut>p0*.004&&N2.length)soft.push(`「${N2.join('」「')}」が、失われる人を${Math.round((1-mf.pop)*100)}%減らした。`);if(mf.stab<1)soft.push('人々の動揺が、小さく済んだ。')}
+    if(los===0){const cut=.042*(1-mf.pop)*p0,e=F.eqNow(s),N2=[e.s,e.g].filter(n=>n&&(F.GEAR[n].s?.k==='救護'||F.GEAR[n].g?.c.includes('人口')));if(cut>p0*.004&&N2.length)soft.push(`「${N2.join('」「')}」が、失われる人を${Math.round((1-mf.pop)*100)}%減らした。`);if(mf.stab<1)soft.push('人々の動揺が、小さく済んだ。')}
     else if(F.eqNow(s).s&&F.GEAR[F.eqNow(s).s].s?.k==='救護')soft.push(`「${F.eqNow(s).s}」は、今回は出番がなかった。敗れたときに人を救う。`);
     const nm0=got!=null?A.C[got].nm:front!=null?A.C[front].nm:'前線',top=(win===0?up:dn).sort((a,b)=>b[0]-a[0]);up.sort((a,b)=>b[0]-a[0]);
     x.rep={n:s.turn,win:win===0,got,sure,h:got!=null?`${nm0}を${win===0?'手に入れた':'失った'}。`:win===0?(x.d===0?`${nm0}を守り切った。`:`${nm0}で押し勝った。`):x.d===0?`${nm0}で押された。`:`${nm0}を攻めきれなかった。`,s:sure?(top[0]?.[1]||'力は互いに近かった。'):win===0?'運も味方した。':'風向きが悪かった。',up:up.slice(0,3).map(x=>x[1]),dn:dn.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),soft};
