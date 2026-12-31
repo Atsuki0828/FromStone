@@ -36,7 +36,7 @@
 - `node tests/arms.js 20`：装備・対話・種類ごとの使いどころ。装備なし＜おまかせ＜おすすめの順に勝ち、対話の見込みと結果が一致すること。`python3 tests/arms_ui.py` `python3 tests/fray_ui.py` はその画面
 - 発明を足すときは、必ずいちばん最後の `src/data*.js` の末尾に（ほかの国の持ち物を番号で保存しているため）
 - `node tests/trial.js 30`：試作。標準で、当てずっぽうは約100手、よく考える人は約50手、滅亡0が目安。`python3 tests/trial_ui.py` はその画面
-- `python3 -m http.server 8123` の後、`python3 tests/early_ui.py`（先取りの画面）、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
+- `python3 -m http.server 8123` の後、`python3 tests/early_ui.py`（先取りの画面）、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/old_save.py`（世界の仕組みが無い古い周）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ
 
 公開用の組み立ては `node tools/pack.js 出力先`（画像を1つにまとめる）。
 

@@ -68,14 +68,15 @@
 - **操作**：`ic-close` 閉じる　`ic-back` もどる　`ic-hint` ひらめき　`ic-find` 探す　`ic-put` 置く　`ic-shift` 場所を移す　`ic-remove` 外す　`ic-tailor` 仕立て　`ic-pair` 組　`ic-far` 縁遠い　`ic-key` 鍵の発明　`ic-early` 先取り　`ic-first` 世界初
 - **メニュー**：`ic-history` 歴史　`ic-daily` 今日の大地　`ic-save` 保存枠　`ic-medal` 記録　`ic-help` 遊び方　`ic-sound` 音あり　`ic-mute` 音なし　`ic-restart` 最初から
 - **国**：`ic-trust` 信頼　`ic-fear` 畏れ　`ic-heart` 心　`ic-power` 国力　`ic-talk` 対話　`ic-commerce` 交易　`ic-ally` 盟約　`ic-vassal` 従属　`ic-free` 独立　`ic-war` 戦　`ic-peace` 和　`ic-settle` 土地を拓く　`ic-council` 会議　`ic-news` たより
-- **これから使うもの（v2.2の予定。先に作って登録しておく）**：発明の種類 `kd-war` 軍事　`kd-home` 内政　`kd-make` 産業　`kd-study` 学術　`kd-folk` 社会／装備の枠 `eq-weapon` 武器　`eq-guard` 守り　`eq-support` 支え／相手の反応 `re-joy` 喜ぶ　`re-awe` 恐れる　`re-anger` 怒る　`re-bored` 興味がない　`re-ask` もっと知りたい　`re-gift` 返礼
+- **v2.2から使っているもの**：発明の種類 `kd-war` 軍事　`kd-home` 内政　`kd-make` 産業　`kd-study` 学術　`kd-folk` 社会／装備の枠 `eq-weapon` 武器　`eq-guard` 守り　`eq-support` 支え／相手の反応 `re-joy` 喜ぶ　`re-awe` 恐れる　`re-anger` 怒る　`re-bored` 興味がない　`re-ask` もっと知りたい　`re-gift` 返礼
 
 相手の反応は顔ではなく物で表す（例：喜ぶ＝掲げた杯、恐れる＝閉じた門、怒る＝折れた矢）。
 
 ## 4. つなぎ込み
 
 - 1と2、画面の切り替え（`nav [data-tab=…]`）、数値（`#stats>div:nth-child(1〜6)`、順に人口・食料・資材・知識・安定・環境）、決まった操作（`[data-act=close]` など）は、ChatGPTが `src/style.css` でつなぐ
-- 文の途中に入る印・土地・資源・国のアイコンは登録だけでよい。Claudeがゲーム側に表示する場所を作る
+- `kd-`（種類）`eq-`（装備の枠）`re-`（相手の反応）`ic-trust` `ic-fear` `ic-heart` は、登録するだけで画面に出る（表示する場所は用意済み）
+- そのほかの、文の途中に入る印・土地・資源・国のアイコンは登録だけでよい。Claudeがゲーム側に表示する場所を作る
 - 部品の高さ・幅・押せる範囲（44px以上）を変えない。360×640で、合成の候補6つと「時を進める」が今と同じく見えること
 - 主ボタンと帯は文明の色 `--g` が時代で変わる。画像の地は半透明の質感にして、下に `background-color:var(--g)` を敷くと色が生きる
 

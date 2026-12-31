@@ -53,17 +53,29 @@ F.talkTurn=(s,ev)=>{const w=W(s);for(const x of w.wars)if(x.d===0&&!x.co&&x.y===
 
 /* ---- 和の結び方 ---- 優勢なら、何を得て終えるかを選ぶ */
 const dd=F.deeds,de=F.deed;
-const cedeOf=(s,k)=>{const w=W(s),A=F.atlas(s),l=V.reach(s,0).filter(z=>w.own[z.i]===k&&w.na[k].home!==z.i&&!z.block).map(z=>[z.i,(w.org?.[z.i]===0?5:0)+(A.C[z.i].res&&s.era>=RES[A.C[z.i].res].era-1?3:0)+TERR[A.C[z.i].t].food]);return l.sort((a,b)=>b[1]-a[1])[0]?.[0]??null};
+/* ---- 戦の目的 ---- 攻めるときに1つ選ぶ。w=ほかの国の信頼の下がり方  done=目的に合う終わらせ方（優勢2から選べる） */
+F.warAims=(s,k)=>{const w=W(s),A=F.atlas(s),R=V.reach(s,0).filter(z=>!z.block&&w.own[z.i]===k&&w.na[k].home!==z.i),o=[],old0=R.find(z=>w.org?.[z.i]===0),h=F.supply(s),rs=R.find(z=>A.C[z.i].res&&s.era>=RES[A.C[z.i].res].era-1&&h[A.C[z.i].res]!=='own'),v=alive(w).filter(v=>w.na[v].lord===k);
+  if(old0)o.push({k:'back',t:`${A.C[old0.i].nm}を取り戻す`,d:'奪われた土地のための戦。ほかの国の目は、あまり厳しくならない',w:-2,done:'cede',cell:old0.i});
+  if(v.length)o.push({k:'free',t:'従う国々を解き放つ',d:`${v.map(i=>w.na[i].met?w.na[i].n:'まだ見ぬ国').join('、')}のための戦。ほかの国の信頼は下がらない`,w:1,done:'loose'});
+  if(rs)o.push({k:'res',t:`${A.C[rs.i].nm}の${A.C[rs.i].res}を得る`,d:'ほかの国の信頼が下がる',w:-7,done:'cede',cell:rs.i});
+  o.push({k:'rule',t:'従わせる',d:'ほかの国の信頼が大きく下がる',w:-10,done:'subdue'});return o};
+const cedeOf=(s,k,x=warOf(W(s),0,k))=>{const w=W(s);if(x?.aim?.cell!=null&&w.own[x.aim.cell]===k&&w.na[k].home!==x.aim.cell&&V.reach(s,0).some(z=>z.i===x.aim.cell&&!z.block))return x.aim.cell;const A=F.atlas(s),l=V.reach(s,0).filter(z=>w.own[z.i]===k&&w.na[k].home!==z.i&&!z.block).map(z=>[z.i,(w.org?.[z.i]===0?5:0)+(A.C[z.i].res&&s.era>=RES[A.C[z.i].res].era-1?3:0)+TERR[A.C[z.i].t].food]);return l.sort((a,b)=>b[1]-a[1])[0]?.[0]??null};
 const techOf=(s,k)=>[...has(W(s).na[k])].filter(n=>N[n]&&!s.own.includes(n)&&N[n].era<=s.era&&!F.shut(s,n)).sort((a,b)=>N[b].era-N[a].era)[0]||null;
-F.deeds=(s,k)=>{const o=dd(s,k),w=W(s),x=warOf(w,0,k);if(!x)return o;const me=x.a===0?x.p:-x.p,act=F.w2Act(s),i=o.findIndex(d=>d.k==='peace'),A=F.atlas(s),add=[];if(me>=3){const c=cedeOf(s,k),t=techOf(s,k),v=alive(w).filter(v=>w.na[v].lord===k);
-    if(c!=null)add.push({k:'cede',t:`${A.C[c].nm}を譲らせて終える`,d:`${w.org?.[c]===0?'奪われた土地が戻る':A.C[c].res?`${A.C[c].res}のある土地が手に入る`:'国境の土地がひとつ手に入る'}`,ok:act,why:'世界の一手は、この手では使った'});
+F.deeds=(s,k)=>{const o=dd(s,k),w=W(s),x=warOf(w,0,k);if(!x)return o;const me=x.a===0?x.p:-x.p,act=F.w2Act(s),i=o.findIndex(d=>d.k==='peace'),A=F.atlas(s),add=[],won=x.aim?.cell!=null&&w.own[x.aim.cell]===0,goal=x.aim?.done;if(won)add.push({k:'cede',t:'目的を果たして終える',d:`${A.C[x.aim.cell].nm}は、もう手の中にある`,ok:act,why:'世界の一手は、この手では使った'});if(goal==='subdue'&&me>=3&&!o.some(d=>d.k==='subdue'))o.unshift({k:'subdue',t:'属国として降らせる',d:'戦をやめ、相手を従える。いずれ独立をうかがう',ok:act,why:'世界の一手は、この手では使った'});if(me>=(goal==='cede'||goal==='loose'?2:3)){const c=cedeOf(s,k),t=techOf(s,k),v=alive(w).filter(v=>w.na[v].lord===k);
+    if(c!=null&&!won)add.push({k:'cede',t:`${A.C[c].nm}を譲らせて終える`,d:`${w.org?.[c]===0?'奪われた土地が戻る':A.C[c].res?`${A.C[c].res}のある土地が手に入る`:'国境の土地がひとつ手に入る'}`,ok:act,why:'世界の一手は、この手では使った'});
     add.push({k:'repay',t:'償いを受け取って終える',d:`資材${Math.round(20*SC[s.era])}${t?`と「${t}」`:''}を受け取る`,ok:act,why:'世界の一手は、この手では使った'});
     if(v.length)add.push({k:'loose',t:'従う国々を解き放って終える',d:`${v.map(v=>w.na[v].met?w.na[v].n:'まだ見ぬ国').join('、')}が独立し、深く感謝される`,ok:act,why:'世界の一手は、この手では使った'})}
-  o.splice(i<0?o.length:i,0,...add);return o};
-F.deed=(s,k,id,arg)=>{if(!['cede','repay','loose'].includes(id))return de(s,k,id,arg);const w=W(s),c=w.na[k],d=F.deeds(s,k).find(x=>x.k===id);if(!d?.ok)return null;const x=warOf(w,0,k),A=F.atlas(s);w.act=s.turn;w.wars=w.wars.filter(z=>z!==x);c.truce[0]=s.turn+12;w.calm=s.turn+3;c.f=clamp(c.f+10,0,100);
-  if(id==='cede'){const i=cedeOf(s,k);w.own[i]=0;c.t-=4;V.look(s);F.w2.frame(s);news(s,`${A.C[i].nm}を得て、${c.n}と和を結ぶ。`,{log:'dip'});return {t:`地図の線が、指一本ぶん動いた。${A.C[i].nm}の村では、看板の文字がふた通りになった。`,lost:[`${A.C[i].nm}が、わたしたちの土地になった。`]}}
+  const cut=add.filter(d=>me>=3||d.k===goal);for(const d of [...cut,...o])if(d.k===goal){d.t='【目的】'+d.t;d.d+='。目的を果たすと威信が3上がる'}
+  o.splice(i<0?o.length:i,0,...cut);return o};
+const reached=(s,r,x,id)=>{if(r&&x?.aim?.done===id){W(s).pres+=3;(r.lost??=[]).push('戦の目的を果たした。威信が3上がった。')}return r};
+F.deed=(s,k,id,arg)=>{const x=warOf(W(s),0,k),r=deed(s,k,id,arg);return reached(s,r,x,id)};
+function deed(s,k,id,arg){
+  if(id==='war'){const a=F.warAims(s,k),q=a.find(z=>z.k===arg)||a.at(-1),w=W(s),L=alive(w).filter(v=>v!==k&&w.na[v].met&&w.na[v].ty!=='戦の民').map(v=>[v,w.na[v].t]),r=de(s,k,id);if(!r)return r;for(const [v,t] of L)w.na[v].t=t+(alive(w).find(z=>z===v&&w.na[v].lord===k)&&q.k==='free'?8:q.w);const x=warOf(w,0,k);if(x){x.aim={k:q.k,t:q.t,done:q.done,cell:q.cell??null};x.y=q.t}return r}
+  if(!['cede','repay','loose'].includes(id))return de(s,k,id,arg);const w=W(s),c=w.na[k],d=F.deeds(s,k).find(x=>x.k===id);if(!d?.ok)return null;const x=warOf(w,0,k),A=F.atlas(s);w.act=s.turn;w.wars=w.wars.filter(z=>z!==x);c.truce[0]=s.turn+12;w.calm=s.turn+3;c.f=clamp(c.f+10,0,100);
+  if(id==='cede'){if(x.aim?.cell!=null&&w.own[x.aim.cell]===0){news(s,`${A.C[x.aim.cell].nm}を守り、${c.n}と和を結ぶ。`,{log:'dip'});return {t:`求めたものだけを手に、兵は帰ってきた。それ以上は、誰も欲しがらなかった。`,lost:[]}}
+    const i=cedeOf(s,k,x);w.own[i]=0;c.t-=4;V.look(s);F.w2.frame(s);news(s,`${A.C[i].nm}を得て、${c.n}と和を結ぶ。`,{log:'dip'});return {t:`地図の線が、指一本ぶん動いた。${A.C[i].nm}の村では、看板の文字がふた通りになった。`,lost:[`${A.C[i].nm}が、わたしたちの土地になった。`]}}
   if(id==='repay'){const n=techOf(s,k);s.mat+=Math.round(20*SC[s.era]);if(n)F.gain(s,n);c.t+=2;news(s,`償いを受け取り、${c.n}と和を結ぶ。`,{log:'dip'});return {t:'荷車の列は長く、誰も口をきかなかった。最後の一台が着いたとき、鐘が一度だけ鳴った。',lost:[`資材を${Math.round(20*SC[s.era])}受け取った。`],got:n}}
-  const v=alive(w).filter(v=>w.na[v].lord===k);for(const i of v){const q=w.na[i];q.lord=null;q.t=clamp(q.t+38,-100,100);q.c=clamp(q.c+12,0,100);q.mem.push({k:'寛',v:1,s:s.turn,y:Math.round(s.year),n:''})}w.freed=(w.freed||0)+v.length;w.pres+=5;news(s,`${c.n}に従う国々を解き放ち、和を結ぶ。`,{log:'dip'});return {t:`${v.map(i=>w.na[i].n).join('、')}の旗が、もう一度上がった。古い歌の歌詞を、年寄りが教えて回っている。`,lost:[`${v.map(i=>w.na[i].n).join('、')}の信頼が38上がった。威信が5上がった。`]}};
+  const v=alive(w).filter(v=>w.na[v].lord===k);for(const i of v){const q=w.na[i];q.lord=null;q.t=clamp(q.t+38,-100,100);q.c=clamp(q.c+12,0,100);q.mem.push({k:'寛',v:1,s:s.turn,y:Math.round(s.year),n:''})}w.freed=(w.freed||0)+v.length;w.pres+=5;news(s,`${c.n}に従う国々を解き放ち、和を結ぶ。`,{log:'dip'});return {t:`${v.map(i=>w.na[i].n).join('、')}の旗が、もう一度上がった。古い歌の歌詞を、年寄りが教えて回っている。`,lost:[`${v.map(i=>w.na[i].n).join('、')}の信頼が38上がった。威信が5上がった。`]}}
 /* ---- 記録と、終わりの物語 ---- */
 const w2=f=>s=>!!s.w2&&f(s.w2,s);
 F.ACH.push(['隣に立つ','助太刀に出て、盟友の土地を守り抜く',w2(w=>(w.stood||[]).some(x=>x.ok))],['杭のとなりの椅子','国境の小競り合いを、話し合いで3回収める',w2(w=>(w.parl||0)>=3)],['間に合った荷車','飢えや疫病に苦しむ国を、助けて救う',w2(w=>(w.saved||[]).length>0)],['もう一度上がる旗','勝った戦で、相手に従う国を解き放つ',w2(w=>(w.freed||0)>0)],['教え子の教え子','教えた発明が、ほかの国へ広まる',w2(w=>(w.tell||[]).some(t=>t.h==='教えた技が、広まった')||w.sprd)]);

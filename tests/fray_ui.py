@@ -36,6 +36,8 @@ async def main():
       # 和の結び方
       await ev("()=>{const s=FSUI.s,w=s.w2;"+CALM+"w.wars=[];w.act=0;const A0=FS.atlas(s),L=A0.C[w.na[0].home].nb.filter(i=>A0.C[i].land&&A0.C[i].t!=='山脈');w.own[L[0]]=C;w.na[C].ally=false;FS.w2.war(s,0,C,'');const x=FS.w2.warOf(w,0,C);x.p=5;x.t=3;w.na[B].lord=C;FSUI.render()}")
       await pg.locator('#v-world .war').first.click();t=await pg.inner_text('#sheet');assert '譲らせて' in t and '償い' in t and '解き放って' in t;await pg.locator('#sheet [data-act^="deed:"]').first.scroll_into_view_if_needed();await shot('e');await act('deed:').filter(has_text='償い').click();await shot('f');await act('close').click();assert await ev("!FS.w2.warOf(FSUI.s.w2,0)")
+      # 戦の目的を選んで攻める
+      await ev("()=>{const s=FSUI.s,w=s.w2;"+CALM+"w.calm=0;w.wars=[];w.act=0;w.peace=0;w.na[C].truce={};w.na[C].lord=null;w.na[B].lord=C;FSUI.render()}");await ev("()=>document.querySelector(`[data-act='nat:${C}']`).click()");await act('sure:').first.click();assert await act('deed:').count()>=2;assert '攻める側' in await pg.inner_text('#sheet');await shot('h');await act('deed:').filter(has_text='解き放つ').click();await act('close').click();assert await ev("FS.w2.warOf(FSUI.s.w2,0,C).aim.k")=='free';assert '目的' in await pg.inner_text('#v-world .war')
       # 連合の知らせ
       await ev("()=>{const s=FSUI.s,w=s.w2;"+CALM+"w.calm=0;w.wars=[];w.na.forEach((c,k)=>{if(k){c.t=0;c.ally=false;c.lord=null;c.truce={}}});s.diff='過酷';for(let i=0;i<w.own.length&&FS.w2.cellsOf(w,0).length<14;i++)if(FS.atlas(s).C[i].land&&(w.own[i]<0||!w.na.some((c,k)=>k&&c.home===i)))w.own[i]=0;FS.w2.war(s,0,C,'');FS.w2.warOf(w,0,C).t=2;const lg=FS.league;FS.league=()=>[A,B];w.lgT=-99;w.rs=1;FSUI.render()}")
       ok=False
