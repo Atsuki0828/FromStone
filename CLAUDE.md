@@ -18,6 +18,7 @@
 - `FS_ART.tokens[発明名]`：駒の画像パス。無ければ漢字の印で表示される。
 - `FS_ART.eras[時代番号]`：風景の背景画像パス。無ければ SVG で描く。
 - `FS_ART.works[大事業名]` `FS_ART.govs[政体名]` `FS_ART.worlds[大地名]` `FS_ART.civs[文明名]` `FS_ART.paths[道名]` `FS_ART.tribes[気質名]`：56pxで出る印（256×256、透明）。`FS_ART.crises[危機名]` `FS_ART.scenes.win` `FS_ART.scenes.ruin` `FS_ART.scenes.win2` `FS_ART.scenes.network` `FS_ART.scenes.green` `FS_ART.scenes.union` `FS_ART.scenes.realm` `FS_ART.events[場面名]`：札の上に出る横長の絵（800×400）。どれも無ければ出さない。
+- `FS_ART.ui[名前]`：画面の部品の画像（枠・アイコン）。`src/ui.js` が CSS の変数 `--ui-名前` で渡し、`html` に `.ui` を付ける。一覧と使い方は `docs/ART-ui.md`。画像の場所を CSS に直接書かない
 - 画面の id と class（`.tok .k .m .t .cell .empty #bench #inv #stats #goal #sheet .row .chip` など）は名前を変えない。
 - `src/game.css` は新しい部品の配置だけを持つ。`style.css` の後に読み込まれるので、見た目を変えたいときは詳細度を上げて `style.css` 側で上書きする。対象は `.card .meter .flag .pick .sec .ld .steps .note .achs #chart`。
 - 発明の名前は保存データの鍵。変更・削除しない。追加はよい。

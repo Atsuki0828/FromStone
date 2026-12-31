@@ -5,8 +5,8 @@ require('../art/manifest.js');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'art'),{recursive:true});fs.mkdirSync(path.join(out,'src'));
 fs.copyFileSync(path.join(root,'index.html'),path.join(out,'index.html'));
 for(const f of fs.readdirSync(path.join(root,'src')))fs.copyFileSync(path.join(root,'src',f),path.join(out,'src',f));
-/* 遊びに要る順に3つへ分ける */
-const G=[['eras','tokens'],['worlds','works','govs','civs'],['crises','scenes','events']];let n=0,mb=0;
+/* 遊びに要る順に分ける。画面の部品（ui）があれば最初に読む */
+const G=[...(FS_ART.ui&&Object.keys(FS_ART.ui).length?[['ui']]:[]),['eras','tokens'],['worlds','works','govs','civs'],['crises','scenes','events']];let n=0,mb=0;
 const rest=Object.keys(FS_ART).filter(k=>!G.flat().includes(k));if(rest.length)G.push(rest);
 G.forEach((ks,i)=>{const rows=[];for(const k of ks)for(const x in FS_ART[k]||{}){const p=path.join(root,FS_ART[k][x]);rows.push(JSON.stringify({k,n:x,t:'image/'+path.extname(p).slice(1),b:fs.readFileSync(p).toString('base64')}))}
   const f=path.join(out,`art/pack-${i+1}.json`);fs.writeFileSync(f,'[\n'+rows.join(',\n')+'\n]');n+=rows.length;mb+=fs.statSync(f).size/1e6});

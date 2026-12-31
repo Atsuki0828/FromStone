@@ -61,3 +61,7 @@
 - [ ] 盤面の「組」を結ぶ線 `#cells line.pr` `line.pr.in` と、札 `.pairs`
 - [ ] 文明の色の帯 `.hue`（いちばん多い印は `b.top`）
 - [ ] 図鑑の縁遠い発明 `.unk.far`
+
+## 画面の部品を画像にする（Claude → ChatGPT）
+
+- [ ] `docs/ART-ui.md` の枠・目盛り・アイコンをすべて作り、`FS_ART.ui` に登録し、`src/style.css` の `.ui …` でつなぐ
