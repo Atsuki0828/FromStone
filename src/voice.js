@@ -11,7 +11,7 @@ const own=(c,k)=>Math.min(1.2,[...has(c)].filter(n=>N[n].tags.includes(NEEDS[k][
 function cases(s,ev){const w=W(s),L=alive(w).filter(k=>w.na[k].met);
   for(const k of alive(w)){const c=w.na[k],q=c.case;if(!q)continue;if(s.turn<q.end){if(!q.oth&&alive(w).some(v=>v!==k&&V.R(w,v,k)>=40)&&rnd(w)<.2)q.oth=.6;continue}
     c.case=null;const sum=q.aid+(q.oth||0)+own(c,q.k),ok=sum>=q.sev,half=!ok&&sum>=q.sev*.6;c.pop*=ok?1.03:half?.94:.82;if(!ok)c.vig=Math.max(.55,c.vig-(half?.05:.16));
-    if(q.aid>0){c.t=clamp(c.t+(ok?10:half?5:2),-100,100);w.pres+=ok?2:0}
+    if(ok&&q.aid>0)(w.saved??=[]).push({n:c.n,k:q.k});if(q.aid>0){c.t=clamp(c.t+(ok?10:half?5:2),-100,100);w.pres+=ok?2:0}
     const T=q.k==='飢え'?'飢え':'疫病',t=ok?`${c.n}は、${T}を乗り越えた。`:half?`${c.n}の${T}は、多くの傷を残して去った。`:`${c.n}は、${T}で多くの民を失った。`;if(c.met)news(s,t,{log:q.aid>0?'dip':0});
     if(q.aid>0)tell(s,ev,k,{h:ok?'助けは、間に合った':half?'助けは、半ば届いた':'助けは、間に合わなかった',t:t+(q.oth?'ほかの国からも、荷車が来ていたという。':''),v:ok?`「あの冬に来てくれた人の名を、子どもにつけました」`:half?'「全員は救えませんでした。それでも、あなた方が来なければ、もっと」':'「来てくれたことは、忘れません。……遅かったことも」',fx:ok?'信頼＋10':half?'信頼＋5':'信頼＋2'})}
   if(s.turn>7&&alive(w).filter(k=>w.na[k].case).length<2)for(const k of L){const c=w.na[k];if(c.case||warOf(w,k)||s.turn-(c.caseT||0)<14||rnd(w)>.045)continue;c.caseT=s.turn;c.case={k:rnd(w)<(c.food>1.02?.7:.45)?'飢え':'疫病',s:s.turn,end:s.turn+6,sev:1.2+Math.floor(rnd(w)*3)*.6,aid:0,oth:0};news(s,`${c.n}に、${c.case.k==='飢え'?'飢え':'疫病'}が広がり始めた。`);break}}
@@ -65,19 +65,19 @@ const ans0=F.answer;
 F.answer=(s,id)=>{const [n,m]=String(id).split('|'),sh=F.show;if(!m)return ans0(s,id);F.show=(a,k,x,f)=>sh(a,k,x,f,m);try{return ans0(s,n)}finally{F.show=sh}};
 
 /* ---- 後日談 ---- 記録で確かめられる事実だけを伝える */
-function tell(s,ev,k,o){const w=W(s);(w.tell??=[]).push({k,s:s.turn,...o});if(w.tell.length>12)w.tell.shift();w.tellT=s.turn;ev.push({k:'w2',a:'tell',i:k})}
+function tell(s,ev,k,o){const w=W(s);(w.tell??=[]).push({k,s:s.turn,...o});if(w.tell.length>12)w.tell.shift();w.tellT=s.turn;ev.push({k:'w2',a:o.q?'tellq':'tell',i:k})}
 function echo(s,ev){const w=W(s);if(!w.ech?.length||s.turn-(w.tellT||0)<3)return;
   for(const e of w.ech){const c=w.na[e.k],a=s.turn-e.s;if(c.dead||e.d||a<3)continue;if(a>16){e.d=1;continue}
     const taught=e.m==='教'||e.m==='返',end=o=>{e.d=1;tell(s,ev,e.k,o);return true};
     if(taught){const x=c.inv.slice(e.inv).map(i=>V.NAME[i]).find(x=>N[x]&&x!==e.n&&N[x].rec.some(r=>r.includes(e.n)&&r.every(y=>has(c).has(y)))&&N[x].era>=N[e.n].era);
       const x2=c.eq&&Object.values(c.eq).includes(e.n)&&w.wars.find(z=>z.a===e.k||z.d===e.k);
       if(x2){const foe=x2.a===e.k?x2.d:x2.a;if(foe===0)return end({h:'教えた技が、こちらを向いた',t:`${c.n}は、教わった「${e.n}」を手に、わたしたちと戦っている。`,v:'「師に見せるには、よい機会だ」'});if(w.na[foe].met)return end({h:'教えた技が、戦場にある',t:`${c.n}は、教わった「${e.n}」を手に、${nm(s,foe)}と戦っている。`,v:'「これがなければ、門は破られていた」'})}
-      if(x&&a>=4&&w.tell?.at(-1)?.h!=='教えた技が、次を生んだ')return end({h:'教えた技が、次を生んだ',t:`${c.n}は「${e.n}」をもとに、「${x}」を生み出した。`,v:made(s,e.k,x,e.n),fx:'信頼＋4',go:()=>{c.t=clamp(c.t+4,-100,100)}});
-      const v=alive(w).find(v=>v!==e.k&&!e.had.includes(v)&&w.na[v].met&&has(w.na[v]).has(e.n));if(v&&a>=5)return end({h:'教えた技が、広まった',t:`${c.n}に教えた「${e.n}」を、${w.na[v].n}の人々も使い始めた。`,v:'「どこで覚えたかって？ さあ、みんながやっているからね」',fx:'威信＋2',go:()=>{w.pres+=2}});
-      if(a>=6&&c.pop>e.pop*1.12&&N[e.n].tags.some(t=>['食','水','医'].includes(t)))return end({h:'民が増えている',t:`「${e.n}」を教えてから、${c.n}の民は${Math.round((c.pop/e.pop-1)*100)}%増えた。`,v:'「数えるのを、途中でやめました。うれしい方の、数えきれないです」'})}
-    if(e.m==='見'&&a>=4&&c.mem.some(q=>q.n===e.n)&&!e.had.includes(e.k)&&has(c).has(e.n))return end({h:'見せたものを、作り上げた',t:`${c.n}は、見せてもらった「${e.n}」を、自分たちの手で作り上げた。`,v:'「見れば、あとは作るだけだ」'})}
+      if(x&&a>=4&&w.tell?.at(-1)?.h!=='教えた技が、次を生んだ')return end({q:1,h:'教えた技が、次を生んだ',t:`${c.n}は「${e.n}」をもとに、「${x}」を生み出した。`,v:made(s,e.k,x,e.n),fx:'信頼＋4',go:()=>{c.t=clamp(c.t+4,-100,100)}});
+      const v=alive(w).find(v=>v!==e.k&&!e.had.includes(v)&&w.na[v].met&&has(w.na[v]).has(e.n));if(v&&a>=5)return end({q:1,h:'教えた技が、広まった',t:`${c.n}に教えた「${e.n}」を、${w.na[v].n}の人々も使い始めた。`,v:'「どこで覚えたかって？ さあ、みんながやっているからね」',fx:'威信＋2',go:()=>{w.pres+=2;w.sprd=1}});
+      if(a>=6&&c.pop>e.pop*1.12&&N[e.n].tags.some(t=>['食','水','医'].includes(t)))return end({q:1,h:'民が増えている',t:`「${e.n}」を教えてから、${c.n}の民は${Math.round((c.pop/e.pop-1)*100)}%増えた。`,v:'「数えるのを、途中でやめました。うれしい方の、数えきれないです」'})}
+    if(e.m==='見'&&a>=4&&c.mem.some(q=>q.n===e.n)&&!e.had.includes(e.k)&&has(c).has(e.n))return end({q:1,h:'見せたものを、作り上げた',t:`${c.n}は、見せてもらった「${e.n}」を、自分たちの手で作り上げた。`,v:'「見れば、あとは作るだけだ」'})}
 }
 F.tells=s=>(W(s).tell||[]).slice().reverse();
 const tt=F.talkTurn;
-F.talkTurn=(s,ev)=>{cases(s,ev);const n=(W(s).tell||[]).length;if(!ev.some(e=>e.a==='tell')&&!ev.some(e=>e.k==='w2'&&e.a!=='front')){echo(s,ev);const l=W(s).tell?.at(-1);if(l?.go){l.go();delete l.go}}const had=ev.filter(e=>e.a==='tell');for(const e of had)ev.splice(ev.indexOf(e),1);tt(s,ev);ev.push(...had)};
+F.talkTurn=(s,ev)=>{cases(s,ev);const n=(W(s).tell||[]).length;if(!ev.some(e=>e.a==='tell')&&!ev.some(e=>e.k==='w2'&&e.a!=='front')){echo(s,ev);const l=W(s).tell?.at(-1);if(l?.go){l.go();delete l.go}}const had=ev.filter(e=>e.a==='tell'||e.a==='tellq');for(const e of had)ev.splice(ev.indexOf(e),1);tt(s,ev);ev.push(...had)};
 })();

@@ -50,6 +50,8 @@ async def main():
       await pg.locator('#v-world [data-act=works]').click();q=act('way:').first;await q.click();assert await ev("Object.keys(FSUI.s.way).length")==1;await shot('h');await act('close').click()
       # 種類でしぼる
       await pg.click('nav [data-tab=craft]');await tips();await ev("()=>{const s=FSUI.s;s.crisis=null;s.own=s.own.filter(n=>FS.kind(n)!=='軍事'||FS.N[n].era<3);FSUI.render()}");await pg.click('[data-f="@軍事"]');assert await ev("FSUI.s.aim")=='軍事';k=await pg.locator('#inv .tok').count();assert k>0;await pg.screenshot(path=f'{O}/ar{w}i.png');await pg.click('[data-f="@g"]');await pg.click('[data-f=""]');assert await ev("FSUI.s.aim")==None
+      # 立て直し
+      await ev("()=>{const s=FSUI.s;s.eraTurn=s.turn-30;s.pop=20;s.stab=20;s.w2.wars=[];s.w2.req=null;FSUI.render()}");await pg.click('nav [data-tab=board]');await tips();x0=await ev("FS.stale(FSUI.s)");await pg.locator('[data-act=relief]').click();await shot('k');await act('rebuild').click();assert await ev("FS.stale(FSUI.s)")==max(0,x0-16);assert await pg.locator('[data-act=relief]').count()==0
       m=await ev("JSON.stringify([FSUI.s.eq,FSUI.s.way,FSUI.s.w2.tell])");await pg.reload();await pg.wait_for_timeout(700);assert await ev("JSON.stringify([FSUI.s.eq,FSUI.s.way,FSUI.s.w2.tell])")==m;assert await ev('document.documentElement.scrollWidth')<=w
       print(w,'エラー',er);bad+=er;await c.close()
     await b.close();sys.exit(1 if bad else 0)

@@ -168,6 +168,10 @@ const hi=F.hint,ri=F.riddle,wy=F.ways;
 F.hint=s=>{const h=hi(s);return h&&{...h,c:Math.max(1,Math.round(h.c*(1-F.wit(s))))}};F.riddle=(s,n)=>{const q=ri(s,n);return {...q,c:Math.max(1,Math.round(q.c*(1-F.wit(s))))}};
 F.buyHint=s=>{const h=F.hint(s);if(!h||s.know<h.c)return null;s.know-=h.c;s.hints[h.n]=h.lv;return h};
 F.buyRiddle=(s,n)=>{const q=F.riddle(s,n);if(!q.r||q.lv>2||s.know<q.c)return false;s.know-=q.c;s.hints[n]=q.lv+1;return true};
+/* 立て直し：足踏みが重なって抜け出せないとき、1つの時代に1回だけ。知識の半分を使い、停滞を16手ぶん和らげる */
+const cm=X.calm;X.calm=s=>cm(s)+(s.relief===s.era?16:0);
+F.canRelief=s=>!s.over&&s.relief!==s.era&&F.stale(s)>=5&&!F.gate(s).ok;
+F.rebuild=s=>{if(!F.canRelief(s))return false;s.know*=.5;s.relief=s.era;s.stab=Math.min(100,s.stab+18);s.food+=s.pop*1.5;F.note(s,'暮らしを立て直し、もう一度歩き出す。','good');return true};
 X.turn=(s,ev)=>{const p=s.prep;if(p&&s.crisis?.n!==p.c){const ok=ev.some(e=>e.k==='good'&&e.c===p.c);s.prep=null;const k=SC[s.era],g=EX[p.g][0];if(g==='food')s.food+=6*k;else if(g==='mat')s.mat+=9*k;else if(g==='know')s.know+=7*k;else if(g==='pop')s.pop*=1.04;else s[g]=Math.min(100,s[g]+5);
     const e=ev.find(e=>e.c===p.c&&(e.k==='good'||e.k==='bad'));if(e)e.t+=` 手当てに使った「${p.n}」で、${EX[p.g][1].replace('が残る','が残った').replace('になる','になった').replace('が良くなる','が良くなった').replace('が上がる','が上がった')}。`}
   old.turn(s,ev)};
