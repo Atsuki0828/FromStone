@@ -1,5 +1,5 @@
 /* 生きている世界の検査。 node tests/nations.js 回数 [部分] */
-for(const f of ['data','data2','notes','data3','data4','data5','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,V=F.w2,assert=require('assert'),RUNS=+process.argv[2]||20,only=process.argv[3];
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pct=(a,f)=>Math.round(a.filter(f).length/a.length*100)+'%';
 /* style: 鎖国=世界に何もしない 籠城=鎖国しつつ〈兵〉で備える 開拓 友好 威圧 征服 気まま */
@@ -22,7 +22,7 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
       if(!o.includes(id)&&!N[id])id=o.at(-1);const a=F.answer(s,id)||F.answer(s,o.at(-1));assert(a,'返事 '+q.k+id)}
     const settle=()=>{if(s.mat>F.settle2Cost(s)*1.5&&F.w2Act(s)){const l=F.settleable(s).filter(x=>!x.block&&x.own===-1&&x.seen).sort((a,b)=>{const g=x=>{const q=F.cellGain(s,x.i);return q.food+q.mat+(F.atlas(s).C[x.i].res?3:0)};return g(b)-g(a)})[0];if(l&&F.settle2(s,l.i)==='ok')return true}};
     if(F.w2Act(s)&&!['鎖国','籠城'].includes(style)){s.st.acts++;let done=false;const go=(k,id,arg)=>{const x=F.deed(s,k,id,arg);if(x)done=true;return x};
-      if(foe){const c=can(foe),x=V.warOf(w,0,foe),me=x.a===0?x.p:-x.p;if(c.includes('subdue')&&(style!=='征服'||V.cellsOf(w,foe).length>5&&me<6))go(foe,'subdue');else if(me<=-3&&c.includes('peace'))go(foe,'peace');else if(style==='友好'&&me>=3)go(foe,'peace');else if(c.includes('arms'))go(foe,'arms',s.own.filter(n=>N[n].tags.includes('兵')).sort((a,b)=>N[b].era-N[a].era)[0]||s.own.at(-1))}
+      if(foe){const c=can(foe),x=V.warOf(w,0,foe),me=x.a===0?x.p:-x.p;if(c.includes('subdue')&&(style!=='征服'||V.cellsOf(w,foe).length>5&&me<6))go(foe,'subdue');else if(me<=-3&&c.includes('peace'))go(foe,'peace');else if(style==='友好'&&me>=3)go(foe,'peace');}
       else if(w.lord!=null){if(can(w.lord).includes('free')&&go(w.lord,'free'))s.st.freed++;else if(w.na[w.lord].cd<=s.turn&&rr()<.4){const n=best(w.lord,x=>x.t);if(n&&F.show(s,w.lord,n))done=true}else done=settle()}
       else{const t=(f)=>L.find(k=>can(k).includes(f));if(style==='友好'||style==='気まま'&&rr()<.4){for(const f of ['ally','joint'])if(!done&&t(f))go(t(f),f)}
         if(!done&&(style==='威圧'||style==='征服')&&t('vassal'))go(t('vassal'),'vassal');
@@ -33,6 +33,7 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
     const l0=V.cellsOf(w,0).length,v0=w.lord;F.endTurn(s);if(v0==null&&w.lord!=null)s.st.vassal++;if(V.cellsOf(w,0).length<l0)s.st.lost++;{const x=w.wars.find(x=>x.d===0);if(x&&x!==s.st.x){s.st.hit=(s.st.hit||0)+1;Object.defineProperty(s.st,'x',{value:x,enumerable:false,configurable:true})}}hook?.(s);
   }
   return s}
+if(require.main===module){
 if(!only||only==='規則'){
  const s=F.fresh(77),w=s.w2;assert.equal(V.alive(w).length,5);assert.deepEqual(JSON.parse(JSON.stringify(F.atlas(s).L)),F.atlas(JSON.parse(JSON.stringify(s))).L);
  const old=F.fresh(5);delete old.w2;F.X.migrate(old);assert(!old.w2);F.rates(old);F.mapCells(old);assert.deepEqual(F.endList(old).sort(),['世界をつなぐ交易網','緑の星'],'前の版の周はそのまま');
@@ -51,5 +52,6 @@ if(!only||only==='検証'){
  {const c=[];for(let i=1;i<=n*2;i++){let low=null;const s=play(i,'気まま',{diff:'過酷',wise:.25,hook:s=>{if(s.turn===20)low=V.alive(s.w2).filter(k=>V.power(s,k)>V.power(s,0)).length}});if(low>=3)c.push(V.alive(s.w2).filter(k=>V.power(s,k)>V.power(s,0)).length<=1)}console.log('5 逆転：20手目に4位以下だった周',c.length,'のうち、最後に2位以内',pct(c,x=>x))}
  {const T={};for(let i=1;i<=n*2;i++){const s=play(i,'開拓',{max:50}),w=s.w2,A=F.atlas(s);w.na.slice(1,6).forEach((c,j)=>{const k=j+1,L=V.cellsOf(w,k),o=T[c.ty]??={n:0,war:0,coast:[],first:0,L:0,tag:[]};o.n++;o.L+=L.length;o.war+=w.news.filter(x=>x.k==='war'&&x.t.startsWith(c.n+'が')&&x.t.includes('攻め込んだ')).length;if(L.length)o.coast.push(L.filter(i=>A.C[i].coast).length/L.length);o.first+=F.milesOf(s).filter(m=>m.by===k).length;const H=[...V.has(c)];o.tag.push(H.filter(x=>N[x].tags.includes(F.TY[c.ty].tag[0])).length/H.length)})}console.log('6 個性');for(const t in T){const o=T[t];console.log('  ',t,'起こした戦',(o.war/o.n).toFixed(1),'海沿い',Math.round(av(o.coast)*100)+'%','世界初',(o.first/o.n).toFixed(1),'土地',(o.L/o.n).toFixed(1),'得手の発明',Math.round(av(o.tag)*100)+'%')}}
  {const c=[];for(let i=1;i<=n;i++){const s=play(i,'友好');c.push(V.alive(s.w2).filter(k=>F.recall(s,k)).length)}console.log('7 記憶：終わりに、昔のことを語る国の数',av(c).toFixed(1))}
+}
 }
 module.exports={play,F,V,av,pct};
