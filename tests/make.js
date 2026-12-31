@@ -29,6 +29,7 @@ function play(seed,{plan=null,taste='',wise=.6,tailor=true}={}){
   const s=F.fresh(seed,null,{diff:'標準'});let r2=seed*13+5;const rr=()=>(r2=(r2*48271)%2147483647)/2147483647,put=new Set(),pr=new Set(),m={tap:0,dry:0,hue:[],tl:0,pairs:0,hub:{}};
   const pref={兵:['兵','動'],産:['食','工'],知:['学','信'],商:['商','水']}[taste]||[];
   while(!s.over&&!s.won&&s.turn<200){
+    if(F.canRelief?.(s))F.rebuild(s);
     const e=F.pathDue(s);if(e!=null&&plan){const o=F.pathOptions(s);if(!o.includes(plan))s.pathOpt.l=[plan,...o.slice(0,2)];F.takePath(s,plan);m.tap+=2}
     let got=0;for(let k=0;k<8&&F.trials(s)>0;k++){const f=F.focus(s);if(!f.length)break;const a=f.find(n=>s.tr.c[n]?.x.length)||f[Math.floor(rr()*f.length)],c=F.partners(s,a),l=c.l.filter(b=>!c.x.includes(b));
       let h=l.filter(b=>{const n=F.R[F.key(a,b)];return n&&!s.own.includes(n)&&!F.X.locked(s,n)&&!(s.sealed[n]&&N[n].era>s.era)});if(pref.length)h.sort((x,y)=>{const v=z=>N[F.R[F.key(a,z)]].tags.some(t=>pref.includes(t));return v(y)-v(x)});if(taste==='珍')h.reverse();

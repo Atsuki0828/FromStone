@@ -7,6 +7,7 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
   const W0=Object.keys(F.WORLD),s=F.fresh(seed*7919+13,null,{diff,world:world||W0[seed%7]}),w=s.w2;let r=seed*13+5;const rr=()=>(r=r*48271%2147483647)/2147483647;s.st={vassal:0,freed:0,lost:0,war:0,req:{},acts:0};
   const best=(k,f)=>F.talkCards(s,k).map(n=>[n,F.talkFx(s,k,n)]).sort((a,b)=>f(b[1])-f(a[1]))[0]?.[0];
   while(!s.over&&!F.cleared(s)&&s.turn<max){
+    if(F.canRelief?.(s))F.rebuild(s);
     const e=F.pathDue(s);if(e!=null){const o=F.pathOptions(s);F.takePath(s,style==='征服'&&o.includes('城塞')?'城塞':o[Math.floor(rr()*3)])}
     for(let k=0;k<8&&F.trials(s)>0;k++){const f=F.focus(s);if(!f.length)break;const a=f.find(n=>s.tr.c[n]?.x.length)||f[Math.floor(rr()*f.length)],c=F.partners(s,a),l=c.l.filter(b=>!c.x.includes(b)),h=l.filter(b=>{const n=F.R[F.key(a,b)];return n&&!s.own.includes(n)&&!F.X.locked(s,n)&&!(s.sealed[n]&&N[n].era>s.era)});F.attempt(s,a,rr()<wise+c.x.length*.15&&h[0]?h[0]:l[Math.floor(rr()*l.length)])}
     if(['征服','威圧','籠城'].includes(style)&&s.ap>1){const used=new Set(s.board.filter(Boolean).map(c=>c.n)),n=s.own.filter(n=>N[n].tags.includes('兵')&&!used.has(n)&&F.cost(s,n)<=s.mat*.6).sort((a,b)=>N[b].era-N[a].era)[0],have=s.board.filter(c=>c&&N[c.n].tags.includes('兵')).length;if(n&&have<s.board.length*.35){let i=s.board.indexOf(null);if(i<0)i=s.board.findIndex(c=>!N[c.n].tags.includes('兵')&&!E[s.era].keys.includes(c.n)&&!(N[c.n].fx.food>0));if(i>=0){s.board[i]=null;F.place(s,i,n)}}}

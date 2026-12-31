@@ -12,7 +12,7 @@ F.aidWar=s=>W(s)?.wars.find(x=>x.aid!=null&&x.a&&x.d)||null;
 function follow(s,ev){const w=W(s);for(const x of w.wars)if(x.aid!=null&&x.a&&x.d)x.live=s.turn;
   const h=(w.helped??=[]);for(const x of w.wars)if(x.aid!=null&&!h.some(q=>q.a===x.a&&q.d===x.d&&q.s===x.s))h.push({a:x.a,d:x.d,s:x.s,k:x.aid,n:cellsOf(w,x.aid).length});
   for(const q of [...h]){const x=w.wars.find(x=>x.a===q.a&&x.d===q.d&&x.s===q.s);if(x){q.am=x.am;continue}h.splice(h.indexOf(q),1);const c=w.na[q.k],e=w.na[q.k===q.a?q.d:q.a];if(c.dead){tell(s,ev,q.k,{h:'盟友は、もういない',t:`${c.n}は敗れ、国はなくなった。`,v:'「最後まで隣にいてくれた旗のことを、誰かが覚えているだろう」'});continue}
-    const ok=cellsOf(w,q.k).length>=q.n&&c.lord==null,g=q.am?.best;c.t=clamp(c.t+(ok?12:5),-100,100);c.c=clamp(c.c+6,0,100);w.pres+=ok?4:1;c.mem.push({k:'戦禍',n:'兵',v:1,s:s.turn,y:Math.round(s.year),g:null});
+    const ok=cellsOf(w,q.k).length>=q.n&&c.lord==null,g=q.am?.best;(w.stood??=[]).push({n:c.n,ok,g:g||null});c.t=clamp(c.t+(ok?12:5),-100,100);c.c=clamp(c.c+6,0,100);w.pres+=ok?4:1;c.mem.push({k:'戦禍',n:'兵',v:1,s:s.turn,y:Math.round(s.year),g:null});
     tell(s,ev,q.k,{h:ok?'ともに守り抜いた':'ともに戦った',t:`${c.n}と${e.n}の戦が終わった。${ok?`${c.n}は土地を守り抜いた。`:'守れなかった土地もある。'}${g?`わたしたちの「${g}」が、いちばんの助けになったという。`:''}`,v:ok?'「隣に立ってくれた。それだけで、門は倍の高さになった」':'「負けた日にも、隣に人がいた。それを忘れない」',fx:`信頼＋${ok?12:5}　威信＋${ok?4:1}`})}}
 
 /* ---- 国境の小競り合い ---- */
@@ -32,7 +32,7 @@ F.reqInfo=s=>{const w=W(s),q=w.req;if(q?.k==='raid'){const c=w.na[q.i];return {t
 F.answer=(s,id)=>{const w=W(s),q=w.req;if(q?.k==='aid'&&q.al&&id==='no'){const c=w.na[q.i];c.t-=10;const r=an(s,id);if(c.t<35&&c.ally){c.ally=false;news(s,`${c.n}との盟約は、静かに終わった。`,{log:'bad'});r.t+='　盟約の書状は、送り返されてきた。'}return r}
   if(q?.k!=='raid')return an(s,id);const c=w.na[q.i],k=q.i,done=(t,o={})=>{w.req=null;w.reqAt=s.turn+3;return {t,...o}},loot=lootOf(s);
   if(id==='yield'){const v=Math.min(s.mat,loot);s.mat-=v;c.t+=3;c.f=Math.max(0,c.f-4);return done('荷車がひとつ、向こう側へ消えた。追う者はいなかった。',{lost:[`資材を${Math.round(v)}失った。`]})}
-  if(id==='parley'){if(rnd(w)<talkP(s,c)){c.t+=8;w.pres+=1;return done('境の石のとなりに、椅子が二つ置かれた。日暮れには、どちらかが笑っていた。',{lost:['信頼が8上がった。']})}c.t-=3;const v=Math.min(s.mat,loot*.6);s.mat-=v;return done('話は、途中で途切れた。',{lost:[`資材を${Math.round(v)}失い、信頼が3下がった。`]})}
+  if(id==='parley'){if(rnd(w)<talkP(s,c)){c.t+=8;w.pres+=1;w.parl=(w.parl||0)+1;return done('境の石のとなりに、椅子が二つ置かれた。日暮れには、どちらかが笑っていた。',{lost:['信頼が8上がった。']})}c.t-=3;const v=Math.min(s.mat,loot*.6);s.mat-=v;return done('話は、途中で途切れた。',{lost:[`資材を${Math.round(v)}失い、信頼が3下がった。`]})}
   const S=sides(s,k),win=rnd(w)<F.raidOdds(s,k),up=S.me.why.filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]+'。'),dn=S.me.why.filter(x=>x[0]<0).map(x=>x[1]+'。'),fu=S.fo.why.filter(x=>x[0]>0).map(x=>'敵の'+x[1].replace('相手の','こちらの')+'。'),L=[];
   if(win){s.mat+=loot;c.f=clamp(c.f+13,0,100);c.t-=4;w.pres+=1;L.push(...up.slice(0,2),`資材を${loot}得た。畏れが13上がった。`)}
   else{const v=Math.min(s.mat,loot);s.mat-=v;s.pop*=1-.025*S.me.pop;s.stab-=3*S.me.stab;c.f=Math.max(0,c.f-6);L.push(...[...dn,...fu].slice(0,2),`資材を${Math.round(v)}と、人を${(2.5*S.me.pop).toFixed(1)}%失った。`);if(S.me.pop<1)L.push('傷ついた人の多くを、連れて帰ることができた。')}
@@ -63,5 +63,13 @@ F.deeds=(s,k)=>{const o=dd(s,k),w=W(s),x=warOf(w,0,k);if(!x)return o;const me=x.
 F.deed=(s,k,id,arg)=>{if(!['cede','repay','loose'].includes(id))return de(s,k,id,arg);const w=W(s),c=w.na[k],d=F.deeds(s,k).find(x=>x.k===id);if(!d?.ok)return null;const x=warOf(w,0,k),A=F.atlas(s);w.act=s.turn;w.wars=w.wars.filter(z=>z!==x);c.truce[0]=s.turn+12;w.calm=s.turn+3;c.f=clamp(c.f+10,0,100);
   if(id==='cede'){const i=cedeOf(s,k);w.own[i]=0;c.t-=4;V.look(s);F.w2.frame(s);news(s,`${A.C[i].nm}を得て、${c.n}と和を結ぶ。`,{log:'dip'});return {t:`地図の線が、指一本ぶん動いた。${A.C[i].nm}の村では、看板の文字がふた通りになった。`,lost:[`${A.C[i].nm}が、わたしたちの土地になった。`]}}
   if(id==='repay'){const n=techOf(s,k);s.mat+=Math.round(20*SC[s.era]);if(n)F.gain(s,n);c.t+=2;news(s,`償いを受け取り、${c.n}と和を結ぶ。`,{log:'dip'});return {t:'荷車の列は長く、誰も口をきかなかった。最後の一台が着いたとき、鐘が一度だけ鳴った。',lost:[`資材を${Math.round(20*SC[s.era])}受け取った。`],got:n}}
-  const v=alive(w).filter(v=>w.na[v].lord===k);for(const i of v){const q=w.na[i];q.lord=null;q.t=clamp(q.t+38,-100,100);q.c=clamp(q.c+12,0,100);q.mem.push({k:'寛',v:1,s:s.turn,y:Math.round(s.year),n:''})}w.pres+=5;news(s,`${c.n}に従う国々を解き放ち、和を結ぶ。`,{log:'dip'});return {t:`${v.map(i=>w.na[i].n).join('、')}の旗が、もう一度上がった。古い歌の歌詞を、年寄りが教えて回っている。`,lost:[`${v.map(i=>w.na[i].n).join('、')}の信頼が38上がった。威信が5上がった。`]}};
+  const v=alive(w).filter(v=>w.na[v].lord===k);for(const i of v){const q=w.na[i];q.lord=null;q.t=clamp(q.t+38,-100,100);q.c=clamp(q.c+12,0,100);q.mem.push({k:'寛',v:1,s:s.turn,y:Math.round(s.year),n:''})}w.freed=(w.freed||0)+v.length;w.pres+=5;news(s,`${c.n}に従う国々を解き放ち、和を結ぶ。`,{log:'dip'});return {t:`${v.map(i=>w.na[i].n).join('、')}の旗が、もう一度上がった。古い歌の歌詞を、年寄りが教えて回っている。`,lost:[`${v.map(i=>w.na[i].n).join('、')}の信頼が38上がった。威信が5上がった。`]}};
+/* ---- 記録と、終わりの物語 ---- */
+const w2=f=>s=>!!s.w2&&f(s.w2,s);
+F.ACH.push(['隣に立つ','助太刀に出て、盟友の土地を守り抜く',w2(w=>(w.stood||[]).some(x=>x.ok))],['杭のとなりの椅子','国境の小競り合いを、話し合いで3回収める',w2(w=>(w.parl||0)>=3)],['間に合った荷車','飢えや疫病に苦しむ国を、助けて救う',w2(w=>(w.saved||[]).length>0)],['もう一度上がる旗','勝った戦で、相手に従う国を解き放つ',w2(w=>(w.freed||0)>0)],['教え子の教え子','教えた発明が、ほかの国へ広まる',w2(w=>(w.tell||[]).some(t=>t.h==='教えた技が、広まった')||w.sprd)]);
+const tale=F.w2Tale;F.w2Tale=s=>{const w=s.w2,P=tale(s),S=(w.stood||[]).filter(x=>x.ok),H=w.saved||[],u=l=>[...new Set(l)];
+  if(S.length)P.push(`${u(S.map(x=>x.n)).slice(0,3).join('、')}が攻められた日、わたしたちはその隣に立った。${S.find(x=>x.g)?`「${S.find(x=>x.g).g}」を携えて。`:''}土地は守られ、国境の道に木が植えられた。`);
+  else if((w.stood||[]).length)P.push(`${u(w.stood.map(x=>x.n)).slice(0,2).join('、')}とともに戦い、守りきれなかった土地がある。それでも、並んで立った日のことは歌に残った。`);
+  if(H.length)P.push(`${H[0].k==='飢え'?'種もみまで食べ尽くした冬':'病が戸口をたたいた季節'}、${H[0].n}に荷車が着いた。${alive(w).some(k=>w.na[k].n===H[0].n)?'その日に生まれた子どもたちは、今も同じ名を持っている。':'国はのちに失われたが、荷車の轍は、道として残った。'}`);
+  if(w.freed)P.push('勝った戦の終わりに求めたのは、土地ではなく、ほかの国の自由だった。');return P};
 })();
