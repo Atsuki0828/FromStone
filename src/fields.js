@@ -77,6 +77,8 @@ F.goalOf=(s,f)=>{/* 8手より長く同じ時代にいると、目安が少し�
   return F.GOAL[f][s.era]*Math.max(.55,1-.04*Math.max(0,s.turn-s.eraTurn-8))*RISE[s.era]*(f==='内政'&&s.era>2?1.12:1)};
 const RISE=[1,1.05,1.15,1.28,1.36,1.38,1.38,1.36,1.32,1.28,1.2];
 F.GOAL=GOAL;
+/* 文明の姿：5分野の育ちを、その時代の目安と比べたもの（足踏みでゆるむ前の目安で測る） */
+F.shape=s=>F.KINDS.map(f=>s.era<1&&f==='軍事'?0:+(F.grown(s,f)/(F.GOAL[f][s.era]*RISE[s.era])).toFixed(2));
 F.fieldRate=(s,f)=>F.grown(s,f)/F.goalOf(s,f);
 const NEEDF=s=>s.era>=9?3:2;
 X.fieldGate=s=>{if(!s.f3)return null;const l=F.KINDS.map(f=>({f,v:F.fieldRate(s,f)})),k=l.filter(x=>x.v>=1).length,need=NEEDF(s);return {t:'時代の目安に届いた分野',v:`${Math.min(k,need)}/${need}`,ok:k>=need,fields:l}};
