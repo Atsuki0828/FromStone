@@ -85,16 +85,20 @@ F.foeSeen=seen;
 F.front3=(s,k,att)=>{const c=F.field(s,k,undefined,att),i=c.i;return {...c,T:F.lanesAt(s,i),i}};
 /* 国力の差は、並べ方で覆せるくらいに和らげる */
 const pwr=(s,k)=>Math.pow(V.power(s,0)/V.power(s,k),.55);
-const defOf=c=>c.def?F.TERR[c.t].def:1/F.TERR[c.t].def;
+/* 地形、都を守る力、日ごろの備え、盟友の援軍。戦いの計算（nations.js の battle）と同じもの */
+const fieldOf=(s,k,c)=>{const w=W(s),h=c.i!=null&&w.na[c.def?0:k].home===c.i,P=v=>V.power(s,v),al=V.alive(w).filter(v=>v!==k&&(w.na[v].ally||w.na[v].lord===0)).reduce((a,v)=>a+P(v)*.35,0)*agg(mineOf(s)).help,
+  fo=V.alive(w).filter(v=>v!==k&&(w.na[v].lord===k||V.R(w,k,v)>=60)).reduce((a,v)=>a+P(v)*.25,0),sup=Math.pow(1+al/P(0),.55)/Math.pow(1+fo/P(k),.55);
+  return sup*(c.def?F.TERR[c.t].def*(h?1.35:1)*F.guard(s):1/(F.TERR[c.t].def*(h?1.25:1)))};
+const defOf=(c,s,k)=>s?fieldOf(s,k,c):c.def?F.TERR[c.t].def:1/F.TERR[c.t].def;
 /* 見込み。lanes=列ごとの優劣  p=2列を取れる見込み */
-F.outlook3=(s,k,att,g,st)=>{const c=F.front3(s,k,att),A={...mineOf(s,g),...(st?{st}:{})},B=seen(s,k),r=clash(A,B,c),pw=pwr(s,k)*defOf(c);return {ctx:c,lanes:r.map(x=>x*pw),raw:r,p:chance(r,pw),pw,q:med(r)*pw,me:agg(A),foe:agg(B)}};
+F.outlook3=(s,k,att,g,st)=>{const c=F.front3(s,k,att),A={...mineOf(s,g),...(st?{st}:{})},B=seen(s,k),r=clash(A,B,c),pw=pwr(s,k)*defOf(c,s,k);return {ctx:c,lanes:r.map(x=>x*pw),raw:r,p:chance(r,pw),pw,q:med(r)*pw,me:agg(A),foe:agg(B)}};
 /* 本当の並びでの比べ（戦いの計算用） */
 F.clash3=(s,k,c)=>{const why=[[],[],[],[],[],[]],A=mineOf(s),B=F.foeArmy(s,k),r=clash(A,B,c,why);const me=agg(A);me.pop*=F.saveUp?.(s)??1;return {r,me,foe:agg(B),why,st:A.st,over:pen(A.g,c.era,A.x)}};
 /* ---- 動かす ---- 戦の前は自由、戦の間は1手に1か所 */
 F.canMove=s=>!war0(s)||F.army(s).at!==s.turn;
 F.move3=(s,i,n)=>{const a=F.army(s);if(s.over||!F.canMove(s)||!F.armyOpen(s,i)||n&&(!s.own.includes(n)||!G[n]?.[Z[Math.floor(i/3)]]))return false;const g=[...a.g],j=n?g.indexOf(n):-1;if(g[i]===(n||null))return false;if(j>=0){if(Math.floor(j/3)!==Math.floor(i/3))return false;[g[i],g[j]]=[g[j],g[i]]}else g[i]=n||null;a.g=g;if(war0(s)){if(a.au)a.re=1;a.at=s.turn}a.au=false;return true};
 /* 構えを選ぶ：手持ちで自動的に並ぶ。戦の間は構えだけが変わり、1か所ぶんと数える */
-F.formPlan=(s,st,k)=>{const x=roads(s),H=kit(s);if(k==null)return {g:plain(H,s.era,x),st};const c=F.front3(s,k),B=seen(s,k);const A=tune(H,{g:plain(H,s.era,x,c),st,x,up:myUp(s)},B,c,pwr(s,k)*defOf(c),5);return {g:A.g,st}};
+F.formPlan=(s,st,k)=>{const x=roads(s),H=kit(s);if(k==null)return {g:plain(H,s.era,x),st};const c=F.front3(s,k),B=seen(s,k);const A=tune(H,{g:plain(H,s.era,x,c),st,x,up:myUp(s)},B,c,pwr(s,k)*defOf(c,s,k),5);return {g:A.g,st}};
 F.setForm=(s,st,k)=>{if(s.over||!FORM[st]||!F.canMove(s))return false;const a=F.army(s);if(war0(s)){if(a.st===st)return false;a.st=st;a.at=s.turn;return true}const p=F.formPlan(s,st,k);a.g=p.g;a.st=st;a.au=k==null;delete a.k;return true};
 F.autoArmy=s=>{if(war0(s))return false;const a=F.army(s);a.au=true;delete a.k;F.army(s);return true};
 /* 参謀：いちばん苦しい列と、その理由。答えは言わない */
@@ -105,9 +109,9 @@ F.advice3=(s,k)=>{const o=F.outlook3(s,k),a=F.army(s),B=seen(s,k),u=F.haul(s);if
   if(fw){const b=Object.keys(BEAT).filter(z=>BEAT[z].includes(fw.k)&&Object.keys(G).some(n=>G[n].w?.k===z&&N[n].era<=s.era));if(b.length&&!(mw&&b.includes(mw.k)))return {l:i,t:`${LANE[i]}の相手は${fw.k}。${b.join('か')}なら押せる`}}
   return {l:i,t:`${LANE[i]}が、勝ち負けの分かれ目になりそうだ`}};
 /* 参謀に任せる：苦しい列だけを見て、1か所直す（最善とは限らない） */
-F.staffMove=(s,k)=>{if(!F.canMove(s))return null;const c=F.front3(s,k),a=F.army(s),A=mineOf(s),B=seen(s,k),r=clash(A,B,c),worst=r.indexOf(med(r)),m=best(kit(s),A,B,c,pwr(s,k)*defOf(c),m=>m.j!=null||m.i%3!==worst);if(!m)return null;a.g=m.g;if(war0(s)){if(a.au)a.re=1;a.at=s.turn}a.au=false;return m};
+F.staffMove=(s,k)=>{if(!F.canMove(s))return null;const c=F.front3(s,k),a=F.army(s),A=mineOf(s),B=seen(s,k),r=clash(A,B,c),worst=r.indexOf(med(r)),m=best(kit(s),A,B,c,pwr(s,k)*defOf(c,s,k),m=>m.j!=null||m.i%3!==worst);if(!m)return null;a.g=m.g;if(war0(s)){if(a.au)a.re=1;a.at=s.turn}a.au=false;return m};
 /* 進言：今の材料で作れる、この相手に効く装備 */
-F.counsel=(s,k)=>{const c=F.front3(s,k),A=mineOf(s),B=seen(s,k),pw=pwr(s,k)*defOf(c),sc=r=>chance(r,pw)+.12*r.reduce((a,x)=>a+Math.log(x),0),v0=sc(clash(A,B,c));let b=null;for(const x of F.ways(s))for(const z of F.slots(x.n)){const r=Z.indexOf(z);for(let l=0;l<3;l++){const i=r*3+l;if(!F.armyOpen(s,i))continue;const g=[...A.g];g[i]=x.n;const u=sc(clash({...A,g},B,c))-v0;if(u>.04&&(!b||u>b.u))b={u,z,l,n:x.n}}}
+F.counsel=(s,k)=>{const c=F.front3(s,k),A=mineOf(s),B=seen(s,k),pw=pwr(s,k)*defOf(c,s,k),sc=r=>chance(r,pw)+.12*r.reduce((a,x)=>a+Math.log(x),0),v0=sc(clash(A,B,c));let b=null;for(const x of F.ways(s))for(const z of F.slots(x.n)){const r=Z.indexOf(z);for(let l=0;l<3;l++){const i=r*3+l;if(!F.armyOpen(s,i))continue;const g=[...A.g];g[i]=x.n;const u=sc(clash({...A,g},B,c))-v0;if(u>.04&&(!b||u>b.u))b={u,z,l,n:x.n}}}
   if(!b)return null;const g=G[b.n][b.z],f=at(B.g,b.l),fw=f.w&&G[f.w].w;return {z:b.z,g:b.u,t:`${LANE[b.l]}で${b.z==='w'?fw&&(BEAT[g.k].includes(fw.k)||g.c.includes(fw.k))?`相手の「${f.w}」に勝てる武器`:g.a.includes(c.T[b.l])?`${c.T[b.l]}に合う武器`:'役に立つ武器':b.z==='g'?fw&&g.a.includes(fw.k)?`相手の「${f.w}」を抑える守り`:'役に立つ守り':`${g.k}の支え`}`}};
 /* ---- 相手も学ぶ ---- 前の戦いで見たこちらの並びに合わせ、次に1か所だけ直す。穏やかは3手、標準は2手、過酷は毎手 */
 const PACE={穏やか:3,標準:2,過酷:1};
