@@ -77,7 +77,9 @@ async def play(b,w,h,seed,turns):
         if await z.count(): await z.click()
         await clear()
       for a in ('news','miles'): await pg.locator(f'#v-world [data-act={a}]').click();await clear()
-      await pg.click('nav [data-tab=board]');await pg.click('[data-act="field:社会"]');await pg.click('#v-board [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
+      await pg.click('nav [data-tab=board]')
+      if await pg.locator('.ftabs:visible').count():
+        await pg.click('[data-act="field:社会"]');await pg.click('#v-board [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
     if t%9==7:
       await pg.click('#menuBtn');await pg.click('[data-act=ann]');bb=await pg.locator('#chart svg').first.bounding_box() if await pg.locator('#chart').count() else None
       if bb: await pg.mouse.move(bb['x']+bb['width']/2,bb['y']+20)
