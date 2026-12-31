@@ -36,4 +36,4 @@
 | 365 | 軍用電信 | 布をかけた打鍵器と、巻いた電線 |
 
 ## 新しい部品（`src/style.css`。配置は `src/game.css` の末尾）
-`.duel .eqr .eqs`（双方の装備）、`.gear`（装備を選ぶ列）、`.rep .rp`（戦況）、`.modes`（関わり方の選択）、`.rel.ch`（前後の値）、`.facts`（起きた事実）、`.way`（工法）。`docs/ART-ui.md` の `kd-` `eq-` `re-` のアイコンは、画像が届き次第Claudeが表示する場所を作る。
+`.duel .eqr .eqs`（双方の装備）、`.gear`（装備を選ぶ列）、`.rep .rp`（戦況）、`.modes`（関わり方の選択）、`.rel.ch`（前後の値）、`.facts`（起きた事実）、`.way`（工法）。`.adv2`（参謀の進言）。`docs/ART-ui.md` の `kd-` `eq-` `re-` のアイコンは、登録するだけで画面に出る。

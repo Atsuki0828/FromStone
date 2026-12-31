@@ -133,7 +133,7 @@ const worthOf=(r,foe,me,ctx)=>{const f=foe.w||foe.g?F.force(foe,me,{...ctx,def:!
 F.worthOf=worthOf;
 F.muster=(H,ctx,foe={},keep={})=>{const o={...keep};for(const z of ['w','g','s']){if(o[z])continue;let b=null;for(const n of list(H,z)){const r=F.force({...o,[z]:n},foe,ctx),v=worthOf(r,foe,{...o,[z]:n},ctx);if(!b||v>b.v)b={v,n}}if(b)o[z]=b.n}return o};
 /* 相手との戦場。戦の前は国境の土地から */
-F.field=(s,k,x=V.warOf(s.w2,0,k))=>{const w=s.w2,A=F.atlas(s),c=w.na[k],def=x?x.d===0:true,f=V.front(s,def?k:0,def?0:k),C=f&&A.C[f.i];return {i:f?.i??null,t:C?.t||'平原',sea:!!f?.sea,def,n:x?.t||0,era:Math.max(s.era,c.era),pw:power2(s,k),ally:V.alive(w).some(v=>w.na[v].ally||w.na[v].lord===0)}};
+F.field=(s,k,x=V.warOf(s.w2,0,k),att=false)=>{const w=s.w2,A=F.atlas(s),c=w.na[k],def=x?x.d===0:!att,f=V.front(s,def?k:0,def?0:k),C=f&&A.C[f.i];return {i:f?.i??null,t:C?.t||'平原',sea:!!f?.sea,def,n:x?.t||0,era:Math.max(s.era,c.era),pw:power2(s,k),ally:V.alive(w).some(v=>w.na[v].ally||w.na[v].lord===0)}};
 const power2=(s,k)=>Math.max(.4,Math.min(2,V.power(s,0)/V.power(s,k)));
 /* 相手の装備は、最後に確かめたもの。いない国は標準の装備 */
 F.foeEq=(s,k)=>{const c=s.w2.na[k];return c.eq||(c.eq=F.muster(V.has(c),{t:'平原',def:false,n:0,era:c.era}))};
@@ -155,7 +155,7 @@ F.counsel=(s,k)=>{const ctx=F.field(s,k),foe=F.foeEq(s,k),now=F.eqNow(s),v=o=>wo
 /* 守りを装備していることは、攻めようとする国にも伝わる */
 F.ward=s=>{const g=F.eqNow(s).g;return g?Q(g,s.era)*1.1:0};
 /* 見込み。偶然をのぞいた、いまの戦力の比 */
-F.outlook=(s,k)=>{const c=F.field(s,k),a=F.force(F.eqNow(s),F.foeEq(s,k),c,s.mk),b=F.force(F.foeEq(s,k),F.eqNow(s),{...c,def:!c.def});return {ctx:c,me:a,foe:b,q:V.power(s,0)*a.m/(V.power(s,k)*b.m)}};
+F.outlook=(s,k,att)=>{const c=F.field(s,k,undefined,att),a=F.force(F.eqNow(s),F.foeEq(s,k),c,s.mk),b=F.force(F.foeEq(s,k),F.eqNow(s),{...c,def:!c.def});return {ctx:c,me:a,foe:b,q:V.power(s,0)*a.m/(V.power(s,k)*b.m)}};
 
 /* ---- 種類ごとの使いどころ ---- */
 /* 内政ほか：災いの兆しに、手当てを1つ。盤面に置かなくてよい */
