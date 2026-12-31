@@ -34,6 +34,13 @@ async def main():
       await ev("()=>{const s=FSUI.s;FS.endTurn(s);s.event=null;s.crisis=null;s.w2.req=null;FSUI.render()}");assert await act('acell:').count()==9;await shot('war3');assert await pg.locator('.rep summary').count()==1
       # 前列のほかは、情報の支えがあると見える
       await ev("()=>{const s=FSUI.s,a=FS.army(s);a.g[6]=a.g[7]=a.g[8]=null;a.au=false;FSUI.render()}");assert await pg.locator('.ac.fo').count()==3;await ev("()=>{const s=FSUI.s,a=FS.army(s);a.g[6]='斥候';FSUI.render()}");assert await pg.locator('.ac.fo').count()>3
+      # 型と増築（v3.1）
+      await field('内政');await ev("()=>{const s=FSUI.s;s.w2.wars=[];s.mat=5000;s.turn++;s.board.fill(null);['市場','宿屋'].forEach((n,i)=>s.board[i]={n,t:0,c:1});FSUI.render()}");assert 'あと1つ' in await pg.inner_text('.kata');k=await ev("FS.kataNear(FSUI.s)[0]")
+      await ev("k=>document.querySelector(`#cells [data-i=\"${k.i}\"]`).click()",k);await pg.wait_for_timeout(100);await pg.locator('#sheet [data-put]').filter(has=pg.locator('.kn')).first.click();assert await ev("FS.katas(FSUI.s).length")>0;assert await pg.locator('.kt b').count()>0;await shot('kata')
+      await act('katas').first.click();assert await pg.locator('#sheet .achs li.ok').count()>0;await shot('list');await act('close','#sheet').click()
+      await act('raise:','#v-board').first.click();assert await pg.locator('.cell.up1').count()==1
+      await pg.click('nav [data-tab=craft]');await ev("()=>{const s=FSUI.s;FS.trials(s);s.tr.left=0;s.know=5000;FSUI.render()}");await act('retry').click();assert await ev("FS.trials(FSUI.s)")==1
+      await ev("()=>{const s=FSUI.s;FS.w2.war(s,FS.w2.alive(s.w2)[0],0,'');FS.endTurn(s);s.event=null;s.crisis=null;s.w2.req=null;FSUI.render()}")
       # 世界の札からも来られる
       await pg.click('nav [data-tab=world]');await tips();await shot('wld');await act('arms:','#v-world').first.click();assert '前の戦い' in await pg.inner_text('#v-board')
       print(w,'エラー',er);bad+=er

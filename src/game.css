@@ -141,3 +141,9 @@ button.adv2{display:block;width:100%;text-align:left;color:var(--ink);min-height
 em.st{font-style:normal;font-size:12px;background:#ffd23e;color:#241c17;border-radius:6px;padding:1px 6px}
 .fline h3 small{white-space:nowrap}.fline .sub{margin:0}
 @media(max-width:899px){body[data-tab=board]:not([data-sub=内政]) #scene{height:0!important;min-height:0!important;overflow:hidden;border:0}}
+/* 型と増築（v3.1） */
+.kt{border-top:1px solid #0002;padding:7px 0}.kt small{display:block;font-size:13px;color:var(--dim)}.kt .fx{margin-top:4px}
+.cell.kt{border-top:0;padding-top:0;outline:3px solid #ffd23e;outline-offset:-3px}.cell.up1::after,.cell.up2::after{content:"２";position:absolute;right:5px;top:4px;background:#241c17;color:#ffd23e;font-size:13px;font-weight:700;line-height:18px;width:19px;text-align:center;border-radius:5px}.cell.up2::after{content:"３"}
+.wz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.wz b{display:block;text-align:center;background:#ffd23e;border-radius:7px;font-size:13px}
+.kn{background:#ffd23e;border-radius:5px;padding:0 5px;color:#241c17}.perk{font-weight:700}
+#tri button:disabled{opacity:.5}

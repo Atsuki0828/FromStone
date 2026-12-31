@@ -32,7 +32,7 @@ function shares(a,b){return N[a]&&N[b]&&N[a].tags.some(t=>N[b].tags.includes(t))
 /* 隣どうしの結びつきの強さ（0＝なし 1＝同じ印 それ以上＝濃い印） */
 const bond=(s,a,b)=>{const f=globalThis.FS?.X?.link;return f?f(s,a,b):shares(a,b)?1:0},LINK=.12;
 function links(s){const L=[];s.board.forEach((c,i)=>{if(!c)return;for(const j of nb(i,s.board.length))if(j>i&&s.board[j]&&bond(s,c.n,s.board[j].n))L.push([i,j])});return L}
-function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]){const v=bond(s,c.n,s.board[j].n);if(v)k+=v*(globalThis.FS.X?.bond?.(s,c.n,s.board[j].n)||1)}return 1+LINK*k+(globalThis.FS.X?.mult(s,c.n,i)||0)}
+function mult(s,i){const c=s.board[i];if(!c)return 1;let k=0;for(const j of nb(i,s.board.length))if(s.board[j]){const v=bond(s,c.n,s.board[j].n);if(v)k+=v*(globalThis.FS.X?.bond?.(s,c.n,s.board[j].n)||1)}return 1+LINK*k+(c.l||0)*.28+(globalThis.FS.X?.mult(s,c.n,i)||0)}
 function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k!=='stab'&&k!=='env')v*=SC[x.era];if(v>0)v*=m;o[k]=v}return o}
 const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
@@ -45,7 +45,7 @@ function rates(s){
   const stabT=Math.max(0,Math.min(100,54-Math.min(9,s.era)*4.8+t.stab-(s.food<=0?18:0)-(s.env<35?8:0)));
   return {food:t.food,eat:s.pop*(globalThis.FS.X?.eat?.(s)||1),mat:t.mat,know:t.know,stabT,envT,tag};
 }
-const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22)*(s.early?.[n]&&N[n].era>s.era?1.5:1));
+const cost=(s,n)=>s.relic===n?0:Math.round(6.5*SC[N[n].era]*(1+N[n].era*.22)*(1+.24*Math.max(0,N[n].era-2))*(globalThis.FS.perk?.(s,'造り')?.8:1)*(s.early?.[n]&&N[n].era>s.era?1.5:1));
 
 function ruin(s){const f=s.board.map((c,i)=>c?i:-1).filter(i=>i>=0);if(f.length>3){const i=f[Math.floor(rnd(s)*f.length)],n=s.board[i].n;s.board[i]=null;return n}}
 const CR={
@@ -76,11 +76,11 @@ const stepOf=s=>{let i=s.era;while(i<E.length-1&&E[i+1].y<=s.year)i++;return E[i
 function endTurn(s){
   const ev=[];if(s.over)return ev;
   const q=rates(s);
-  s.mat+=q.mat;s.know=Math.min(s.know+q.know,120*SC[s.era]+80);
+  s.mat+=q.mat;s.know=Math.min(s.know+q.know,Math.max(120*SC[s.era]+80,lore(s)*1.7));
   const net=q.food-q.eat;s.food+=net;
   if(s.food<0){s.pop+=s.food*.35;s.food=0;s.low++;s.stab-=3*Math.min(4,s.low);ev.push({k:'bad',t:s.low>1?'飢えが続き、人々の心が離れていく。':'食料が尽き、人々が去っていく。'})}
   else{s.low=0;if(net>0)s.pop+=net*.18}
-  s.food=Math.min(s.food,s.pop*5+20);s.mat=Math.min(s.mat,60*SC[s.era]+60);
+  s.food=Math.min(s.food,s.pop*5+20);s.mat=Math.min(s.mat,85*SC[s.era]+60);
   s.stab+=(q.stabT-s.stab)*.3;s.env+=(q.envT-s.env)*.2;
   if(stale(s)===1&&s.won===false)ev.push({k:'stale',t:'土地がやせ、人々が変化を求めている。次の時代を急ごう。'});
   if(s.crisis){
@@ -119,8 +119,8 @@ const thinkCost=s=>Math.round(14*SC[s.era]*2**(s.think||0));
 function think(s){const c=thinkCost(s);if(s.over||s.know<c||(s.think||0)>=3)return false;s.know-=c;s.think=(s.think||0)+1;s.ap++;return true}
 function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 /* 次の時代へ進むのに要る知識（進んでも減らない） */
-const lore=s=>Math.round((s.era?55:14)*SC[s.era]*(globalThis.FS?.X?.lore?.(s)||1));
-const popNeed=s=>Math.round(E[s.era].pop*(globalThis.FS?.X?.pop?.(s)||1));
+const lore=s=>Math.round((s.era?55+Math.max(0,s.era-2)*17:14)*SC[s.era]*(globalThis.FS?.X?.lore?.(s)||1));
+const popNeed=s=>Math.round(E[s.era].pop*(s.f3&&s.era>2?.84:1)*(globalThis.FS?.X?.pop?.(s)||1));
 function gate(s){
   const e=E[s.era],last=s.era>=9,need=last?1:2;
   const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:s.own.includes(n)})),k=keys.filter(x=>x.on).length;
@@ -180,7 +180,7 @@ function judge(s){
   const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:grow>-.3*q.food?.45:.15,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>85?.1:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.08:.7;
   const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,lean=globalThis.FS.X?.lean?.(s);
   return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).reduce((v,j)=>v+(s.board[j]?bond(s,s.board[j].n,n):0),0),pr=globalThis.FS.X?.pairAt?.(s,n,i),y=pr?globalThis.FS.pairFx(pr.n):{};for(const g in y)x[g]=(x[g]||0)+y[g];
-    return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(globalThis.FS.X?.siteWorth?.(s,n)||0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+    return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(globalThis.FS.X?.siteWorth?.(s,n)||0)+(globalThis.FS.X?.kataWorth?.(s,n,i)||0)+(on?(s.board[i].l||0)*4:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){

@@ -17,7 +17,7 @@ const heft=g=>g.reduce((a,n,i)=>a+(!n?0:i<3?WT[G[n].w.k]:i<6?(G[n].g.k==='城壁
 const cap=(g,e,x=0)=>5+Math.floor(e/2)+x+g.slice(6).filter(n=>n&&G[n].s.k==='補給').length*2;
 const pen=(g,e,x)=>Math.max(.5,1-M.over*Math.max(0,heft(g)-cap(g,e,x)));
 /* 街道と鉄道を盤面に置くと、兵站が1ずつ増える */
-const roads=s=>s.board.filter(c=>c&&['街道','鉄道','高速道路','運河'].includes(c.n)).length;
+const roads=s=>(F.haulUp?.(s)||0)+s.board.filter(c=>c&&['街道','鉄道','高速道路','運河'].includes(c.n)).length;
 F.haul=(s,g=F.army(s).g)=>({use:heft(g),max:cap(g,s.era,roads(s))});
 
 /* 構え：列ごとの得手と、戦い方 */
@@ -44,7 +44,7 @@ function lane(a,b,T,c,why){let v=1;const w=a.w&&G[a.w].w,g=a.g&&G[a.g].g,fw=b.w&
   return v}
 /* 列ごとの比べ。A,B={g,st,x:兵站の上乗せ,up:強さの上乗せ} c={T:[3],sea,def,era} */
 function clash(A,B,c,why){const pa=pen(A.g,c.era,A.x)*(1+(A.up||0)),pb=pen(B.g,c.era,B.x)*(1+(B.up||0)),fa=FORM[A.st]?.m||[1,1,1],fb=FORM[B.st]?.m||[1,1,1];
-  return [0,1,2].map(i=>lane(at(A.g,i),at(B.g,i),c.T[i],c,why?.[i])*pa*fa[i]/(lane(at(B.g,i),at(A.g,i),c.T[i],{...c,def:!c.def},why?.[3+i])*pb*fb[i]))}
+  const wz=(g,i)=>{const n=F.waza?.(g,i);return n?F.WAZA[n].v:0};return [0,1,2].map(i=>(lane(at(A.g,i),at(B.g,i),c.T[i],c,why?.[i])+wz(A.g,i))*pa*fa[i]/((lane(at(B.g,i),at(A.g,i),c.T[i],{...c,def:!c.def},why?.[3+i])+wz(B.g,i))*pb*fb[i]))}
 const med=r=>[...r].sort((a,b)=>a-b)[1];
 const chance=(r,pw=1)=>{const p=r.map(x=>(1+Math.tanh(3.2*Math.log(Math.max(.05,x*pw))))/2);return p[0]*p[1]+p[0]*p[2]+p[1]*p[2]-2*p[0]*p[1]*p[2]};
 /* 編成ぜんたいの働き */
@@ -88,7 +88,7 @@ const defOf=c=>c.def?F.TERR[c.t].def:1/F.TERR[c.t].def;
 /* 見込み。lanes=列ごとの優劣  p=2列を取れる見込み */
 F.outlook3=(s,k,att,g,st)=>{const c=F.front3(s,k,att),A={...mineOf(s,g),...(st?{st}:{})},B=seen(s,k),r=clash(A,B,c),pw=pwr(s,k)*defOf(c);return {ctx:c,lanes:r.map(x=>x*pw),raw:r,p:chance(r,pw),pw,q:med(r)*pw,me:agg(A),foe:agg(B)}};
 /* 本当の並びでの比べ（戦いの計算用） */
-F.clash3=(s,k,c)=>{const why=[[],[],[],[],[],[]],A=mineOf(s),B=F.foeArmy(s,k),r=clash(A,B,c,why);return {r,me:agg(A),foe:agg(B),why,st:A.st,over:pen(A.g,c.era,A.x)}};
+F.clash3=(s,k,c)=>{const why=[[],[],[],[],[],[]],A=mineOf(s),B=F.foeArmy(s,k),r=clash(A,B,c,why);const me=agg(A);me.pop*=F.saveUp?.(s)??1;return {r,me,foe:agg(B),why,st:A.st,over:pen(A.g,c.era,A.x)}};
 /* ---- 動かす ---- 戦の前は自由、戦の間は1手に1か所 */
 F.canMove=s=>!war0(s)||F.army(s).at!==s.turn;
 F.move3=(s,i,n)=>{const a=F.army(s);if(s.over||!F.canMove(s)||!F.armyOpen(s,i)||n&&(!s.own.includes(n)||!G[n]?.[Z[Math.floor(i/3)]]))return false;const g=[...a.g],j=n?g.indexOf(n):-1;if(g[i]===(n||null))return false;if(j>=0){if(Math.floor(j/3)!==Math.floor(i/3))return false;[g[i],g[j]]=[g[j],g[i]]}else g[i]=n||null;a.g=g;a.au=false;if(war0(s))a.at=s.turn;return true};

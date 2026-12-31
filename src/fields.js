@@ -60,7 +60,7 @@ F.streams=s=>{const out=[];for(const f in LINE){const L=F.flow(s,f),aid=1+F.site
 /* 文明の色や組などが見る、盤面とほかの分野を合わせた一覧 */
 F.active=s=>[...s.board.filter(Boolean).map(c=>({n:c.n,w:1,f:'内政'})),...F.streams(s),...(F.troops?.(s)||[]).map(n=>({n,w:.4,f:'軍事'}))];
 X.fields=(s,t,tag)=>{if(!s.f3)return;
-  for(const x of F.streams(s)){const f=F.nodeFx(x.n),m=1+(X.mult(s,x.n)||0);for(const k in f)t[k]+=f[k]*x.w*(f[k]>0?m:x.f==='産業'?3:1.5);for(const g of F.tagsOf(s,x.n))tag[g]=(tag[g]||0)+(1+N[x.n].era)*x.w*m*.8}
+  for(const x of F.streams(s)){const f=F.nodeFx(x.n),m=1+(X.mult(s,x.n)||0);for(const k in f)t[k]+=f[k]*x.w*(f[k]>0?m:x.f==='産業'?2.4:1.5);for(const g of F.tagsOf(s,x.n))tag[g]=(tag[g]||0)+(1+N[x.n].era)*x.w*m*.8}
   for(const n of F.troops?.(s)||[]){const f=F.nodeFx(n);for(const k in f)t[k]+=f[k]*.22;for(const g of N[n].tags)tag[g]=(tag[g]||0)+(1+N[n].era)*.55}
 };
 
@@ -69,11 +69,12 @@ const GOAL={内政:[6,6.8,6,3.8,3.4,3.8,4,4.4,5.8,9.2,8.5],軍事:[99,1,2.2,2.4,
  産業:[1.54,2.74,2.66,2.14,2.14,2.74,2.57,3.51,4.11,4.2,3.43],学術:[0.51,1.03,1.2,0.9,1.2,1.46,2.06,2.57,2.4,2.91,2.57],社会:[0.89,2.1,2.1,1.86,1.86,2.19,2.43,2.43,1.94,2.1,2.02]};
 
 F.grown=(s,f)=>{const e=s.era,per=n=>Math.max(0,1-.3*Math.max(0,e-N[n].era));let v=0;
-  if(f==='内政'){for(const c of s.board)if(c)v+=per(c.n)}
+  if(f==='内政'){for(const c of s.board)if(c)v+=per(c.n)+.3*(c.l||0)}
   else if(f==='軍事'){for(const n of F.troops?.(s)||[])v+=per(n)}
   else for(const x of F.streams(s))if(x.f===f)v+=per(x.n)*x.w;
   return v};
-F.goalOf=(s,f)=>{const g=F.GOAL[f];return Array.isArray(g)?g[s.era]:g};
+F.goalOf=(s,f)=>{return F.GOAL[f][s.era]*RISE[s.era]*(f==='内政'&&s.era>2?1.12:1)};
+const RISE=[1,1,1.05,1.15,1.2,1.22,1.22,1.22,1.18,1.15,1.15];
 F.GOAL=GOAL;
 F.fieldRate=(s,f)=>F.grown(s,f)/F.goalOf(s,f);
 const NEEDF=s=>s.era>=9?3:2;
@@ -131,7 +132,7 @@ const move=s=>{if(s.f3)return;s.f3=blank();const keep=[],gone=[];for(const c of 
     for(let k=0;k<gone.length;k++){const i=s.board.indexOf(null);if(i<0)break;const n=F.recommend(s,i,'')[0];if(!n)break;s.board[i]={n,t:s.turn-1,c:0}}}
   look(s);if(s.era)for(const l of F.pushIdea(s))F.setPush(s,l);if(s.f3.it!=null)s.f3.it-=3};
 X.init=s=>{s.f3=blank();old.init(s)};X.migrate=s=>{old.migrate(s);move(s)};
-X.rates=(s,t)=>{const l={...old.rates(s,t)};if(!s.f3)return l;l.stab=(l.stab||0)-3-s.era*.8;l.env=(l.env||0)-2-s.era;const on=new Set(live(s));for(const x of all(s)){for(const k in x.stat||{})if(x.stat[k]<0||on.has(x))t[k]*=1+x.stat[k];for(const k in x.lvl||{})if(x.lvl[k]<0||on.has(x))l[k]=(l[k]||0)+x.lvl[k]}return l};
+X.rates=(s,t)=>{const l={...old.rates(s,t)};if(!s.f3)return l;l.stab=(l.stab||0)-3-s.era*.8;l.env=(l.env||0)-1-s.era*.5;const on=new Set(live(s));for(const x of all(s)){for(const k in x.stat||{})if(x.stat[k]<0||on.has(x))t[k]*=1+x.stat[k];for(const k in x.lvl||{})if(x.lvl[k]<0||on.has(x))l[k]=(l[k]||0)+x.lvl[k]}return l};
 X.need=(s,c)=>old.need(s,c)*(1-(s.f3?F.lawSum(s,'crisis'):0));
 X.help=(s,c)=>(old.help(s,c)||0)+(s.f3?live(s).reduce((a,x)=>a+(x.help?.[c]||0),0):0);
 X.placed=(s,n)=>{if(s.f3)s.f3.c.put=(s.f3.c.put||0)+1};
