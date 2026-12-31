@@ -153,3 +153,4 @@ em.st{font-style:normal;font-size:12px;background:#ffd23e;color:#241c17;border-r
 .show.dl .ef i{font-size:11px;line-height:1.3}
 /* 文明の姿（v3.4） */
 .radar{margin:12px 0;text-align:center}.radar svg{width:min(100%,330px);height:auto}.radar .rg{fill:none;stroke:#0003;stroke-width:1}.radar .gl{stroke:#241c17;stroke-width:1.6}.radar .rv{fill:var(--g);fill-opacity:.42;stroke:var(--g);stroke-width:2.2;stroke-linejoin:round}.radar .ro{fill:none;stroke:#655a50;stroke-width:1.6;stroke-dasharray:4 4}.radar text{font-size:11.5px;font-weight:700;text-anchor:middle;fill:var(--ink)}.radar figcaption{font-size:13px;color:var(--dim)}
+@media(max-height:700px){.army .ac,.army .ac .tok,#sheet .g3 .ac,#sheet .g3 .ac .tok{min-height:54px;height:54px}.army .ac .tok img,#sheet .g3 .ac .tok img{width:26px;height:26px;flex-basis:26px}.g3,.lanes{gap:4px}.army>.sub{line-height:1.35}}

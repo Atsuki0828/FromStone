@@ -60,7 +60,7 @@ F.streams=s=>{const out=[];for(const f in LINE){const L=F.flow(s,f),aid=1+F.site
 /* 文明の色や組などが見る、盤面とほかの分野を合わせた一覧 */
 F.active=s=>[...s.board.filter(Boolean).map(c=>({n:c.n,w:1,f:'内政'})),...F.streams(s),...(F.troops?.(s)||[]).map(n=>({n,w:.4,f:'軍事'}))];
 X.fields=(s,t,tag)=>{if(!s.f3)return;
-  for(const x of F.streams(s)){const f=F.nodeFx(x.n),m=1+(X.mult(s,x.n)||0);for(const k in f)t[k]+=f[k]*x.w*(f[k]>0?m:x.f==='産業'?2.4:1.5);for(const g of F.tagsOf(s,x.n))tag[g]=(tag[g]||0)+(1+N[x.n].era)*x.w*m*.8}
+  for(const x of F.streams(s)){const f=F.nodeFx(x.n),m=1+(X.mult(s,x.n)||0);for(const k in f)t[k]+=f[k]*x.w*(f[k]>0?m:x.f==='産業'?2:1.5);for(const g of F.tagsOf(s,x.n))tag[g]=(tag[g]||0)+(1+N[x.n].era)*x.w*m*.8}
   for(const n of F.troops?.(s)||[]){const f=F.nodeFx(n);for(const k in f)t[k]+=f[k]*.22;for(const g of N[n].tags)tag[g]=(tag[g]||0)+(1+N[n].era)*.55}
 };
 

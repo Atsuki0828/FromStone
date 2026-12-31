@@ -71,7 +71,7 @@ function render(){uiArt();
   const t=$('#turn');const up=g.ok&&!(s.era===9&&s.won)&&!s.won2;t.className=up?'adv':'';t.textContent=up?(s.era===10?'新しい大地に降り立つ':s.era===9?'星の船を打ち上げる':`${E[s.era+1].n}へ進む`):`時を進める（残り行動 ${s.ap}）`;
   $('#stay').hidden=!up;$('#stay').textContent='もう1手';
   document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab)});
-  const nn=fresh.size;const rd=F.ready(s).length;$('nav [data-tab=book]').innerHTML='図鑑'+(rd?`<span class="n">${rd}</span>`:'');$('nav [data-tab=world]').innerHTML='世界'+(s.w2?.req?'<span class="n">!</span>':'');document.body.classList.toggle('w2',!!s.w2);$('nav [data-tab=board]').innerHTML='盤面'+(nn?`<span class="n">${nn}</span>`:'');
+  const nn=fresh.size;const rd=F.ready(s).length;$('nav [data-tab=book]').innerHTML='図鑑'+(rd?`<span class="n">${rd}</span>`:'');$('nav [data-tab=world]').innerHTML='世界'+(s.w2?.req?'<span class="n">!</span>':'');document.body.classList.toggle('w2',!!s.w2);const td=s.f3&&F.KINDS.some(f=>FU.todo(s,f));$('nav [data-tab=board]').innerHTML='盤面'+(td?'<span class="n">!</span>':nn?`<span class="n">${nn}</span>`:'');
 }
 function tip(){document.querySelectorAll('.tip').forEach(x=>x.remove());const t=F.tip(s,s.f3&&tab==='board'&&sub!=='内政'?sub:tab,meta.tips),v=$('#v-'+tab);if(!t)return;const d=document.createElement('div');d.className='tip';d.innerHTML=`<p>${t[3]}</p><button data-act="tip:${t[0]}">わかった</button>`;v.prepend(d)}
 let goalAct=null;
