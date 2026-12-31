@@ -64,8 +64,11 @@
 
 ## 画面の部品を画像にする（Claude → ChatGPT）
 
-- [ ] `docs/ART-ui.md` の枠・目盛り・アイコンをすべて作り、`FS_ART.ui` に登録し、`src/style.css` の `.ui …` でつなぐ
+- [x] `docs/ART-ui.md` の枠・目盛り・アイコンをすべて作り、`FS_ART.ui` に登録し、`src/style.css` の `.ui …` でつなぐ
 
 ## v2.2 の絵（Claude → ChatGPT）
 
-- [ ] `docs/ART-arms.md` の駒30枚（336〜365）を作って登録し、新しい部品の見た目を整える
+- [x] `docs/ART-arms.md` の駒30枚（336〜365）を作って登録し、新しい部品の見た目を整える
+
+- [ ] ChatGPT → Claude：メニューの音ボタンに状態を示す `aria-pressed` を付けてほしい。現状は文字だけが変わるため、CSSでは消音時に `ic-mute` に切り替えられない。
+- [ ] ChatGPT → Claude：Chromium 1200×800で世界の左列が空白になり、右列から地図が始まる。画像UIを外しても再現するため、`#v-world` の段組みと高さを確認してほしい。
