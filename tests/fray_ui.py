@@ -40,9 +40,13 @@ async def main():
       await ev("()=>{const s=FSUI.s,w=s.w2;"+CALM+"w.calm=0;w.wars=[];w.na.forEach((c,k)=>{if(k){c.t=0;c.ally=false;c.lord=null;c.truce={}}});s.diff='過酷';for(let i=0;i<w.own.length&&FS.w2.cellsOf(w,0).length<14;i++)if(FS.atlas(s).C[i].land&&(w.own[i]<0||!w.na.some((c,k)=>k&&c.home===i)))w.own[i]=0;FS.w2.war(s,0,C,'');FS.w2.warOf(w,0,C).t=2;const lg=FS.league;FS.league=()=>[A,B];w.lgT=-99;w.rs=1;FSUI.render()}")
       ok=False
       for _ in range(25):
-        await ev("()=>{const w=FSUI.s.w2;w.lord=null;w.lgT=-99;w.na[C].lord=null;w.na[C].dead=0;if(!FS.w2.warOf(w,0,C)){w.wars=w.wars.filter(x=>x.a&&x.d);FS.w2.war(FSUI.s,0,C,'')}const x=FS.w2.warOf(w,0,C);x.t=2;x.p=0;x.co=null}")
+        await ev("()=>{const w=FSUI.s.w2;w.lord=null;w.lgT=-99;w.na[C].lord=null;w.na[C].dead=0;const mine=FS.w2.cellsOf(w,0).filter(i=>i!==w.na[0].home);while(FS.w2.cellsOf(w,C).length<4&&mine.length>1)w.own[mine.pop()]=C;if(!FS.w2.cellsOf(w,C).includes(w.na[C].home))w.na[C].home=FS.w2.cellsOf(w,C)[0];if(!FS.w2.warOf(w,0,C)){w.wars=w.wars.filter(x=>x.a&&x.d);FS.w2.war(FSUI.s,0,C,'')}const x=FS.w2.warOf(w,0,C);x.t=2;x.p=0;x.co=null}")
         await ev("()=>{const s=FSUI.s;"+CALM+"FSUI.render()}");await pg.click('#turn');await pg.wait_for_timeout(180)
-        if '援軍が来た' in await pg.inner_text('#sheet h2'): ok=True;await shot('g');await clear();break
+        for _ in range(8): # ほかの札の後ろに並ぶことがある
+          if not await ev("document.querySelector('#dlg').open"): break
+          if '援軍が来た' in await pg.inner_text('#sheet h2'): ok=True;await shot('g');await clear();break
+          await pg.locator('#sheet .act button:not([disabled]),#sheet .pick button:not([disabled])').last.click();await pg.wait_for_timeout(90)
+        if ok: break
         await clear()
       assert ok,'連合の札'
       print(w,'エラー',er);bad+=er;await c.close()
