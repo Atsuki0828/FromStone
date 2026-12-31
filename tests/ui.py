@@ -45,7 +45,7 @@ async def play(b,w,h,seed,turns):
       for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
     await pg.click('nav [data-tab=board]')
     for f in ('産業','学術','社会','軍事','内政'):
-      if R.random()<.3 or f=='内政':
+      if await pg.locator('.ftabs:visible').count() and (R.random()<.3 or f=='内政'):
         await pg.click(f'[data-act="field:{f}"]');v=pg.locator('#v-board [data-act=pushidea],#v-board [data-act^="study:"]:not(.on),#v-board .pick [data-act^="law:"],#v-board [data-act^="staff:"]:not([disabled]),#v-board [data-act^="form:"]:not([disabled])')
         if f!='内政' and await v.count():
           await v.nth(R.randrange(await v.count())).click();z=pg.locator('#sheet [data-act^="lawset:"]')
