@@ -7,7 +7,7 @@ const NM={内政:'内政',軍事:'軍事',産業:'産業',学術:'学術',社会
 const todo=(s,f)=>s.era>=1&&(f==='産業'?!s.f3.i.length:f==='学術'?s.era>=2&&!s.f3.a:f==='社会'?F.laws(s).length<F.lawSeats(s)&&F.lawOpen(s).some(n=>!F.laws(s).includes(n)):f==='軍事'?!!V0(s)&&F.canMove(s):false);
 const V0=s=>s.w2&&V.warOf(s.w2,0);
 function tabs(sub){const s=U.s;return `<div class="ftabs" role="tablist">${ORD.map(f=>{const v=F.fieldRate(s,f),no=f==='軍事'&&s.era<1;return `<button role="tab" aria-selected="${f===sub}" class="${f===sub?'on':''} ${v>=1?'ok':''}" data-act="field:${f}"><b>${uic(KI[f])}${NM[f]}</b><i class="pb"><i style="width:${no?0:Math.min(100,Math.round(v*100))}%"></i></i><small>${no?'まだ':v>=1?'目安に到達':Math.round(v*100)+'%'}</small>${todo(s,f)?'<em>!</em>':''}</button>`}).join('')}</div>`}
-const need=f=>{const s=U.s,v=F.fieldRate(s,f);return v>=1?'':`<p class="lead">この時代か、1つ前の時代の発明が増えると、目安に近づく。</p>`};
+const need=f=>{const s=U.s,v=F.fieldRate(s,f);return v>=1?'':`<p class="lead">新しい時代の発明が増えると、目安に近づく。</p>`};
 
 /* ---- 軍事 ---- */
 let foe=null;
@@ -54,10 +54,10 @@ function cellSheet(i){const s=U.s,a=F.army(s),r=Math.floor(i/3),l=i%3,z=Z[r],k=r
 
 /* ---- 産業 ---- 上流から下流へ */
 const FLOW=['動力','金属','工芸','船','陸路','造り'];
-const gain=l=>{const s=U.s,o={};for(const x of l){const f=F.nodeFx(x.n);for(const k in f)o[k]=(o[k]||0)+f[k]*x.w*(f[k]>0?1+(F.X.mult(s,x.n)||0):x.f==='産業'?2.4:1.5)}return o};
+const gain=l=>{const s=U.s,o={};for(const x of l){const f=F.nodeFx(x.n);for(const k in f)o[k]=(o[k]||0)+f[k]*x.w*(f[k]>0?1+(F.X.mult(s,x.n)||0):x.f==='産業'?2:1.5)}return o};
 const chain=(L,m=5)=>`<div class="chain">${L.slice(0,m).reverse().map(n=>`<button class="lk" data-act="info:${esc(n)}">${flat(tok(n))}</button>`).join('<i>›</i>')}</div>`;
 function industry(){const s=U.s,S=F.streams(s),fl=F.flow(s,'産業'),q=s.f3.i,wm=s.turn-(s.f3.it??-9)<2,id=F.pushIdea(s);
-  return `${need('産業')}<p class="lead">産業は、発明するだけで流れに加わる。古い工程も、土台として働き続ける。<b>力を入れるものを2つ選べる</b>（変えて2手は力が出ない）。</p>
+  return `${need('産業')}<p class="lead">${s.era<4?'産業は、発明するだけで流れに加わる。古い工程も、土台として働き続ける。':''}<b>力を入れるものを2つ選べる</b>（変えて2手は力が出ない）。</p>
   ${s.era>=1&&!q.length?`<button class="card idea" data-act="pushidea"><h3>おすすめの重点<small>決める</small></h3><p>いちばんよく実っている「${id.join('」と「')}」に力を入れる</p></button>`:''}
   ${FLOW.map(l=>{const L=fl[l],on=q.includes(l),sp=F.upstream(s,l),up=F.UP[l];return `<div class="card fline ${on?'on':''} ${L.length?'':'dim'}"><h3>${l}<small>${L.length?E[N[L[0]].era].n:'まだない'}</small></h3><p class="sub">${F.LNOTE[l]}${up&&L.length?sp>0?`。<b class="plus">${up}が支えている</b>`:sp<0?`。<b class="minus">${up}が追いつかず、滞っている</b>`:`。${up}が育つと勢いづく`:''}</p>${L.length?chain(L)+`<p class="fx">${dT(gain(S.filter(x=>x.f==='産業'&&x.l===l)))}</p>`:''}${F.PERK&&s.era>=1&&L.length?`<p class="sub perk">重点のあいだ：${F.PERK[l]}</p>`:''}${s.era>=1&&L.length?`<button class="push ${on?'on':''}" data-act="push:${l}">${on?wm?'力を入れ始めた':'力を入れている':'力を入れる'}</button>`:''}</div>`}).join('')}`}
 
@@ -69,7 +69,7 @@ function tree(b){const s=U.s,L=F.flow(s,'学術')[b],set=new Set(L),next=F.ways(
   for(const n of all)for(const p of new Set(par(n)))if(pos[p]&&pos[p][0]<=pos[n][0]&&p!==n){const [a,c]=pos[p],[d,e]=pos[n];ed.push(a===d?`M${a*CW+38} ${c*CH+26}L${d*CW+38} ${e*CH+26}`:`M${a*CW+70} ${c*CH+26}C${a*CW+84} ${c*CH+26} ${d*CW-6} ${e*CH+26} ${d*CW+6} ${e*CH+26}`)}
   return `<div class="tree"><div style="width:${w}px;height:${h}px"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${ed.map(d=>`<path d="${d}"/>`).join('')}</svg>${all.map(n=>{const [x,y]=pos[n],k=set.has(n);return `<button class="nd ${k?'':'nx'}" style="left:${x*CW}px;top:${y*CH}px" ${k?`data-act="info:${esc(n)}"`:`data-q="${esc(n)}"`}>${k?flat(tok(n)):'<span>？</span>'}</button>`}).join('')}</div></div>`}
 function study(){const s=U.s,S=F.streams(s),fl=F.flow(s,'学術'),q=s.f3.a;
-  return `${need('学術')}<p class="lead">学びは枝を伸ばし、消えることはない。<b>重点研究を1つ選ぶ</b>と、その枝の知識が増え、合成の候補に出やすくなり、4手ごとに手がかりが届く。「？」は、今の材料で作れるもの。</p>
+  return `${need('学術')}<p class="lead">${s.era<4?'学びは枝を伸ばし、消えることはない。':''}<b>重点研究を1つ選ぶ</b>と、合成の候補に出やすくなり、4手ごとに手がかりが届く。${s.era<4?'「？」は、今の材料で作れるもの。':''}</p>
   ${Object.keys(fl).map(b=>{const L=fl[b],on=q===b,t=tree(b);return `<div class="card fline ${on?'on':''} ${L.length?'':'dim'}"><h3>${b}<small>${L.length?`${L.length}の発明`:'まだない'}</small></h3><p class="sub">${F.LNOTE[b]}</p>${t}${L.length?`<p class="fx">${dT(gain(S.filter(x=>x.f==='学術'&&x.l===b)))}</p>`:''}${F.PERK&&s.era>=1?`<p class="sub perk">重点のあいだ：${F.PERK[b]}</p>`:''}${s.era>=1?`<button class="push ${on?'on':''}" data-act="study:${b}">${on?'重点研究':'重点にする'}</button>`:''}</div>`}).join('')}`}
 
 /* ---- 社会 ---- */
