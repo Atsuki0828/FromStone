@@ -467,3 +467,60 @@ svg.atlas .rt2{fill:#fff9e8}
 .ui #sheet .show + .act button.alt::before,
 .ui #sheet .modes + .act button.alt::before,
 .ui #sheet .gear + .act button.alt::before{background-image:var(--ui-ic-back)}
+
+/* 五つの分野。寸法は game.css に任せ、石と木の色で状態を示す。 */
+.ui .ftabs button{
+ background:none;border-color:transparent;box-shadow:none;opacity:1;color:#fff9ed;
+ border-image:var(--ui-tab) 48 fill/8px stretch
+}
+.ui .ftabs button.on{border-image-source:var(--ui-tab-on);color:#ffe19a}
+.ui .ftabs small{color:#f9ecda}
+.ui .ftabs .ok small{color:#baffc6}
+.ui .ftabs .pb{background:#36291d}
+.ui .ftabs .pb i{background-color:#f7bf56}
+.ui .ftabs .ok .pb i{background-color:#63df99}
+.ui .ftabs em{background:#9d321d;color:white;box-shadow:0 0 0 1px #f9d386,0 2px 0 #452510}
+.ui .ftabs button:focus-visible,.ui .push:focus-visible,.ui .ac:focus-visible{outline:2px solid #ffca5a;outline-offset:1px}
+
+/* 軍の陣形。敵は赤土、閉じた枠は灰色、選んだ駒は金。 */
+.ui .ac{
+ background:none;color:#372818;box-shadow:none;
+ border-image:var(--ui-slot) 48 fill/7px stretch
+}
+.ui .ac.fo{border-image-source:var(--ui-card-war)}
+.ui .ac.fo .tok{border-image-source:var(--ui-card-war)}
+.ui .ac.lock{opacity:1;filter:saturate(.42)}
+.ui .ac.lock .tok,.ui .ac.shut{border-image-source:var(--ui-tok-tried)}
+.ui .ac.shut,.ui .ac .none,.ui .ac .hid{color:#483723}
+.ui .ac.pick1{outline:3px solid #bd751a;outline-offset:-3px}
+.ui .ac.pick1 .tok{border-image-source:var(--ui-tok-sel)}
+.ui .ac>small{
+ background:none;color:#392416;border-image:var(--ui-mark) 24 fill/4px stretch
+}
+.ui .ac.fo>small{color:#822d18}
+.ui .lanes .gd2{background:#225e46;color:#fff}
+.ui .lanes .gd{background:#c3dfc2;color:#194631}
+.ui .lanes .ev{background:#e5d8bd;color:#473523}
+.ui .lanes .bd{background:#f1c4ad;color:#722916}
+.ui .lanes .bd2{background:#923722;color:#fff}
+.ui .note2{background:none;color:#37271c;border-image:var(--ui-msg) 48 fill/6px stretch}
+.ui .note2 b{color:#763514}
+
+/* 産業・学術・社会。重点の札と操作を同じ真鍮の色で結ぶ。 */
+.ui .card.fline,.ui .card.law{border-image-source:var(--ui-card)}
+.ui .card.fline.on,.ui .card.law{border-image-source:var(--ui-card-idea)}
+.ui .card.fline.on h3,.ui .card.law h3{color:#704011}
+.ui .card.fline.dim{opacity:1;filter:saturate(.3)}
+.ui .fline.dim h3,.ui .fline .sub,.ui .fline h3 small{color:#534331}
+.ui .fline .chain i{color:#81511e}
+.ui .chain .lk .tok,.ui .tree .nd .tok{border-image-width:5px}
+.ui .tree path{stroke:#87562b}
+.ui .tree .nd.nx span{
+ border-color:transparent;border-image:var(--ui-unk) 48 fill/6px stretch;color:#49311c
+}
+.ui .push{
+ background:none;box-shadow:none;color:#332318;border-image:var(--ui-btn-sub) 48 fill/10px stretch
+}
+.ui .push:active{border-image-source:var(--ui-btn-sub-down)}
+.ui .push.on{border-image-source:var(--ui-btn-gold)}
+.ui .push.on:active{border-image-source:var(--ui-btn-gold-down)}
