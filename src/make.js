@@ -13,7 +13,7 @@ X.link=(s,a,b)=>{const A=tagsOf(s,a),B=tagsOf(s,b);let v=0;for(const t of new Se
 
 /* ---- 文明の色：盤面の印の割合。道とはじまりの気風も少し足す ---- */
 F.hue=s=>{const o={};let z=0;const add=(t,v)=>{o[t]=(o[t]||0)+v;z+=v};
-  for(const c of s.board)if(c)for(const t of tagsOf(s,c.n))add(t,1);
+  for(const c of F.active?F.active(s):s.board.filter(Boolean))for(const t of tagsOf(s,c.n))add(t,c.w??1);
   const p=F.path?.(s);if(p)F.PATH[p].tag.forEach((t,i)=>add(t,i?1:2.5));const g=F.ORIGIN?.[s.w2?.origin]?.tag;if(g)for(const t in g)add(t,1.5);
   for(const t in o)o[t]/=z;return o};
 F.hues=s=>Object.entries(F.hue(s)).sort((a,b)=>b[1]-a[1]);

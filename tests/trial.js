@@ -1,5 +1,5 @@
 /* 試作（相手6つ・外せるのは1手3回）の検査。 node tests/trial.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
 {for(const e of [1,2,3,4,5,6,7,8,9,10]){const s=F.fresh(e*7);s.era=e;s.own=Object.keys(N).filter(n=>N[n].era<e);const own0=s.own.length,o=F.open(s);let c1=0;
@@ -29,7 +29,7 @@ function play(seed,diff,wise,o={}){
     if(o.ahead)for(const n of F.ready(s)){const e=F.earlyCheck(s,n);if(s.know-e.know>F.lore(s)*.5&&F.ahead(s).length<2&&s.stab>50)F.realize(s,n)}
     for(let a=0;a<3&&s.ap>0;a++){const w=F.swapIdea(s);if(!w)break;if(s.board[w.i])s.board[w.i]=null;F.place(s,w.i,w.n)}
     const p=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(p)F.work(s,p);
-    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    require('./hands.js')(s);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(F.gate(s).ok){ts.push(s.turn);if(F.advance(s).win)break;continue}
     F.endTurn(s);
   }

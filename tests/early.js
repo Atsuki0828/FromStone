@@ -1,15 +1,15 @@
 /* 時代の先取りの検査。 node tests/early.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
-{const s=F.fresh(3);s.era=2;s.turn=s.eraTurn=20;s.board=Array(10).fill(null);s.year=-3000;s.own=Object.keys(N).filter(n=>N[n].era<=2);s.pop=10;s.know=0;
+{const s=F.fresh(3);s.era=2;s.turn=s.eraTurn=20;s.board=Array(10).fill(null);s.year=-3000;s.f3.ar={g:Array(9).fill(null),st:'守る',au:false};const FA=F.active;F.active=s=>s.board.filter(Boolean).map(c=>({n:c.n,w:1}));s.own=Object.keys(N).filter(n=>N[n].era<=2);s.pop=10;s.know=0;
  let r=F.combine(s,'川','車輪');assert.equal(r.r,'sealed');assert.equal(r.n,'水車');let e=F.earlyCheck(s,'水車');
  assert(!e.ok&&e.gap===2&&e.L.filter(l=>!l.ok).length===3,'足りない基盤は3つ');assert.equal(F.realize(s,'水車'),null);
  ['井戸','帆船','灌漑','荷車'].forEach((n,i)=>s.board[i]={n,t:0,c:1});s.pop=30;s.know=e.know;const st=F.rates(s).stabT,c0=6.5*F.SC[4]*(1+4*.22);
  r=F.realize(s,'水車');assert(r&&r.y===2500&&s.know===0&&s.own.includes('水車')&&!s.sealed.水車);assert(F.rates(s).stabT<=st-2.9,'安定が下がる');assert.equal(F.cost(s,'水車'),Math.round(c0*1.5));
  assert.equal(F.realize(s,'水車'),null,'二重に実現しない');
  s.era=3;assert.deepEqual(F.catchUp(s),[]);s.era=4;const b=s.stab;assert.deepEqual(F.catchUp(s),['水車']);assert(s.stab>b&&F.cost(s,'水車')===Math.round(c0));
- s.era=2;s.know=9999;s.pop=99;s.sealed.城=1;assert(F.earlyCheck(s,'城').why,'3時代先は不可');s.era=8;s.sealed.星の船=1;assert(F.earlyCheck(s,'星の船').why);
+ s.era=2;s.know=9999;s.pop=99;s.sealed.城=1;assert(F.earlyCheck(s,'城').why,'3時代先は不可');s.era=8;s.sealed.星の船=1;assert(F.earlyCheck(s,'星の船').why);F.active=FA;
  s.era=2;s.early={哲学:1,街道:1,鉄:1};s.sealed.水道橋=1;assert(!F.earlyCheck(s,'水道橋').L.find(l=>l.t==='先取りの余地').ok,'同時に3つまで');
  s.early={};s.board.fill(null);s.know=0;s.sealed.鉄鉱石=1;assert(F.earlyCheck(s,'鉄鉱石').ok&&F.earlyCheck(s,'鉄鉱石').find,'自然のものは発見');F.realize(s,'鉄鉱石');assert(!s.early.鉄鉱石);
  const w=F.fresh(5,null,{world:'鉄なき大地'});w.era=2;w.sealed.鉄鉱石=1;assert(F.earlyCheck(w,'鉄鉱石').why,'鉄なき大地では不可');console.log('規則 OK')}
@@ -27,7 +27,7 @@ if(mode==='careful'&&s.know-e.know<F.lore(s)&&s.turn-s.eraTurn>3)continue;F.real
     if(mode)tryAhead();
     for(let a=0;a<3&&s.ap>0;a++){const w=F.swapIdea(s);if(!w)break;if(s.board[w.i])s.board[w.i]=null;F.place(s,w.i,w.n)}
     const p=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(p)F.work(s,p);
-    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    require('./hands.js')(s);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(F.gate(s).ok){if(F.advance(s).win)break;continue}
     F.endTurn(s);
   }

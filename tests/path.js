@@ -1,5 +1,5 @@
 /* 文明の道の検査（世界と結末は tests/nations.js）。 node tests/path.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||20,P=Object.keys(F.PATH);
 /* --- 規則 --- */
 {for(const w in F.WORLD)for(let i=1;i<=30;i++){const s=F.fresh(i*77,null,{world:w}),c=F.mapCells(s);assert.equal(c.filter(x=>x.f).length,8);assert.equal(c.filter(x=>x.f==='港').length,w==='群雄の平原'?0:2);assert.deepEqual(F.mapCells(JSON.parse(JSON.stringify(s))),c)}
@@ -20,7 +20,7 @@ function play(seed,plan,{settle=true,wise=.6,diff='標準',world='大河のほ�
     if(settle&&s.mat>F.settleCost(s)*1.8){const l=[...Array(20).keys()].filter(i=>F.canSettle(s,i));l.sort((a,b)=>!!F.mapCells(s)[b].f-!!F.mapCells(s)[a].f);if(l.length)F.settle(s,l[0])}
     const w=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(w)F.work(s,w);
     if(end!=='船'||rr()<.4)for(const c of F.met(s)){const o=F.options(s,c).filter(x=>x.ok),p=o.find(x=>x.k==='ally')||o.find(x=>x.k==='pact')||(end==='網'&&c.rel<75||s.mat>40*F.SC[s.era])&&o.find(x=>x.k==='gift');if(p)F.deal(s,c,p.k)}
-    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    require('./hands.js')(s,plan&&plan!=='候補'?F.path(s):undefined);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(end==='緑'&&s.era===9){for(let k=0;k<2;k++){const i=s.board.map((c,i)=>[c?N[c.n].fx.env||0:9,i]).sort((a,b)=>a[0]-b[0])[0];const n=s.own.filter(n=>(N[n].fx.env||0)>4&&!s.board.some(c=>c&&c.n===n)&&F.cost(s,n)<=s.mat).sort((a,b)=>N[b].fx.env-N[a].fx.env)[0];if(n&&s.ap>0&&i[0]<=0&&F.rates(s).envT<82){s.board[i[1]]=null;F.place(s,i[1],n)}}}
     if(F.gate(s).ok&&!(end!=='船'&&s.era===9)){if(F.advance(s).win)break;continue}
     F.endTurn(s);

@@ -1,5 +1,5 @@
 /* 生きている世界の検査。 node tests/nations.js 回数 [部分] */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,V=F.w2,assert=require('assert'),RUNS=+process.argv[2]||20,only=process.argv[3];
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pct=(a,f)=>Math.round(a.filter(f).length/a.length*100)+'%';
 /* style: 鎖国=世界に何もしない 籠城=鎖国しつつ〈兵〉で備える 開拓 友好 威圧 征服 気まま */
@@ -13,8 +13,8 @@ function play(seed,style,{diff='標準',world,wise=.6,plan='候補',max=170,hook
     if(['征服','威圧','籠城'].includes(style)&&s.ap>1){const used=new Set(s.board.filter(Boolean).map(c=>c.n)),n=s.own.filter(n=>N[n].tags.includes('兵')&&!used.has(n)&&F.cost(s,n)<=s.mat*.6).sort((a,b)=>N[b].era-N[a].era)[0],have=s.board.filter(c=>c&&N[c.n].tags.includes('兵')).length;if(n&&have<s.board.length*.35){let i=s.board.indexOf(null);if(i<0)i=s.board.findIndex(c=>!N[c.n].tags.includes('兵')&&!E[s.era].keys.includes(c.n)&&!(N[c.n].fx.food>0));if(i>=0){s.board[i]=null;F.place(s,i,n)}}}
     for(let a=0;a<3&&s.ap>0;a++){const x=F.swapIdea(s);if(!x)break;if(s.board[x.i])s.board[x.i]=null;F.place(s,x.i,x.n)}
     const p=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(p)F.work(s,p);
-    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
-    const L=V.alive(w).filter(k=>w.na[k].met),can=k=>F.deeds(s,k).filter(d=>d.ok).map(d=>d.k),foe=L.find(k=>V.warOf(w,0,k));
+    require('./hands.js')(s,({征服:'城塞',威圧:'城塞',籠城:'城塞',友好:'商業'})[style]);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    {const x=V.warOf(w,0);if(x&&s.f3&&['征服','威圧','籠城'].includes(style))F.staffMove(s,x.a||x.d)}const L=V.alive(w).filter(k=>w.na[k].met),can=k=>F.deeds(s,k).filter(d=>d.ok).map(d=>d.k),foe=L.find(k=>V.warOf(w,0,k));
     if(w.req){const q=w.req,inf=F.reqInfo(s);s.st.req[q.k]=(s.st.req[q.k]||0)+1;let id;const o=inf.o.filter(x=>!x[3]).map(x=>x[0]);
       if(q.k==='plea')id=['鎖国','籠城'].includes(style)?'no':best(q.i,x=>style==='威圧'||style==='征服'?x.f*1.2+x.t:x.t+x.tr*6);
       else if(q.k==='cong')id=F.bills(s).filter(b=>!b.why).sort((a,b)=>(b.k==='union')*(b.yes>=Math.ceil(b.all*.75))-(a.k==='union')*(a.yes>=Math.ceil(a.all*.75))||b.yes-a.yes)[0].k;

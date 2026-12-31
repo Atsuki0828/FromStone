@@ -44,6 +44,13 @@ async def play(b,w,h,seed,turns):
       if await pg.evaluate('FS.limited(FSUI.s)') and await pg.locator('#tri [data-act=clr]').count(): await pg.click('#tri [data-act=clr]')
       for n in p: await pg.locator(f'#inv .tok[data-n="{n}"]').click()
     await pg.click('nav [data-tab=board]')
+    for f in ('産業','学術','社会','軍事','内政'):
+      if R.random()<.3 or f=='内政':
+        await pg.click(f'[data-act="field:{f}"]');v=pg.locator('#v-board [data-act=pushidea],#v-board [data-act^="study:"]:not(.on),#v-board .pick [data-act^="law:"],#v-board [data-act^="staff:"]:not([disabled]),#v-board [data-act^="form:"]:not([disabled])')
+        if f!='内政' and await v.count():
+          await v.nth(R.randrange(await v.count())).click();z=pg.locator('#sheet [data-act^="lawset:"]')
+          if await pg.evaluate("document.querySelector('#dlg').open") and await z.count(): await z.first.click()
+          await clear()
     for _ in range(3):
       i=await pg.evaluate("FSUI.s.board.indexOf(null)")
       if i<0 or i%2 or not await pg.evaluate("FSUI.s.ap"):
@@ -70,7 +77,7 @@ async def play(b,w,h,seed,turns):
         if await z.count(): await z.click()
         await clear()
       for a in ('news','miles'): await pg.locator(f'#v-world [data-act={a}]').click();await clear()
-      await pg.click('#v-world [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
+      await pg.click('nav [data-tab=board]');await pg.click('[data-act="field:社会"]');await pg.click('#v-board [data-act=gov]');g=pg.locator('#sheet [data-act^="setgov:"]:not([disabled])');await g.nth(R.randrange(await g.count())).click();await clear()
     if t%9==7:
       await pg.click('#menuBtn');await pg.click('[data-act=ann]');bb=await pg.locator('#chart svg').first.bounding_box() if await pg.locator('#chart').count() else None
       if bb: await pg.mouse.move(bb['x']+bb['width']/2,bb['y']+20)
