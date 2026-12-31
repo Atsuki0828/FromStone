@@ -38,6 +38,7 @@
 - `node tests/army.js 30`：軍の並べ方。同じ国力・同じ時代で、強い順のまま＜使い回す＜参謀に任せる＜自分で毎手1か所、の順に勝つこと。`python3 tests/field_ui.py /tmp` は5分野の画面。自動プレイの重点・制度は `tests/hands.js`
 - `node tests/bonds.js 24`：型・増築・連携。どの型も作れて、1周で7つ前後見つかるのが目安
 - `node tests/drill.js 30`：机上の戦。出した手数で必ず解けること
+- `node tests/events.js`：選んだことが返ってくる出来事。どれも条件どおりに起きること
 - 発明を足すときは、必ずいちばん最後（今は `data7.js`）の `src/data*.js` の末尾に（ほかの国の持ち物を番号で保存しているため）
 - `node tests/trial.js 30`：試作。標準で、当てずっぽうは約100手、よく考える人は約50手、滅亡0が目安。`python3 tests/trial_ui.py` はその画面
 - `python3 -m http.server 8123` の後、`python3 tests/early_ui.py`（先取りの画面）、`python3 tests/slots.py`（保存枠）、`python3 tests/sync.py`（端末間の保存）、`python3 tests/old_save.py`（世界の仕組みが無い古い周）、`python3 tests/monkey.py 1500 1`（無作為操作）、 `python3 tests/ui.py /tmp 130`：実際のボタン操作だけで最後まで遊ぶ

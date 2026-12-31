@@ -111,7 +111,7 @@ const EV=[
 ];
 function eff(t){const o={};for(const m of t.matchAll(/([食資知安環人友技])(-?\d+)/g))o[m[1]]=+m[2];return o}
 const envoy=(s,k)=>met(s).filter(c=>k==='@+'?c.rel>=20:k==='@-'?c.rel<=-12:true);
-const evs=s=>EV.map((e,i)=>i).filter(i=>{const e=EV[i];return !(s.evs||[]).includes(i)&&s.era>=e[1]&&s.era<=e[2]&&(!e[3]||(e[3][0]==='@'?envoy(s,e[3]).length:own(s,e[3])))&&(!/友/.test(e.slice(5).map(c=>c[1]).join())||met(s).length)});
+const evs=s=>EV.map((e,i)=>i).filter(i=>{const e=EV[i];return !(s.evs||[]).includes(i)&&s.era>=e[1]&&s.era<=e[2]&&(!e[3]||(e[3][0]==='#'?!!F.evNeed?.(s,e[3]):e[3][0]==='@'?envoy(s,e[3]).length:own(s,e[3])))&&(!/友/.test(e.slice(5).map(c=>c[1]).join())||met(s).length)});
 function choices(s){const e=EV[s.event];return e.slice(5).map(([t,f,r])=>{const o=eff(f),k=SC[s.era];const c={食:s.food,資:s.mat,知:s.know},ok=['食','資','知'].every(x=>!(o[x]<0)||c[x]>=-o[x]*k);return {t,o,r,ok,k}}).map((c,i,a)=>a.some(x=>x.ok)?c:{...c,ok:i===a.length-1})}
 const evName=(s,t)=>t.replaceAll('◯◯',s.civs?.[s.evCiv]?.n||'');
 function choose(s,i){
@@ -139,7 +139,7 @@ F.X={
      if(c.pact&&c.rel<0){c.pact=false;ev.push({k:'bad',t:`${c.n}が交易協定を破棄した。`})}
      if(c.ally&&c.rel<25){c.ally=false;ev.push({k:'bad',t:`${c.n}との同盟が解けた。`})}
    }
-   if(s.event==null&&!s.crisis&&s.turn>=(s.evNext||0)&&!ev.length){const l=evs(s);if(l.length){const en=l.filter(i=>EV[i][3][0]==='@');s.event=pick(s,en.length&&rnd(s)<.45?en:l);const q=EV[s.event][3];if(q[0]==='@')s.evCiv=s.civs.indexOf(pick(s,envoy(s,q)));ev.push({k:'event'})}else s.evNext=s.turn+4}
+   if(s.event==null&&!s.crisis&&s.turn>=(s.evNext||0)&&!ev.length){const l=evs(s);if(l.length){const en=l.filter(i=>EV[i][3][0]==='@');const me=l.filter(i=>EV[i][3][0]==='#');s.event=pick(s,me.length&&rnd(s)<.5?me:en.length&&rnd(s)<.45?en:l);const q=EV[s.event][3];if(q[0]==='@')s.evCiv=s.civs.indexOf(pick(s,envoy(s,q)));ev.push({k:'event'})}else s.evNext=s.turn+4}
  }};
 Object.assign(F,{GOV,govs,govCost,setGov,TR,met,relT,lesson,options,deal,EV,evName,choices,choose,power,cpower});
 })();

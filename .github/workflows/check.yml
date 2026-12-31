@@ -15,3 +15,4 @@ jobs:
       - run: node tests/army.js 4
       - run: node tests/bonds.js 6
       - run: node tests/drill.js 4
+      - run: node tests/events.js

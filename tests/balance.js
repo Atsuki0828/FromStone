@@ -1,5 +1,5 @@
 /* 偏りの検査。政体を固定したときの手数と、発明の採用率を測る。 node tests/balance.js 回数 */
-for(const f of ['data','data2','notes','data3','engine','world','events2','events3','worlds','land','early'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','engine','world','events2','events3','events4','worlds','land','early'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,RUNS=+process.argv[2]||20;
 function play(seed,gov,use){
   const s=F.fresh(seed,null,{});let r2=seed*13+5;const rr=()=>(r2=(r2*48271)%2147483647)/2147483647;
