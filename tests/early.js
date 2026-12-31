@@ -1,5 +1,5 @@
 /* 時代の先取りの検査。 node tests/early.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','data7','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields','bonds'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','data7','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields','bonds','drill'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
 {const s=F.fresh(3);s.era=2;s.turn=s.eraTurn=20;s.board=Array(10).fill(null);s.year=-3000;s.f3.ar={g:Array(9).fill(null),st:'守る',au:false};const FA=F.active;F.active=s=>s.board.filter(Boolean).map(c=>({n:c.n,w:1}));s.own=Object.keys(N).filter(n=>N[n].era<=2);s.pop=10;s.know=0;

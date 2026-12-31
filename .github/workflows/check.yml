@@ -12,3 +12,6 @@ jobs:
       - run: node tests/check.js
       - run: node tests/make.js 2
       - run: node tests/arms.js 4
+      - run: node tests/army.js 4
+      - run: node tests/bonds.js 6
+      - run: node tests/drill.js 4

@@ -17,8 +17,8 @@ function follow(s,ev){const w=W(s);for(const x of w.wars)if(x.aid!=null&&x.a&&x.
 
 /* ---- 国境の小競り合い ---- */
 const edge=(s,k)=>V.adj(s,k).has(0)||V.adj(s,0).has(k);
-function raid(s,ev){const w=W(s);if(w.req||s.era<1||s.turn<11||warOf(w,0)||w.lord!=null||w.peace>s.turn||s.crisis||s.event!=null||(w.calm||0)>s.turn||s.turn-(w.raidT??-9)<9||s.turn-s.eraTurn>14)return; /* 足踏みで苦しい時には重ねない */
-  const P=s.diff==='穏やか'?.05:s.diff==='過酷'?.2:.14,L=alive(w).filter(k=>{const c=w.na[k];return c.met&&!c.ally&&c.lord!==0&&c.t<22&&!warOf(w,k)&&(c.truce[0]||0)<=s.turn&&c.f<62&&edge(s,k)});if(!L.length||rnd(w)>P)return;
+function raid(s,ev){const w=W(s);if(w.req||s.era<1||s.turn<11||warOf(w,0)||w.lord!=null||w.peace>s.turn||s.crisis||s.event!=null||(w.calm||0)>s.turn||s.turn-(w.raidT??-9)<(s.f3?6:9)||s.turn-s.eraTurn>14)return; /* 足踏みで苦しい時には重ねない */
+  const P=s.diff==='穏やか'?.05:s.diff==='過酷'?(s.f3?.3:.2):s.f3?.24:.14,L=alive(w).filter(k=>{const c=w.na[k];return c.met&&!c.ally&&c.lord!==0&&c.t<22&&!warOf(w,k)&&(c.truce[0]||0)<=s.turn&&c.f<62&&edge(s,k)});if(!L.length||rnd(w)>P)return;
   const k=L.sort((a,b)=>(w.na[a].t-F.TY[w.na[a].ty].war*14)-(w.na[b].t-F.TY[w.na[b].ty].war*14))[0];w.raidT=s.turn;w.req={k:'raid',i:k,s:s.turn,z:Math.floor(rnd(w)*4)};ev.push({k:'w2',a:'req'})}
 const WHY=['「羊が境を越えた」と、向こうの村は言う。','井戸の水を、どちらが先に汲むかで始まった。','夜のうちに、境の杭が動いていた。','見張りどうしの口げんかに、武器が混じった。'];
 const lootOf=s=>Math.round(9*SC[s.era]);
@@ -29,7 +29,7 @@ F.raidOdds=(s,k)=>clamp(.5+(sides(s,k).q-1)*1.3,.08,.95);
 const ri=F.reqInfo,an=F.answer;
 F.reqInfo=s=>{const w=W(s),q=w.req;if(q?.k==='raid'){const c=w.na[q.i];return {t:`${c.n}との小競り合い`,p:WHY[q.z],duel:q.i,o:[['fight','迎え撃つ',`勝てる見込み${Math.round(F.raidOdds(s,q.i)*100)}%。勝てば資材${lootOf(s)}と畏れ、負ければ資材と人を少し失う`],['parley','話し合う',`収まる見込み${Math.round(talkP(s,c)*100)}%。収まれば信頼が上がる`],['yield','見逃す',`資材${Math.min(Math.round(s.mat),lootOf(s))}を失う。争いは広がらない`]]}}
   const r=ri(s);if(r&&q.k==='aid'&&q.al){r.t=`盟友${w.na[q.i].n}が攻められている`;r.duel=null;r.o[0][2]='今の軍で、ともに戦う。信頼が大きく上がる';r.o[2][2]='信頼が大きく下がる。続けば、盟約は色あせる'}return r};
-F.answer=(s,id)=>{const w=W(s),q=w.req;if(q?.k==='aid'&&q.al&&id==='no'){const c=w.na[q.i];c.t-=10;const r=an(s,id);if(c.t<35&&c.ally){c.ally=false;news(s,`${c.n}との盟約は、静かに終わった。`,{log:'bad'});r.t+='　盟約の書状は、送り返されてきた。'}return r}
+F.answer=(s,id)=>{const w=W(s),q=w.req;if(q?.k==='aid'&&id==='send'){/* その手のうちに戦が終わっても、話が届くように、送り出した時に控える */const r=an(s,id);for(const x of w.wars)if(x.aid!=null){const h=(w.helped??=[]);if(!h.some(z=>z.a===x.a&&z.d===x.d&&z.s===x.s))h.push({a:x.a,d:x.d,s:x.s,k:x.aid,n:cellsOf(w,x.aid).length})}return r}if(q?.k==='aid'&&q.al&&id==='no'){const c=w.na[q.i];c.t-=10;const r=an(s,id);if(c.t<35&&c.ally){c.ally=false;news(s,`${c.n}との盟約は、静かに終わった。`,{log:'bad'});r.t+='　盟約の書状は、送り返されてきた。'}return r}
   if(q?.k!=='raid')return an(s,id);const c=w.na[q.i],k=q.i,done=(t,o={})=>{w.req=null;w.reqAt=s.turn+3;return {t,...o}},loot=lootOf(s);
   if(id==='yield'){const v=Math.min(s.mat,loot);s.mat-=v;c.t+=3;c.f=Math.max(0,c.f-4);return done('荷車がひとつ、向こう側へ消えた。追う者はいなかった。',{lost:[`資材を${Math.round(v)}失った。`]})}
   if(id==='parley'){if(rnd(w)<talkP(s,c)){c.t+=8;w.pres+=1;w.parl=(w.parl||0)+1;return done('境の石のとなりに、椅子が二つ置かれた。日暮れには、どちらかが笑っていた。',{lost:['信頼が8上がった。']})}c.t-=3;const v=Math.min(s.mat,loot*.6);s.mat-=v;return done('話は、途中で途切れた。',{lost:[`資材を${Math.round(v)}失い、信頼が3下がった。`]})}

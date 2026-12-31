@@ -105,9 +105,9 @@ function scheme(s,k){
   const w=W(s),c=w.na[k];if(c.lord!=null||warOf(w,k)||c.plan||c.era<1||s.turn<12||w.peace>s.turn)return;
   const pk=power(s,k);let best=null;
   for(const [b,sea] of adj(s,k)){if((c.truce[b]||0)>s.turn)continue;if(b===0&&(s.diff==='穏やか'||c.ally||w.lord!=null))continue;const B=w.na[b];if(b&&B.lord===k)continue;const chief=b&&B.lord!=null?B.lord:b;if(chief===0&&b&&c.ally)continue;
-    const rel=b===0?c.t-(c.tr?-25:0):R(w,k,b),pb=power(s,b)*(b===0?guard(s):1)*(b===0&&w.lord==null?1+alive(w).filter(v=>w.na[v].ally&&v!==k).length*.35:1),q=pk/pb,m=motive(s,k,b),v=(q-1.05)*1.6*m.w*TY[c.ty].war-(rel>0?rel/28:rel/80)-sea*.12-(b===0?c.f/70:0)+(b===0?(s.turn<16?-9:0)+(cellsOf(w,0).length<=2?-.9:.5):0);
-    if(q>.95&&v>(best?.v??.35))best={v,b,m,q}}
-  if(best&&rnd(w)<.05+Math.min(.16,best.v*.06)){c.plan={to:best.b,in:3+Math.floor(rnd(w)*2),y:best.m.y,cell:best.m.cell??null};if(best.b===0)w.quiet=0}
+    const rel=b===0?c.t-(c.tr?-25:0):R(w,k,b),pb=power(s,b)*(b===0?guard(s):1)*(b===0&&w.lord==null?1+alive(w).filter(v=>w.na[v].ally&&v!==k).length*.35:1),q=b===0&&s.f3?Math.pow(pk/pb,.55)*1.25:pk/pb,m=motive(s,k,b),v=(q-1.05)*1.6*m.w*TY[c.ty].war-(rel>0?rel/28:rel/80)-sea*.12-(b===0?c.f/70:0)+(b===0?(s.turn<16?-9:0)+(cellsOf(w,0).length<=2?-.9:.5):0);
+    if(q>(b===0&&s.f3?.8:.95)&&v+(b===0&&s.f3?.4:0)>(best?.v??.35))best={v:v+(b===0&&s.f3?.4:0),b,m,q}}
+  if(best&&rnd(w)<(best.b===0&&s.f3?.13:.05)+Math.min(.16,best.v*.06)){c.plan={to:best.b,in:3+Math.floor(rnd(w)*2),y:best.m.y,cell:best.m.cell??null};if(best.b===0)w.quiet=0}
 }
 function plans(s,ev){
   const w=W(s);for(const k of free(w)){const c=w.na[k],p=c.plan;if(!p)continue;const b=w.na[p.to];
