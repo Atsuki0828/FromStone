@@ -1,5 +1,5 @@
 /* 時代の先取りの検査。 node tests/early.js 回数 */
-for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray'])require('../src/'+f+'.js');
+for(const f of ['data','data2','notes','data3','data4','data5','data6','engine','world','events2','events3','worlds','land','early','trial','path','atlas','nations','talk','make','arms','voice','fray','army','fields'])require('../src/'+f+'.js');
 const F=FS,{N,E}=F,assert=require('assert'),RUNS=+process.argv[2]||30;
 /* --- 規則 --- */
 {const s=F.fresh(3);s.era=2;s.turn=s.eraTurn=20;s.board=Array(10).fill(null);s.year=-3000;s.own=Object.keys(N).filter(n=>N[n].era<=2);s.pop=10;s.know=0;
@@ -27,7 +27,7 @@ if(mode==='careful'&&s.know-e.know<F.lore(s)&&s.turn-s.eraTurn>3)continue;F.real
     if(mode)tryAhead();
     for(let a=0;a<3&&s.ap>0;a++){const w=F.swapIdea(s);if(!w)break;if(s.board[w.i])s.board[w.i]=null;F.place(s,w.i,w.n)}
     const p=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(p)F.work(s,p);
-    if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
+    require('./hands.js')(s);if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(F.gate(s).ok){if(F.advance(s).win)break;continue}
     F.endTurn(s);
   }

@@ -37,7 +37,7 @@ function nodeFx(n,m=1){const o={},x=N[n];for(const k in x.fx){let v=x.fx[k];if(k
 const stale=s=>Math.min(60,Math.max(0,s.turn-s.eraTurn-(globalThis.FS?.X?.calm?.(s)??14)));
 function rates(s){
   const t={food:8,mat:1+2.4*SC[s.era]+s.pop*.05,know:1+s.pop*.03,stab:0,env:0},tag={};
-  s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m;for(const g of s.mk?.[c.n]||[])tag[g]=(tag[g]||0)+(1+N[c.n].era)*m*.4});globalThis.FS.X?.pairs?.(s,t,tag);
+  s.board.forEach((c,i)=>{if(!c)return;const m=mult(s,i),f=nodeFx(c.n,m);for(const k in f)t[k]+=f[k];for(const g of N[c.n].tags)tag[g]=(tag[g]||0)+(1+N[c.n].era)*m;for(const g of s.mk?.[c.n]||[])tag[g]=(tag[g]||0)+(1+N[c.n].era)*m*.4});globalThis.FS.X?.pairs?.(s,t,tag);globalThis.FS.X?.fields?.(s,t,tag);
   const lv=globalThis.FS.X?.rates(s,t)||{};t.stab+=lv.stab||0;t.env+=lv.env||0;
   const envT=Math.max(0,Math.min(100,96-Math.min(9,s.era)*4.5+t.env));
   if(s.env<45)t.food*=.7+.3*s.env/45;
@@ -106,10 +106,12 @@ function combine(s,a,b){
   (s.how??={})[n]=[a,b];gain(s,n);return {r:'new',n};
 }
 function gain(s,n){s.own.push(n);globalThis.FS.X?.gained?.(s,n);if(s.far)delete s.far[n];delete s.sealed[n];delete s.hints[n];note(s,`「${n}」が生まれる。`,'inv')}
+/* 盤面に置けるもの（v3.0：内政と施設だけ） */
+const sited=n=>globalThis.FS?.X?.sited?.(n)??true;
 function place(s,i,n){
-  if(s.over||i<0||i>=s.board.length||!s.own.includes(n)||s.board.some(c=>c&&c.n===n))return 'no';
+  if(s.over||i<0||i>=s.board.length||!s.own.includes(n)||!sited(n)||s.board.some(c=>c&&c.n===n))return 'no';
   const c=cost(s,n);if(s.ap<1)return 'ap';if(s.mat<c)return 'mat';
-  s.mat-=c;s.ap--;if(s.relic===n)s.relic=null;s.board[i]={n,t:s.turn,c};return 'ok';
+  s.mat-=c;s.ap--;if(s.relic===n)s.relic=null;s.board[i]={n,t:s.turn,c};globalThis.FS.X?.placed?.(s,n);return 'ok';
 }
 function remove(s,i){const c=s.board[i];if(!c)return;if(c.t===s.turn){s.ap++;s.mat+=c.c;if(!c.c&&cost(s,c.n))s.relic=c.n}s.board[i]=null}
 /* 知恵を絞る：知識を使って、この手の行動を1つ増やす。同じ手の中では倍々に重くなる */
@@ -120,10 +122,11 @@ function swap(s,i,j){[s.board[i],s.board[j]]=[s.board[j],s.board[i]]}
 const lore=s=>Math.round((s.era?55:14)*SC[s.era]*(globalThis.FS?.X?.lore?.(s)||1));
 const popNeed=s=>Math.round(E[s.era].pop*(globalThis.FS?.X?.pop?.(s)||1));
 function gate(s){
-  const e=E[s.era],on=n=>s.board.some(c=>c&&c.n===n),last=s.era>=9,need=last?1:2;
-  const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:on(n)})),k=keys.filter(x=>x.on).length;
-  const L=[{t:last?`「${e.keys[0]}」を盤面に置く`:'鍵の発明を2つ盤面に置く',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
+  const e=E[s.era],last=s.era>=9,need=last?1:2;
+  const keys=e.keys.map(n=>({n,own:s.own.includes(n),on:s.own.includes(n)})),k=keys.filter(x=>x.on).length;
+  const L=[{t:last?`「${e.keys[0]}」を生み出す`:'鍵の発明を2つ生み出す',v:`${Math.min(k,need)}/${need}`,ok:k>=need,keys},
     {t:'人口の規模',v:`${Math.floor(s.pop)}/${popNeed(s)}`,ok:s.pop>=popNeed(s)},{t:'知識の蓄え',v:`${Math.floor(s.know)}/${lore(s)}`,ok:s.know>=lore(s)},{t:'安定',v:`${Math.round(s.stab)}/40`,ok:s.stab>=40}];
+  const fg=globalThis.FS.X?.fieldGate?.(s);if(fg)L.splice(1,0,fg);
   if(last)L.push({t:'環境',v:`${Math.round(s.env)}/35`,ok:s.env>=35});
   return {L,ok:L.every(x=>x.ok)};
 }
@@ -173,16 +176,16 @@ function missText(s,a,b){
 }
 /* 今の困りごとに照らした、発明 n を枠 i に置く価値 */
 function judge(s){
-  const keys=new Set(E[s.era].keys),q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=popNeed(s)*1.05-q.food;
-  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:.5,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.2:.7;
-  const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,placed=s.board.filter(c=>c&&keys.has(c.n)).length,lean=globalThis.FS.X?.lean?.(s);
+  const q=rates(s),k=SC[s.era],unit=cost(s,E[s.era].keys[0]),gap=q.food-q.eat,grow=popNeed(s)*1.05-q.food;
+  const lag=s.turn-s.eraTurn>6&&grow>0,wF=gap<0&&s.food+gap*3<0?5:gap<3||lag?2.6:grow>0?1.5:grow>-.3*q.food?.45:.15,wM=q.mat<unit*1.3?2.2:q.mat>unit*4?.4:1,wK=s.know+q.know*3<lore(s)?1.7:.45,wS=q.stabT<45?2:q.stabT>85?.1:q.stabT>75?.3:1,wE=q.envT<45?2:q.envT>75?.08:.7;
+  const cr=s.crisis&&CR[s.crisis.n],short=cr?Math.max(.25,defence(s,s.crisis.n,q).r):0,lean=globalThis.FS.X?.lean?.(s);
   return (n,i,on)=>{const x=nodeFx(n),near=nb(i,s.board.length).reduce((v,j)=>v+(s.board[j]?bond(s,s.board[j].n,n):0),0),pr=globalThis.FS.X?.pairAt?.(s,n,i),y=pr?globalThis.FS.pairFx(pr.n):{};for(const g in y)x[g]=(x[g]||0)+y[g];
-    return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(keys.has(n)&&(on?placed<=2:placed<2)?50:0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
+    return (lean?lean(n):0)+(x.food||0)/k*wF+(x.mat||0)/k*wM+(x.know||0)/k*wK+(x.stab||0)*wS+(x.env||0)*wE+(globalThis.FS.X?.siteWorth?.(s,n)||0)+near*1.5+(globalThis.FS.fits?.(s,n,i)?1.6:0)+(cr&&N[n].tags.some(t=>cr.tags.includes(t))?short*(4+3*N[n].era):0)};
 }
 /* 枠 i に置く候補を、合う順に並べる。f=絞り込み（鍵・数値名・印） */
 function recommend(s,i,f){
   const used=new Set(s.board.filter(Boolean).map(c=>c.n)),keys=E[s.era].keys,stat=['food','mat','know','stab','env'].includes(f),j=judge(s);
-  let l=s.own.filter(n=>!used.has(n)&&N[n]);if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:(s.mk?.[n]||[]).includes(f)||N[n].tags.includes(f));
+  let l=s.own.filter(n=>!used.has(n)&&N[n]&&sited(n));if(f)l=l.filter(n=>f==='鍵'?keys.includes(n):stat?N[n].fx[f]>0:(s.mk?.[n]||[]).includes(f)||N[n].tags.includes(f));
   const m=new Map(l.map(n=>[n,stat?nodeFx(n)[f]:j(n,i)]));return l.sort((a,b)=>m.get(b)-m.get(a));
 }
 /* 盤面が埋まっているとき、外しても惜しくない枠と、代わりに置くとよい発明 */

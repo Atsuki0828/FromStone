@@ -1,6 +1,6 @@
 /* 自動プレイで難しさと詰みを測る。 node tests/bot.js 回数 */
-require('../src/data.js');require('../src/data2.js');require('../src/notes.js');require('../src/data3.js');require('../src/data4.js');require('../src/data5.js');require('../src/data6.js');require('../src/engine.js');require('../src/world.js');require('../src/events2.js');require('../src/events3.js');require('../src/worlds.js');require('../src/land.js');require('../src/early.js');require('../src/trial.js');require('../src/path.js');for(const f of ['atlas','nations','talk','make','arms','voice','fray'])if(require('fs').existsSync(__dirname+'/../src/'+f+'.js'))require('../src/'+f+'.js');
-const RUNS=process.argv[2]==='0'?0:+process.argv[2]||4;
+require('../src/data.js');require('../src/data2.js');require('../src/notes.js');require('../src/data3.js');require('../src/data4.js');require('../src/data5.js');require('../src/data6.js');require('../src/engine.js');require('../src/world.js');require('../src/events2.js');require('../src/events3.js');require('../src/worlds.js');require('../src/land.js');require('../src/early.js');require('../src/trial.js');require('../src/path.js');for(const f of ['atlas','nations','talk','make','arms','voice','fray','army','fields'])if(require('fs').existsSync(__dirname+'/../src/'+f+'.js'))require('../src/'+f+'.js');
+const hands=require('./hands.js');const RUNS=process.argv[2]==='0'?0:+process.argv[2]||4;
 const F=FS,{N,E}=F;
 // skill: 1 時代の全合成を知る上手い人 / 0.4 1ターンに数個だけ見つける普通の人
 function run(seed,perTurn,smart,noise,opt={},maxT=260){
@@ -15,7 +15,7 @@ function run(seed,perTurn,smart,noise,opt={},maxT=260){
       if(best&&best.v>(noise>20?-8:.8)){if(s.board[best.i])s.board[best.i]=null;F.place(s,best.i,best.n)}else break;
     }
     if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);if(!c.length)throw Error('選べない出来事 '+s.event);F.choose(s,c[Math.floor(rr()*c.length)][1]);evc++}
-    const gs=F.govs(s);if(rr()<.25&&s.stab>45){const g=gs[gs.length-1-Math.floor(rr()*Math.min(3,gs.length))];if(F.setGov(s,g))gc++}
+    hands(s);const gs=F.govs(s);if(rr()<.25&&s.stab>45){const g=gs[gs.length-1-Math.floor(rr()*Math.min(3,gs.length))];if(F.setGov(s,g))gc++}
     for(const c of F.met(s)){const o=F.options(s,c).filter(x=>x.ok);if(o.length&&rr()<(noise>20?.25:.5)){const p=smart?o.find(x=>x.k==='ally')||o.find(x=>x.k==='pact')||o.find(x=>x.k==='learn')||(s.mat>40*F.SC[s.era]&&o.find(x=>x.k==='gift')):o[Math.floor(rr()*o.length)];if(p){F.deal(s,c,p.k);dc++}}}
     if(F.gate(s).ok){eraT.push(s.turn);const x=F.advance(s);if(x.win)break;continue}
     for(const e of F.endTurn(s)){if(e.k==='good')cr.ok++;if(e.k==='bad'&&e.c)cr.hit++}
@@ -53,7 +53,7 @@ function lazy(seed,opt,mode){
       if(i<0){if(mode==='random')i=Math.floor(rr()*s.board.length);else{const w=F.swapIdea(s);if(!w)break;i=w.i}}
       const o=s.board[i],l=mode==='random'?s.own.filter(n=>!s.board.some(c=>c&&c.n===n)).sort(()=>rr()-.5):F.recommend(s,i,'');
       const n=l.find(n=>F.cost(s,n)<=s.mat);if(!n)break;if(o)s.board[i]=null;F.place(s,i,n)}
-    if(mode==='rec'){const w=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(w)F.work(s,w)}
+    if(mode==='rec')hands(s);if(mode==='rec'){const w=F.canWork(s).find(p=>F.workCost(s,p)<s.mat*.6);if(w)F.work(s,w)}
     if(s.event!=null){const c=F.choices(s).map((x,i)=>[x,i]).filter(x=>x[0].ok);F.choose(s,c[Math.floor(rr()*c.length)][1])}
     if(F.gate(s).ok&&!s.won2){if(F.advance(s).win){if(!process.argv.includes('beyond')||s.won2)break;s.t1=s.turn;F.beyond(s)}continue}
     F.endTurn(s);

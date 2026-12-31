@@ -16,7 +16,7 @@ F.open=s=>{
   return o;
 };
 function deal(s,a,o){
-  const want=new Set(F.ways(s).filter(w=>w.key).map(w=>w.n)),H=F.hue?.(s)||{},aim=n=>s.aim&&F.fitsAim?.(n,s.aim)?3:0,near=n=>Math.max(0,...N[n].tags.map(t=>H[t]||0)),order=l=>[...l].sort((x,y)=>(!!s.hints[y[1]]-!!s.hints[x[1]])||(want.has(y[1])-want.has(x[1]))||roll(s,a,...x)-near(x[1])*.8-aim(x[1])-roll(s,a,...y)+near(y[1])*.8+aim(y[1]));
+  const want=new Set(F.ways(s).filter(w=>w.key).map(w=>w.n)),H=F.hue?.(s)||{},aim=n=>(s.aim&&F.fitsAim?.(n,s.aim)?3:0)+(F.wish?.(s,n)||0),near=n=>Math.max(0,...N[n].tags.map(t=>H[t]||0)),order=l=>[...l].sort((x,y)=>(!!s.hints[y[1]]-!!s.hints[x[1]])||(want.has(y[1])-want.has(x[1]))||roll(s,a,...x)-near(x[1])*.8-aim(x[1])-roll(s,a,...y)+near(y[1])*.8+aim(y[1]));
   const pick=[],put=x=>{if(x&&!pick.includes(x[0]))pick.push(x[0])};
   /* 行き先の違う当たりを3つまで。どれを作るかを選べるように */
   {const seen=new Set(),kinds=new Set(o.h.map(x=>x[1])).size;for(const x of order(o.h)){if(pick.length>=(kinds>4?3:kinds>1?2:1))break;if(!seen.has(x[1])){seen.add(x[1]);put(x)}}}

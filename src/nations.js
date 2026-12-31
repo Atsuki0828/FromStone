@@ -64,7 +64,7 @@ const power=(s,k)=>{const w=W(s);
   const c=w.na[k],L=cellsOf(w,k).length,b=[...has(c)].filter(n=>N[n].tags.includes('兵')&&N[n].era>=c.era-3).length;
   return (3+Math.min(16,L)*.9)*(1+c.era*.55)*(1+Math.min(.75,b*.07))*c.vig*TY[c.ty].pow+alive(w).filter(v=>w.na[v].lord===k).length*4};
 /* 守りの固さ：〈兵〉の備えは、攻めるより守るほうに効く。攻めようとする国も、これを見てためらう */
-const guard=s=>1+Math.min(.7,(F.rates(s).tag.兵||0)/(9*(1+s.era)))+(F.ward?.(s)||0);F.guard=guard;
+const guard=s=>1+(s.f3?Math.min(.15,(F.rates(s).tag.兵||0)/(30*(1+s.era))):Math.min(.7,(F.rates(s).tag.兵||0)/(9*(1+s.era))))+(F.ward?.(s)||0);F.guard=guard;
 const landScore=(A,c,i)=>{const x=A.C[i],t=TERR[x.t],y=TY[c.ty].land;return t.food+t.mat*.6+(y[x.t]||0)+(x.coast?y.coast||0:0)+(x.gate?1+(y.gate||0):0)+(x.res?1.3+(y.res||0):0)+(x.oas?1.2:0)};
 const reach=(s,k)=>{const w=W(s),A=F.atlas(s),c=w.na[k],h=k?n=>has(c).has(n):mine(s);return F.frontier(A,cellsOf(w,k),h,k?(TY[c.ty].sea||0):w.origin==='水辺'?1:0)};
 
@@ -128,27 +128,30 @@ function battle(s,x,ev){
   /* 助太刀の強さは、送り出す側の装備で変わる */
   let am=null;const help=k=>k===0?alive(w).filter(v=>(w.na[v].ally||w.na[v].lord===0)&&v!==x.a&&v!==x.d).reduce((a,v)=>a+power(s,v)*.35,0):alive(w).filter(v=>v!==x.a&&v!==x.d&&(w.na[v].lord===k||R(w,k,v)>=60)).reduce((a,v)=>a+power(s,v)*.25,0)+(w.na[k].lord===0?power(s,0)*.5:0)+(x.aid===k?power(s,0)*.4*(am?.m||1):0)+(x.co&&k&&(x.a===0||x.d===0)?x.co.filter(v=>!w.na[v].dead).reduce((a,v)=>a+power(s,v)*.4,0):0)+(k&&w.na[k].gift>=s.turn?power(s,0)*.2:0);
   const gd=x.d===0?guard(s):1;const tgt=(k,by)=>{const f=reach(s,by).filter(z=>!z.block&&w.own[z.i]===k);if(!f.length)return null;return f.map(z=>[z.i,-TERR[A.C[z.i].t].def*2-(z.sea?1.5:0)-(w.na[k].home===z.i?3:0)+(w.org?.[z.i]===by?2:0)+rnd(w)*1.5]).sort((p,q)=>q[1]-p[1])[0][0]};
-  const front=tgt(x.d,x.a),def=front!=null?TERR[A.C[front].t].def*(w.na[x.d].home===front?(x.d===0?1.7:1.25):1):1.2;
+  const v3=(!x.a||!x.d)&&s.f3&&F.clash3,front=v3?(F.w2.front(s,x.a,x.d)?.i??null):tgt(x.d,x.a),def=front!=null?TERR[A.C[front].t].def*(w.na[x.d].home===front?(x.d===0?s.f3?1.35:1.7:1.25):1):1.2;
   /* 装備 */
   const ctx={t:front!=null?A.C[front].t:'平原',sea:front!=null&&!!reach(s,x.a).find(z=>z.i===front)?.sea,n:x.t-1,era:Math.max(x.a?w.na[x.a].era:s.era,x.d?w.na[x.d].era:s.era)},mine=(!x.a||!x.d)&&F.eqNow?F.eqNow(s):null;
-  const ea=x.a?dress(s,x,x.a,{...ctx,def:false},x.saw):mine,ed=x.d?dress(s,x,x.d,{...ctx,def:true},x.saw):mine,ga=F.force(ea,ed,{...ctx,def:false},x.a?null:s.mk),gd2=F.force(ed,ea,{...ctx,def:true},x.d?null:s.mk),mf=x.a===0?ga:gd2;if(mine)x.saw={...mine};if(x.plan){x.nx=x.plan;x.plan=null}
+  let ea,ed,ga,gd2,mf,L3=null,learn3=null;
+  if(v3){const fo=x.a||x.d,c3={...ctx,T:F.lanesAt(s,front),def:x.d===0};learn3=F.foeLearn(s,x,fo,c3);L3=F.clash3(s,fo,c3);L3.luck=[0,1,2].map(()=>.9+rnd(w)*.2);const r=L3.r.map((v,i)=>v*L3.luck[i]),m=[...r].sort((a,b)=>a-b)[1],me={...L3.me,m,why:[]},ot={...L3.foe,m:1,why:[]};L3.c=c3;mf=me;ga=x.a===0?me:ot;gd2=x.d===0?me:ot;L3.sw=r}
+  else{ea=x.a?dress(s,x,x.a,{...ctx,def:false},x.saw):mine;ed=x.d?dress(s,x,x.d,{...ctx,def:true},x.saw):mine;ga=F.force(ea,ed,{...ctx,def:false},x.a?null:s.mk);gd2=F.force(ed,ea,{...ctx,def:true},x.d?null:s.mk);mf=x.a===0?ga:gd2;if(mine)x.saw={...mine};if(x.plan){x.nx=x.plan;x.plan=null}}
   if(x.aid!=null&&F.eqNow&&x.a&&x.d){const e=F.eqNow(s),of=x.aid===x.d?ea:ed;am=F.force(e,of,{...ctx,def:x.aid===x.d,era:Math.max(ctx.era,s.era)},s.mk)}
-  const ra=.72+rnd(w)*.56,rd=.72+rnd(w)*.56,ha=help(x.a)*ga.help,hd=help(x.d)*gd2.help,pa=(power(s,x.a)+ha)*ra*ga.m*(x.d===0&&x.boost?1/x.boost:1)*(x.a===0&&x.boost?x.boost:1),pd=(power(s,x.d)+hd)*rd*gd2.m*def*gd;
-  const win=pa>pd?x.a:x.d,los=win===x.a?x.d:x.a,q=Math.max(pa,pd)/Math.min(pa,pd);let got=null;x.p+=(win===x.a?1:-1)*(q>1.5?2:1);
-  if(q>1.12){const i=win===x.a?front:tgt(x.a,x.d);if(i!=null){if(w.na[los].home===i&&(los===0||cellsOf(w,los).length>1&&q<1.6)){}else{got=i}}}
+  const wd3=v3?.28:.56,ra=1-wd3/2+rnd(w)*wd3,rd=1-wd3/2+rnd(w)*wd3,ha=help(x.a)*ga.help,hd=help(x.d)*gd2.help,soft3=v=>v3?Math.pow(v/power(s,0),.55)*power(s,0):v,pa=soft3(power(s,x.a)+ha)*ra*ga.m*(x.d===0&&x.boost?1/x.boost:1)*(x.a===0&&x.boost?x.boost:1),pd=soft3(power(s,x.d)+hd)*rd*gd2.m*def*gd;
+  const win=pa>pd?x.a:x.d,los=win===x.a?x.d:x.a,q=Math.max(pa,pd)/Math.min(pa,pd);let got=null;x.p+=(win===x.a?1:-1)*(q>1.5||L3?.st==='突破'&&win===0&&L3.sw[1]>=1?2:1);
+  if(q>(L3?.st==='守る'&&win===0?1.6:1.12)){const i=win===x.a?front:tgt(x.a,x.d);if(i!=null){if(w.na[los].home===i&&(los===0||cellsOf(w,los).length>1&&q<1.6)){}else{got=i}}}
   if(got!=null){const cap=w.na[los].home===got;w.own[got]=win;(w.org??={})[got]??=los;if(win===0||los===0){look(s);F.note(s,`${A.C[got].nm}を${win===0?'手に入れた':'失った'}。`,win===0?'wld':'bad')}
     if(cap&&los!==0){const r=cellsOf(w,los);if(r.length)w.na[los].home=r[0]}}
   if(!x.a||!x.d){const me=x.a===0?x.p:-x.p,p0=s.pop;s.stab-=win===0?.5:3*mf.stab;if(los===0)s.pop*=1-.042*mf.pop;x.last={win,got,q};
     /* 戦況の説明。勝敗が偶然でひっくり返ったときは、そう書く */
-    const sure=(pa/ra>pd/rd)===(win===x.a),foe=x.a||x.d,ff=x.a===0?gd2:ga,up=[],dn=[],soft=[],ally=x.a===0?ha:hd,fal=x.a===0?hd:ha,pow=power(s,0)/power(s,foe);
+    const pr3=L3&&(x.a===0?pa/ra/(pd/rd):pd/rd/(pa/ra))/ga.m/gd2.m,sure=L3?([...L3.r].sort((a,b)=>a-b)[1]*pr3>1)===(win===0):(pa/ra>pd/rd)===(win===x.a),foe=x.a||x.d,ff=x.a===0?gd2:ga,up=[],dn=[],soft=[],ally=x.a===0?ha:hd,fal=x.a===0?hd:ha,pow=power(s,0)/power(s,foe);
     for(const [v,t] of mf.why)(v>0?up:dn).push([Math.abs(v),t+'。']);for(const [v,t] of ff.why)if(v>0)dn.push([v,'敵の'+t.replace('相手の','こちらの')+'。']);
     if(pow>1.35)up.push([.1,'国力で上回っていた。']);else if(pow<.74)dn.push([.1,'国力の差が大きかった。']);
     if(front!=null&&TERR[ctx.t].def>=1.15)(x.d===0?up:dn).push([.07,`${ctx.t}の険しさが、守る側を助けた。`]);if(front!=null&&w.na[x.d].home===front)(x.d===0?up:dn).push([.06,x.d===0?'都を守る人々が、総出で立った。':'相手は、都を守ろうと総出で立った。']);if(ctx.sea)(x.d===0?up:dn).push([.05,'海を越える戦いは、攻める側に重い。']);
     if(ally>power(s,0)*.08)up.push([.08,'盟友の援軍が加わった。']);if(fal>power(s,foe)*.08)dn.push([.08,'相手にも援軍が加わった。']);
-    if(los===0){const cut=.042*(1-mf.pop)*p0,e=F.eqNow(s),N2=[e.s,e.g].filter(n=>n&&(F.GEAR[n].s?.k==='救護'||F.GEAR[n].g?.c.includes('人口')));if(cut>p0*.004&&N2.length)soft.push(`「${N2.join('」「')}」が、失われる人を${Math.round((1-mf.pop)*100)}%減らした。`);if(mf.stab<1)soft.push('人々の動揺が、小さく済んだ。')}
-    else if(F.eqNow(s).s&&F.GEAR[F.eqNow(s).s].s?.k==='救護')soft.push(`「${F.eqNow(s).s}」は、今回は出番がなかった。敗れたときに人を救う。`);
+    if(L3){const f3=L3.sw.map(v=>v*pr3>=1);x.lanes=f3;if(f3.every(Boolean))s.f3.sweep=1;[0,1,2].forEach(i=>{const p=F.LANE[i]+'：';for(const [v,t] of L3.why[i])(v>0?up:dn).push([Math.abs(v)*(f3[i]===(v>0)?1.2:.6),p+t+'。']);for(const [v,t] of L3.why[3+i])if(v>0)dn.push([v*(f3[i]?.5:1.1),p+'敵の'+t.replace('相手の','こちらの')+'。'])});if(L3.over<.95)dn.push([.5,'兵站が足りず、全体の足が止まった。']);learn3()}
+    if(los===0){const cut=.042*(1-mf.pop)*p0,N2=(L3?F.army(s).g.slice(3):[F.eqNow(s).s,F.eqNow(s).g]).filter(n=>n&&(F.GEAR[n].s?.k==='救護'||F.GEAR[n].g?.c.includes('人口')));if(cut>p0*.004&&N2.length)soft.push(`「${N2.join('」「')}」が、失われる人を${Math.round((1-mf.pop)*100)}%減らした。`);if(mf.stab<1)soft.push('人々の動揺が、小さく済んだ。')}
+    else if(!L3&&F.eqNow(s).s&&F.GEAR[F.eqNow(s).s].s?.k==='救護')soft.push(`「${F.eqNow(s).s}」は、今回は出番がなかった。敗れたときに人を救う。`);
     const nm0=got!=null?A.C[got].nm:front!=null?A.C[front].nm:'前線',top=(win===0?up:dn).sort((a,b)=>b[0]-a[0]);up.sort((a,b)=>b[0]-a[0]);
-    x.rep={n:s.turn,win:win===0,got,sure,h:got!=null?`${nm0}を${win===0?'手に入れた':'失った'}。`:win===0?(x.d===0?`${nm0}を守り切った。`:`${nm0}で押し勝った。`):x.d===0?`${nm0}で押された。`:`${nm0}を攻めきれなかった。`,s:sure?(top[0]?.[1]||'力は互いに近かった。'):win===0?'運も味方した。':'風向きが悪かった。',up:up.slice(0,3).map(x=>x[1]),dn:dn.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),soft};
+    x.rep={n:s.turn,win:win===0,lanes:L3?x.lanes:null,got,sure,h:got!=null?`${nm0}を${win===0?'手に入れた':'失った'}。`:win===0?(x.d===0?`${nm0}を守り切った。`:`${nm0}で押し勝った。`):x.d===0?`${nm0}で押された。`:`${nm0}を攻めきれなかった。`,s:L3?`${x.lanes.filter(Boolean).length}列を取った。`+(sure?(top[0]?.[1]||''):win===0?'運も味方した。':'風向きが悪かった。'):sure?(top[0]?.[1]||'力は互いに近かった。'):win===0?'運も味方した。':'風向きが悪かった。',up:up.slice(0,3).map(x=>x[1]),dn:dn.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),soft};
     ev.push({k:'w2',a:'front',i:foe,win:win===0,got,me})}
   if(am){const won=win===x.aid,b=am.why.filter(y=>y[0]>0).sort((p,q)=>q[0]-p[0])[0],bad=am.why.find(y=>y[0]<0);s.pop*=1-(won?.004:.014)*am.pop;s.stab-=(won?.3:1.2)*am.stab;x.am={win:won,got,h:won?`${nm(s,x.aid)}と、前線を守った。`:`${nm(s,x.aid)}の前線が押された。`,s:won?b?b[1]+'。':'':bad?bad[1]+'。':'相手の勢いが勝った。',best:b?.[1].match(/「([^」]+)」/)?.[1]||x.am?.best||null};ev.push({k:'w2',a:'aidf',i:x.aid,win:won})}
   end(s,x,ev);
@@ -209,7 +212,7 @@ let supC={};function w2sup(s){const w=W(s),k=s.seed0+'|'+s.turn+'|'+w.own.join('
 /* ---- はじまりの気風：旧石器時代に何を先に見つけ、何を暮らしの中心に置いたか ---- */
 const ORIGIN={狩り:{set:['槍','狩猟','弓','罠','犬','獣','太鼓','石器'],tag:{兵:.12},d:'獣を追って歩いた人々。遠くまで見通す。',h:'〈兵〉+12%、見える範囲が広い'},火:{set:['焚き火','洞窟','壁画','粘土','毛皮','踊り','精霊信仰'],tag:{火:.12,工:.08},d:'火のまわりで物語った人々。手を動かすことを好む。',h:'〈火〉+12%、〈工〉+8%'},採集:{set:['採集','種','薬草','蜂蜜','縄','埋葬','森'],tag:{食:.08,医:.1},env:4,d:'森と話した人々。取りすぎないことを知っている。',h:'〈食〉+8%、〈医〉+10%、環境+4'},水辺:{set:['漁労','丸木舟','貝塚','川','笛'],tag:{水:.14},d:'水ぎわに暮らした人々。向こう岸をいつも見ていた。',h:'〈水〉+14%、舟がひとつ遠くまで届く'}};
 F.ORIGIN=ORIGIN;
-F.originNow=s=>{const v={};for(const k in ORIGIN){const S=ORIGIN[k].set;let a=0;s.own.forEach((n,i)=>{const j=S.indexOf(n);if(j>=0&&N[n].era===0)a+=1/(1+Math.max(0,i-6)*.12)});for(const c of s.board)if(c&&S.includes(c.n))a+=.8;v[k]=a/Math.sqrt(S.length)*({狩り:1.55,火:.86,水辺:1.05}[k]||.95)}return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]};
+F.originNow=s=>{const v={};for(const k in ORIGIN){const S=ORIGIN[k].set;let a=0;s.own.forEach((n,i)=>{const j=S.indexOf(n);if(j>=0&&N[n].era===0)a+=1/(1+Math.max(0,i-6)*.12)});for(const c of F.active?F.active(s):s.board)if(c&&S.includes(c.n))a+=.8*Math.min(1,(c.w??1)*2);v[k]=a/Math.sqrt(S.length)*({狩り:1.55,火:.86,水辺:1.05}[k]||.95)}return Object.keys(v).sort((a,b)=>v[b]-v[a])[0]};
 
 /* 都のある土地がくれる得手 */
 const GIFT={平原:['動','見渡すかぎりの道'],流域:['食','大河の土'],森林:['工','尽きない木'],丘陵:['兵','見張りのきく丘'],砂漠:['商','隊商の休む泉'],雪原:['火','絶やせない火'],山脈:['兵','岩の壁']};

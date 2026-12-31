@@ -17,7 +17,7 @@ F.earlyCheck=(s,n)=>{
   const L=out.L,pop=Math.ceil(E[s.era].pop*.7);
   L.push({t:'材料のつながり',v:'',ok:linked(s,n)});
   if(!out.find){
-    const near=s.board.filter(c=>c&&c.n!==n&&(x.tags.length?N[c.n].tags.some(t=>x.tags.includes(t)):N[c.n].cat===x.cat)).length,need=gap===1?2:4;
+    const near=(F.active?.(s)||s.board).filter(c=>c&&(c.w??1)>=.15&&c.n!==n&&(x.tags.length?N[c.n].tags.some(t=>x.tags.includes(t)):N[c.n].cat===x.cat)).length,need=gap===1?2:4;
     out.know=Math.round((gap===1?(s.era?45:20):(s.era?95:45))*SC[s.era]*(s.w2?.75:1));
     L.push({t:'技の土台',tags:x.tags,cat:x.tags.length?'':CN[x.cat],v:`${Math.min(near,need)}/${need}`,ok:near>=need,lack:need-near});
     L.push({t:'知識',v:`${Math.floor(s.know)}/${out.know}`,ok:s.know>=out.know,lack:Math.ceil(out.know-s.know)});

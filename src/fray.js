@@ -24,7 +24,7 @@ const WHY=['「羊が境を越えた」と、向こうの村は言う。','井�
 const lootOf=s=>Math.round(9*SC[s.era]);
 /* 話し合いの見込み：信頼、心、社会の発明 */
 const talkP=(s,c)=>clamp(.3+c.t/160+c.c/200+.03*Math.min(6,s.own.filter(n=>F.kind(n)==='社会'&&N[n].era>=s.era-1).length),.15,.85);
-const sides=(s,k)=>{const c=W(s).na[k],ctx={...F.field(s,k),def:true,n:0},e=F.foeEq(s,k),m=F.eqNow(s),me=F.force(m,e,ctx,s.mk),fo=F.force(e,m,{...ctx,def:false});return {ctx,me,fo,q:me.m*TERR[ctx.t].def/(fo.m*clamp(power(s,k)/power(s,0),.8,1.3))}};
+const sides=(s,k)=>{if(s.f3&&F.clash3){const c={...F.front3(s,k),def:true},L=F.clash3(s,k,c),z=[...L.r].sort((a,b)=>a-b)[1],pw=clamp(power(s,k)/power(s,0),.8,1.3),pk=j=>[0,1,2].flatMap(i=>L.why[j+i].map(([v,t])=>[v,F.LANE[i]+'：'+t]));return {ctx:c,me:{...L.me,why:pk(0)},fo:{...L.foe,why:pk(3)},q:z*TERR[c.t].def/pw}}const c=W(s).na[k],ctx={...F.field(s,k),def:true,n:0},e=F.foeEq(s,k),m=F.eqNow(s),me=F.force(m,e,ctx,s.mk),fo=F.force(e,m,{...ctx,def:false});return {ctx,me,fo,q:me.m*TERR[ctx.t].def/(fo.m*clamp(power(s,k)/power(s,0),.8,1.3))}};
 F.raidOdds=(s,k)=>clamp(.5+(sides(s,k).q-1)*1.3,.08,.95);
 const ri=F.reqInfo,an=F.answer;
 F.reqInfo=s=>{const w=W(s),q=w.req;if(q?.k==='raid'){const c=w.na[q.i];return {t:`${c.n}との小競り合い`,p:WHY[q.z],duel:q.i,o:[['fight','迎え撃つ',`勝てる見込み${Math.round(F.raidOdds(s,q.i)*100)}%。勝てば資材${lootOf(s)}と畏れ、負ければ資材と人を少し失う`],['parley','話し合う',`収まる見込み${Math.round(talkP(s,c)*100)}%。収まれば信頼が上がる`],['yield','見逃す',`資材${Math.min(Math.round(s.mat),lootOf(s))}を失う。争いは広がらない`]]}}

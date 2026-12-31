@@ -4,11 +4,11 @@
 const F=globalThis.FS,{N,E,SC,R,key}=F,X=F.X;
 /* tag=[主の印,副の印] inv=時代ごとの専用発明 feat=相性のよい土地 */
 const PATH={
- 海洋:{k:'海',pop:1.7,tag:['水','動'],inv:['三段櫂船','造船所','定期航路'],feat:'港',word:'海',d:'波の向こうに、いつも次の岸がある。',good:'交易協定の収入が5割増し',bad:'寒波が重くなる',weak:{寒波:.35}},
+ 海洋:{k:'海',pop:1.4,tag:['水','動'],inv:['三段櫂船','造船所','定期航路'],feat:'港',word:'海',d:'波の向こうに、いつも次の岸がある。',good:'交易協定の収入が5割増し',bad:'寒波が重くなる',weak:{寒波:.35}},
  商業:{k:'商',pop:1,tag:['商','工'],inv:['隊商宿','商館','証券取引所'],feat:'鉱山',word:'市',d:'値段をつけられないものだけが、足りない。',good:'他文明との友好が上がりやすい',bad:'恐慌と反乱が重くなる',weak:{恐慌:.35,反乱:.25}},
- 学問:{k:'学',pop:0.7,tag:['学','医'],inv:['学堂','天文台','研究所'],feat:'遺跡',word:'学び',d:'わからない、と言える者がいちばん敬われる。',good:'次の時代に要る知識の蓄えが1割少ない',bad:'食料の収入が8%減る',weak:{}},
- 農業:{k:'農',pop:2.1,tag:['食','信'],inv:['千枚田','輪作','農業試験場'],feat:'沃土',word:'大地',d:'急がない。種は、急がせても芽を出さない。',good:'環境が上がる',bad:'知識が25%、資材が12%減る',weak:{}},
- 城塞:{k:'城',pop:.9,tag:['兵','火'],inv:['見張り塔','山城','要塞鉄道'],feat:'薬草の森',word:'砦',d:'門は重く、門の内側は静かだ。',good:'安定が上がり、襲来に強い',bad:'他文明との友好が下がりやすい',weak:{}}};
+ 学問:{k:'学',pop:.8,tag:['学','医'],inv:['学堂','天文台','研究所'],feat:'遺跡',word:'学び',d:'わからない、と言える者がいちばん敬われる。',good:'次の時代に要る知識の蓄えが1割少ない',bad:'食料の収入が8%減る',weak:{}},
+ 農業:{k:'農',pop:2,tag:['食','信'],inv:['千枚田','輪作','農業試験場'],feat:'沃土',word:'大地',d:'急がない。種は、急がせても芽を出さない。',good:'環境が上がる',bad:'知識が25%、資材が12%減る',weak:{}},
+ 城塞:{k:'城',pop:1,tag:['兵','火'],inv:['見張り塔','山城','要塞鉄道'],feat:'薬草の森',word:'砦',d:'門は重く、門の内側は静かだ。',good:'安定が上がり、襲来に強い',bad:'他文明との友好が下がりやすい',weak:{}}};
 const STAGE=[3,5,7],PN=Object.keys(PATH);
 for(const p of PN)for(const n of PATH[p].inv)N[n].path=p;
 const cur=s=>s.paths?.at(-1)?.p||null;
@@ -19,7 +19,7 @@ F.PATH=PATH;F.path=cur;F.pathLv=level;
 F.pathDue=s=>STAGE.find(e=>s.era>=e&&!(s.paths||[]).some(x=>x.e===e))??null;
 const hash=(s,...k)=>{let h=(s.seed0||1)>>>0;for(const c of k.join('|'))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
 const CNT={};for(const n in N)for(const t of N[n].tags)CNT[t]=(CNT[t]||0)+1;
-const suit=(s,p)=>{const t=PATH[p].tag,own=s.own.filter(n=>N[n].era<=s.era),c=x=>own.filter(n=>N[n].tags.includes(x)).length/CNT[x],b=x=>s.board.filter(q=>q&&N[q.n].tags.includes(x)).length;return c(t[0])*8+c(t[1])*3+b(t[0])*1.2+b(t[1])*.5};
+const suit=(s,p)=>{const t=PATH[p].tag,own=s.own.filter(n=>N[n].era<=s.era),c=x=>own.filter(n=>N[n].tags.includes(x)).length/CNT[x],b=x=>(F.active?.(s)||s.board).filter(q=>q&&N[q.n].tags.includes(x)).reduce((a,q)=>a+Math.min(1,(q.w??1)*2),0);return c(t[0])*8+c(t[1])*3+b(t[0])*1.2+b(t[1])*.5};
 /* 3つの候補：行いに合う道2つ（続けている道は必ず入る）と、普段と違う道1つ。seen=これまでの周で選んだ回数 */
 F.pathOptions=(s,seen={})=>{
   const e=F.pathDue(s);if(e==null)return null;if(s.pathOpt?.e===e)return s.pathOpt.l;
